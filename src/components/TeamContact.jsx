@@ -1,0 +1,84 @@
+import React,{useEffect,useState} from 'react'
+import {motion,AnimatePresence} from 'framer-motion'
+import {team} from '../data.js'
+import {Head} from './Sections.jsx'
+import {useModal,Logo,Arrow,Magnetic} from './widgets.jsx'
+function BioModal({m,onClose}){
+ const ref=useModal(!!m,onClose)
+ return <AnimatePresence>{m&&<motion.div className="overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
+  onMouseDown={e=>e.target===e.currentTarget&&onClose()}>
+  <motion.div ref={ref} className="case bio" role="dialog" aria-modal="true" aria-label={m.name+' biography'}
+   initial={{y:70,opacity:0}} animate={{y:0,opacity:1}} exit={{y:50,opacity:0}} transition={{duration:.5,ease:[.22,1,.36,1]}}>
+   <button className="case-close" onClick={onClose} aria-label="Close biography">×</button>
+   <div className="bio-portrait" aria-hidden="true">{m.initials}</div>
+   <h3>{m.name}</h3><p className="bio-role">{m.role} — Karachi</p><p className="case-about">{m.bio}</p>
+   <div className="case-cols">
+    <div><h4>Expertise</h4><ul className="chips">{m.expertise.map(s=><li key={s}>{s}</li>)}</ul></div>
+    <div><h4>Highlights</h4><ul className="ticks">{m.achievements.map(d=><li key={d}>{d}</li>)}</ul></div>
+   </div>
+  </motion.div></motion.div>}</AnimatePresence>}
+export function Team(){
+ const [sel,setSel]=useState(null)
+ return <><section className="team" id="team">
+  <Head label="The pair" ghost="TEAM" title={<>Two founders, <em className="serif-orange">one spark</em></>}/>
+  <p className="team-intro" data-reveal>Karachi-based, 3+ years building software for garment, textile, education and commerce businesses across Pakistan.</p>
+  <div className="team-grid">{team.map((m,i)=>(
+   <article className="member" key={m.name} data-reveal>
+    <button className="member-visual" onClick={()=>setSel(m)} data-cursor="OPEN" aria-label={'Read '+m.name+' biography'}>
+     <span className="member-initials">{m.initials}</span>
+     <span className="member-bolt" aria-hidden="true">⚡</span></button>
+    <h3>{m.name}</h3><p>{m.role}</p>
+    <button className="text-link" onClick={()=>setSel(m)}>Read bio <Arrow/></button>
+   </article>))}</div>
+ </section><BioModal m={sel} onClose={()=>setSel(null)}/></>}
+export function Contact(){
+ const [email,setEmail]=useState(''),[sent,setSent]=useState(false),[err,setErr]=useState('')
+ const submit=e=>{e.preventDefault()
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setErr('Sahi email likho, phir bhejo.');return}
+  setErr('');setSent(true)}
+ return <section className="contact" id="contact">
+  <div className="contact-card" data-reveal>
+   <span className="contact-ghost" aria-hidden="true">S</span>
+   <p className="label light"><i/>Contact</p>
+   <h2>Ready to start<br/>something <em className="serif-orange">great?</em></h2>
+   <div className="contact-grid">
+    <div>
+     <p className="contact-lead">Tell us where it hurts — orders, stock, production, follow-ups. We reply within 48 hours with honest next steps, not a sales deck.</p>
+     <ul className="contact-points"><li>48h response time</li><li>150+ projects delivered</li><li>Karachi, Pakistan</li></ul>
+     <p className="contact-direct"><a href="tel:+923165825495">+92 316 5825495</a>
+      <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a></p>
+    </div>
+    {sent?<motion.div className="sent" initial={{opacity:0,scale:.94}} animate={{opacity:1,scale:1}} role="status">
+      <span className="sent-check">✓</span><h3>Mil gaya.</h3>
+      <p>Shukriya — hum 48 ghanton ke andar {email} par jawab denge.</p></motion.div>
+    :<form onSubmit={submit} noValidate>
+      <label htmlFor="cemail">Your work email</label>
+      <input id="cemail" type="email" value={email} onChange={e=>setEmail(e.target.value)}
+       placeholder="you@company.com" autoComplete="email" aria-describedby={err?'cemail-err':undefined}/>
+      {err&&<p className="form-err" id="cemail-err" role="alert">{err}</p>}
+      <Magnetic><button className="btn btn-orange" type="submit" data-cursor="OPEN">
+       <span className="btn-fill"/><span className="btn-label">Start a project <Arrow/></span></button></Magnetic>
+      <small>Local demo form — kuch bheja ya store nahi hota. Asal rabta email/phone par.</small>
+     </form>}
+   </div>
+  </div>
+ </section>}
+export function Footer(){
+ const [time,setTime]=useState('')
+ useEffect(()=>{const f=()=>setTime(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Karachi'}).format(new Date()))
+  f();const id=setInterval(f,1000);return ()=>clearInterval(id)},[])
+ return <footer className="footer">
+  <div className="footer-top">
+   <Logo light/>
+   <p className="footer-tag">Refining digital chaos<br/>into <em className="serif-orange">functional art.</em></p>
+   <nav aria-label="Footer">{[['Services','#services'],['Work','#work'],['Process','#process'],['Team','#team'],['Contact','#contact']].map(([t,h])=>(
+    <a key={t} href={h} className="roll"><span>{t}</span><span aria-hidden="true">{t}</span></a>))}</nav>
+   <div className="footer-meta"><span>Karachi, Pakistan</span><span className="clock">{time} PKT</span>
+    <span className="socials"><a href="#top" aria-label="LinkedIn (placeholder)">in</a>
+     <a href="#top" aria-label="GitHub (placeholder)">gh</a><a href="#top" aria-label="Instagram (placeholder)">ig</a></span></div>
+  </div>
+  <h2 className="footer-word" aria-label="SparkPair">{'SPARKPAIR'.split('').map((c,i)=>(
+   <span key={i} aria-hidden="true">{c}</span>))}</h2>
+  <div className="footer-bottom"><span>© {new Date().getFullYear()} SparkPair. All rights reserved.</span>
+   <a href="#top" data-cursor="OPEN">Back to top ↑</a></div>
+ </footer>}

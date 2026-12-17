@@ -1,28 +1,56 @@
-# SparkPair — Studio Landing
+# SparkPair — Studio Redesign (experiment)
 
-One-page, studio-level animated landing for SparkPair (creative software studio, Karachi).
-Built per the Sheryians frontend playbook: effect is the product, motion inventory first.
-
-## Stack
-Vite + React, GSAP + ScrollTrigger (primary), Framer Motion (component interactions),
-Lenis smooth scroll synced to ScrollTrigger on one ticker. Syne + Space Grotesk self-hosted via @fontsource. No external images — CSS/SVG visuals only.
+Awwwards-calibre redesign of [sparkpair.dev](https://www.sparkpair.dev), built in this
+repo (`razajp/experiment`) for review before it replaces the live site. Real SparkPair
+content — services, 10 projects, founders, contact — presented as a studio experience.
 
 ## Run
+
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production dist/
-npm run preview  # preview production build
+npm run dev       # http://localhost:5173
+npm run build     # production dist/
+npm run preview   # serve production build
 ```
 
-## Interactions
-- Choreographed loader: 0–100 counter, cycling DESIGN/CODE/MOTION/SPARKPAIR, progress line, staircase band reveal (~2.2s, reduced-motion skips)
-- Custom cursor: dot + lagging ring, velocity stretch, VIEW/DRAG/OPEN labels
-- Magnetic buttons with liquid fill sweep; nav roll-hover links; full-screen staggered menu overlay
-- Hero: enormous fluid type, split masked stagger reveal with rotate settle, outlined word, pointer-reactive gradient blob, rotating badge, marquee strip (speeds up on hover)
-- Manifesto word-by-word gray-to-black scrub with inline shape chips
-- Work panels: clip reveal, parallax CSS dashboard mockups, hover scale/rotate, cursor VIEW
-- Services accordion: hover/tap expand, lime fill sweep, animated tags
-- Stats odometer count-ups; Process pinned horizontal scroll (desktop), vertical mobile
-- Quote reveal; footer LET'S TALK letter wave, magnetic circular CTA, Karachi live clock, marquee, roll-hover links
-- Reduced-motion respected, content never permanently hidden, mobile no-overflow, aria on menu/accordion
+## Stack
+
+Vite + React, GSAP + ScrollTrigger (primary motion), Framer Motion (loader, menu,
+accordion, modals, magnetic springs), Lenis smooth scroll synced to ScrollTrigger on
+GSAP's ticker. Syne + Space Grotesk + Instrument Serif italic, self-hosted via
+@fontsource. No external images — CSS/SVG dashboard mockups and a custom WebGL
+fragment-shader hero visual (one canvas, DPR capped at 1.5, pointer-reactive,
+pauses offscreen, disabled under reduced-motion).
+
+## Design direction
+
+Warm off-white `#FAF9F6`, near-black `#0A0A0A`, signature orange `#FF5A1F`.
+Bold geometric display type with high-contrast italic serif accent words, mono
+labels, giant outlined ghost words behind section headings. Anti-template rules:
+no generic gradients-as-decoration, no cookie-cutter cards, every interactive
+element responds to hover/tap.
+
+## Experience
+
+- Preloader: 0–100 counter, status phrases, ghost S, 5-band staircase reveal
+- Custom cursor: dot + velocity-stretch ring, VIEW/OPEN labels; magnetic liquid-fill buttons
+- Hero: split/blur word reveal, WebGL orange orb shader, giant S watermark, marquee,
+  odometer stats (150+ projects, 8yrs, 98%, 12 awards)
+- Manifesto word-by-word scrub; services expanding rows with orange fill reveal
+- Work: 10 real projects, staggered parallax CSS dashboard panels, case-study modal
+  with gallery (prev/next + counter), stack chips, deliverables; GarmentsOS PRO
+  Windows download highlight
+- Process: GSAP pinned horizontal scroll (desktop), vertical stack (mobile)
+- Team: founder panels + bio modals; Contact: black card, 48h response, local-only
+  email capture with validation; Footer: giant SPARKPAIR letter-spread hover,
+  live Karachi clock, back-to-top
+- Floating pill nav hides on scroll down / shows on up; full-screen mobile menu
+- Accessibility: semantic landmarks, aria-expanded/modal, focus trap + Esc in modals,
+  focus-visible outlines, prefers-reduced-motion respected, no content permanently hidden
+
+## Notes
+
+- Contact form is a local demo: validates and confirms in-page, sends/stores nothing.
+- Project visuals are CSS dashboard mockups, not screenshots; team portraits are
+  initials panels, not photos.
+- Workflow: changes are pushed to `razajp/experiment`; pull to review locally.
