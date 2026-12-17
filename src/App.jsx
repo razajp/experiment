@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'; import {ScrollTrigger} from 'gsap/ScrollTrigger'
-import Loader from './components/Loader.jsx'; import Cursor from './components/Cursor.jsx'
+import Loader from './components/Loader.jsx';
 import Nav from './components/Nav.jsx'; import Hero from './components/Hero.jsx'
 import {Manifesto,Services,Process} from './components/Sections.jsx'
 import Work from './components/Work.jsx'
@@ -25,6 +25,6 @@ export default function App(){
    delete window.__sparkLenis;lenis.destroy()}},[])
  useEffect(()=>{document.body.style.overflow=loaded?'':'hidden';if(loaded)ScrollTrigger.refresh()},[loaded])
  return <div ref={root} className="app">
-  <Loader onDone={()=>setLoaded(true)}/><Cursor/><Nav/>
+  <Loader onDone={()=>setLoaded(true)}/><Nav/>
   <main><Hero ready={loaded}/><Manifesto/><Services/><Work/><Process/><Team/><Contact/></main>
   <Footer/></div>}

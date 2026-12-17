@@ -41,26 +41,6 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.025em}
 .ticks li{padding-left:1.5rem;position:relative}
 .ticks li::before{content:'✓';position:absolute;left:0;color:var(--orange);font-weight:700}
 .ticks.light{color:rgba(250,249,246,.85)}
-/* cursor: difference-blend follower, no decorative ring colour */
-@media(pointer:fine){html.has-cursor,html.has-cursor a,html.has-cursor button,
- html.has-cursor [role="button"]{cursor:none}}
-.cursor-wrap{position:fixed;inset:0;pointer-events:none;z-index:400;opacity:0;transition:opacity .3s}
-.cursor-wrap.on{opacity:1}
-.cursor-dot{position:fixed;top:-3px;left:-3px;width:6px;height:6px;border-radius:50%;
- background:#fff;mix-blend-mode:difference;transition:opacity .2s}
-.cursor-dot.hidden{opacity:0}
-.cursor-ring{position:fixed;top:0;left:0;will-change:transform}
-.cursor-disc{position:absolute;top:-18px;left:-18px;width:36px;height:36px;border-radius:50%;
- border:1px solid #fff;mix-blend-mode:difference;display:grid;place-items:center;
- transition:width .35s cubic-bezier(.22,1,.36,1),height .35s cubic-bezier(.22,1,.36,1),
- top .35s cubic-bezier(.22,1,.36,1),left .35s cubic-bezier(.22,1,.36,1),background .3s,transform .18s}
-.cursor-disc span{font-family:var(--mono);font-size:.6rem;font-weight:500;letter-spacing:.22em;
- color:#000;opacity:0;transition:opacity .2s}
-.cursor-disc.hover{width:56px;height:56px;top:-28px;left:-28px}
-.cursor-disc.labelled{width:84px;height:84px;top:-42px;left:-42px;background:#fff}
-.cursor-disc.labelled span{opacity:1}
-.cursor-disc.down{transform:scale(.82)}
-@media(pointer:coarse){.cursor-wrap{display:none}}
 /* loader */
 .loader{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden}
 .loader-band{position:absolute;left:0;width:100%;height:20.5%;background:var(--ink);transform-origin:top}

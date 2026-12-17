@@ -16,7 +16,7 @@ export function FillButton({children,href='#contact',variant='dark',onClick}){
  const ref=useRef(null)
  const enter=e=>{const r=ref.current.getBoundingClientRect();ref.current.style.setProperty('--fx',((e.clientX-r.left)/r.width*100)+'%');ref.current.style.setProperty('--fy',((e.clientY-r.top)/r.height*100)+'%')}
  const Tag=href?'a':'button'
- return <Magnetic><Tag ref={ref} href={href} onClick={onClick} onMouseEnter={enter} className={'btn btn-'+variant} data-cursor="OPEN"><span className="btn-fill" aria-hidden="true"/><span className="btn-label">{children}</span></Tag></Magnetic>}
+ return <Magnetic><Tag ref={ref} href={href} onClick={onClick} onMouseEnter={enter} className={'btn btn-'+variant}><span className="btn-fill" aria-hidden="true"/><span className="btn-label">{children}</span></Tag></Magnetic>}
 export function Split({text,className='',ready=true,delay=0}){
  return <span className={'split '+className} aria-label={text}>{text.split(' ').map((w,i)=>(
   <span className="split-mask" key={i} aria-hidden="true"><motion.span className="split-word"

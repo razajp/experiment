@@ -25,7 +25,7 @@ export function Services(){
   <div className="svc-list">{services.map((s,i)=>(
    <div className={'svc'+(open===i?' open':'')} key={s.n} data-reveal
     onMouseEnter={()=>setOpen(i)}>
-    <button className="svc-row" aria-expanded={open===i} onClick={()=>setOpen(i)} data-cursor="OPEN">
+    <button className="svc-row" aria-expanded={open===i} onClick={()=>setOpen(i)}>
      <span className="svc-n">{s.n}</span><span className="svc-t">{s.t}</span>
      <span className="svc-plus" aria-hidden="true">+</span></button>
     <AnimatePresence initial={false}>{open===i&&<motion.div className="svc-body"
@@ -50,6 +50,6 @@ export function Process(){
    <article className="step" key={s.n}><span className="step-n">{s.n}</span>
     <h3>{s.t}</h3><p>{s.d}</p></article>))}
    <article className="step step-end"><h3>Your move.</h3>
-    <a href="#contact" data-cursor="OPEN">Start a project <Arrow/></a></article>
+    <a href="#contact">Start a project <Arrow/></a></article>
   </div>
  </section>}

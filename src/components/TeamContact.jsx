@@ -24,7 +24,7 @@ export function Team(){
   <p className="team-intro" data-reveal>Karachi-based, 3+ years building software for garment, textile, education and commerce businesses across Pakistan.</p>
   <div className="team-grid">{team.map((m,i)=>(
    <article className="member" key={m.name} data-reveal>
-    <button className="member-visual" onClick={()=>setSel(m)} data-cursor="OPEN" aria-label={'Read '+m.name+' biography'}>
+    <button className="member-visual" onClick={()=>setSel(m)} aria-label={'Read '+m.name+' biography'}>
      <img className="member-photo" src={m.photo} alt={m.name+' — '+m.role} loading="lazy"/>
      <span className="member-bolt" aria-hidden="true">⚡</span>
      <span className="member-pill">Bio ↗</span></button>
@@ -57,7 +57,7 @@ export function Contact(){
       <input id="cemail" type="email" value={email} onChange={e=>setEmail(e.target.value)}
        placeholder="you@company.com" autoComplete="email" aria-describedby={err?'cemail-err':undefined}/>
       {err&&<p className="form-err" id="cemail-err" role="alert">{err}</p>}
-      <Magnetic><button className="btn btn-orange" type="submit" data-cursor="OPEN">
+      <Magnetic><button className="btn btn-orange" type="submit">
        <span className="btn-fill"/><span className="btn-label">Start a project <Arrow/></span></button></Magnetic>
       <small>Local demo form — kuch bheja ya store nahi hota. Asal rabta email/phone par.</small>
      </form>}
@@ -81,5 +81,5 @@ export function Footer(){
   <h2 className="footer-word" aria-label="SparkPair">{'SPARKPAIR'.split('').map((c,i)=>(
    <span key={i} aria-hidden="true">{c}</span>))}</h2>
   <div className="footer-bottom"><span>© {new Date().getFullYear()} SparkPair. All rights reserved.</span>
-   <a href="#top" data-cursor="OPEN">Back to top ↑</a></div>
+   <a href="#top">Back to top ↑</a></div>
  </footer>}

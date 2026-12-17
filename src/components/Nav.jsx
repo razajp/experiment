@@ -41,14 +41,14 @@ export default function Nav(){
    onClick={open?go('Home'):undefined}>
    <Logo/></a>
   <div className="nav-right">
-   <a className="nav-pill nav-start" href="#contact" data-cursor="OPEN"
+   <a className="nav-pill nav-start" href="#contact"
     tabIndex={open?-1:undefined}>
     <span className="nav-pill-roll">
      <span>Start a project <i aria-hidden="true">•</i></span>
      <span aria-hidden="true">→ Start a project</span>
     </span></a>
    <button className="nav-pill menu-btn" aria-expanded={open} aria-controls="site-menu"
-    aria-label={open?'Close menu':'Open menu'} data-cursor="MENU"
+    aria-label={open?'Close menu':'Open menu'}
     data-autofocus={open||undefined}
     onClick={()=>setOpen(!open)}>
     {open?<span>Close <i aria-hidden="true">✕</i></span>
@@ -71,7 +71,7 @@ export default function Nav(){
    <nav className="menu-links" aria-label="Menu"
     onMouseLeave={()=>setHovered(null)}>
     {links.map(([t,h,arrow],i)=>(
-     <motion.a key={t} href={h} onClick={go(t)} data-cursor="OPEN"
+     <motion.a key={t} href={h} onClick={go(t)}
       className={active===t?'active':undefined}
       aria-current={active===t?'page':undefined}
       onMouseEnter={()=>setHovered(t)} onFocus={()=>setHovered(t)}

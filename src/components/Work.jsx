@@ -31,7 +31,7 @@ export default function Work(){
   <Head label="Selected work" ghost="WORK" title={<>Systems in the <em className="serif-orange">wild</em></>}/>
   <div className="work-grid">{projects.map((p,i)=>(
    <article className={'work-card'+(i%2?' offset':'')} key={p.name} data-reveal>
-    <button className="work-visual" onClick={()=>setSel(p)} data-cursor="VIEW"
+    <button className="work-visual" onClick={()=>setSel(p)}
      aria-label={'Open '+p.name+' case study'}>
      <span className="work-par" data-parallax>
       <img className="work-cover" src={p.cover} alt={p.name+' — '+p.cat} loading="lazy"/></span>
