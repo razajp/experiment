@@ -40,10 +40,10 @@ element responds to hover/tap.
 - Custom cursor: difference-blend dot + trailing ring (inverts on any background),
   subtle velocity stretch, filled labelled disc (VIEW/OPEN/MENU) on interactive
   elements, shrink on press; magnetic liquid-fill buttons
-- Hero: editorial hairline-grid layout, type left at original sizes ('that spark'
-  Georgia italic + 'growth' orange hand underline), real GarmentsOS PRO image panel
-  right with clip reveal, parallax, mono caption and rotating studio badge; cropped
-  outlined S ghost, hairline stats row, product-name ticker. No shader/glow decoration
+- Hero: basic clean minimal — centered availability badge, headline at original
+  sizes ('that spark' Georgia italic + 'growth' orange hand underline), subtext,
+  two pill buttons, hairline stats row, small scroll indicator. Plain warm
+  off-white, generous whitespace, subtle fade/masked reveal only
 - Manifesto word-by-word scrub; services expanding rows with orange fill reveal
 - Work: 10 real projects, staggered parallax cover imagery, case-study modal
   with screenshot gallery (prev/next + counter), stack chips, deliverables;
