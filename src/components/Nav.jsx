@@ -128,8 +128,8 @@ export default function Nav(){
 
  return <div ref={wrapRef}>
  <header className={'nav'+(scrolled&&!open?' scrolled':'')+(open?' open':'')}>
-  <a href="#top" aria-label="SparkPair home" tabIndex={open?-1:undefined}
-   onClick={open?go('Home'):undefined}><Logo/></a>
+  <a className="nav-logo" href="#top" aria-label="SparkPair home" tabIndex={open?-1:undefined}
+   onClick={open?go('Home'):undefined}><Logo size={40}/></a>
   <div className="nav-right">
    <a className="nav-pill nav-start liquid" {...liquidProps} href="#contact" tabIndex={open?-1:undefined}>
     <span className="pill-arrow" aria-hidden="true">

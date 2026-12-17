@@ -38,9 +38,13 @@ element responds to hover/tap.
 ## Experience
 
 - Preloader: 0–100 counter, status phrases, ghost S, 5-band staircase reveal
-- Nav: logo left; black START A PROJECT pill (orange fill, arrow slides in,
-  dot exits, label shifts) and light MENU pill whose two dots rotate/split on
-  hover and morph into an X with a fixed-width Close label
+- Nav: aligned to the same centered 80rem container gutter as the page
+  content (logo on the content's left edge, pills on its right edge, 20px
+  block padding); borderless at the top, soft translucent paper blur +
+  hairline once scrolled. Logo left; black START A PROJECT pill (orange
+  fill, arrow slides in, dot exits, label shifts) and light MENU pill whose
+  two dots rotate/split on hover and morph into an X with a fixed-width
+  Close label
 - Menu: white rounded panel (432px) opening by ellipse clip-path from the
   top-right corner (600ms), backdrop dim; Navigation label, large links with
   staggered entrance, per-letter roll on hover, pill fill, diagonal arrow,
