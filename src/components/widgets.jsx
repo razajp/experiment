@@ -47,8 +47,8 @@ export function useModal(open,onClose){
  const ref=useRef(null),prev=useRef(null)
  useEffect(()=>{if(!open)return;prev.current=document.activeElement
   document.body.style.overflow='hidden'
-  const el=ref.current;const focusables=()=>el?[...el.querySelectorAll('button,a,input,[tabindex]')].filter(n=>!n.disabled):[]
-  focusables()[0]?.focus()
+  const el=ref.current;const focusables=()=>el?[...el.querySelectorAll('button,a,input,[tabindex]')].filter(n=>!n.disabled&&n.tabIndex>=0):[]
+  ;(el?.querySelector('[data-autofocus]')||focusables()[0])?.focus()
   const key=e=>{if(e.key==='Escape')onClose()
    if(e.key==='Tab'){const f=focusables();if(!f.length)return
     const first=f[0],last=f[f.length-1]

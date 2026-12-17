@@ -52,10 +52,14 @@ element responds to hover/tap.
 - Team: founder portraits + bio modals; Contact: black card, 48h response, local-only
   email capture with validation; Footer: giant SPARKPAIR letter-spread hover,
   live Karachi clock, back-to-top
-- Flat top bar (logo, live Karachi clock, Start a project, MENU button with morphing
-  lines) opening a near-full-page black menu panel: giant indexed links with Georgia
-  italic roll hover, featured project image that follows the hovered link, contact
-  footer row; Esc/focus-trap/scroll-lock, Lenis stop/start
+- Top bar with logo left and two pills right (black Start a project with orange
+  fill + text roll on hover, light grey Menu); menu opens as a white rounded
+  panel sliding in from the right with a spring settle, page dimmed behind,
+  Menu pill morphing to a black Close pill above the panel. Panel: Navigation
+  label, large links (Home active in orange with dot) with a hover pill that
+  glides between links and an arrow reveal, staggered entrance, Downloads /
+  email outline pills and circular social buttons in the footer row;
+  Esc/backdrop/link-click close, focus trap + restore, scroll-lock, Lenis stop/start
 - Accessibility: semantic landmarks, aria-expanded/modal, focus trap + Esc in modals,
   focus-visible outlines, prefers-reduced-motion respected, no content permanently hidden
 
