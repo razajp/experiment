@@ -13,6 +13,7 @@ export default function App(){
  useReveal(root,[loaded])
  useEffect(()=>{if(reduced())return
   const lenis=new Lenis({lerp:.09,smoothWheel:true})
+  window.__sparkLenis=lenis
   lenis.on('scroll',ScrollTrigger.update)
   const raf=t=>lenis.raf(t*1000)
   gsap.ticker.add(raf);gsap.ticker.lagSmoothing(0)
@@ -20,7 +21,8 @@ export default function App(){
    const el=document.querySelector(a.getAttribute('href'));if(!el)return
    e.preventDefault();lenis.scrollTo(el,{offset:-70,duration:1.4})}
   document.addEventListener('click',anchor)
-  return ()=>{document.removeEventListener('click',anchor);gsap.ticker.remove(raf);lenis.destroy()}},[])
+  return ()=>{document.removeEventListener('click',anchor);gsap.ticker.remove(raf)
+   delete window.__sparkLenis;lenis.destroy()}},[])
  useEffect(()=>{document.body.style.overflow=loaded?'':'hidden';if(loaded)ScrollTrigger.refresh()},[loaded])
  return <div ref={root} className="app">
   <Loader onDone={()=>setLoaded(true)}/><Cursor/><Nav/>

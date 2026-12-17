@@ -21,9 +21,10 @@ GSAP's ticker. Typography matches the current sparkpair.dev exactly: Inter
 (400–800) + Geist Mono self-hosted via @fontsource, Georgia italic light serif
 accents; original sizes (hero 3/4.5/6rem, section heads ≤4.5rem), max-w-7xl
 container, py-24/32 section rhythm, rounded-3xl cards, orange #E8481F. Only
-the look/vibe/interactions are new. Real imagery from the original site's `public/` folder (see Assets) plus a
-custom WebGL fragment-shader hero visual (one canvas, DPR capped at 1.5, pointer-reactive,
-pauses offscreen, disabled under reduced-motion).
+the look/vibe/interactions are new. Real imagery from the original site's `public/` folder (see Assets).
+Anti-slop discipline from dabit3/deslop (installed as a local skill): no gradient
+blobs, glow decoration, cookie-cutter cards or placeholder filler — every visual
+choice is tied to the brand or the real product imagery. `deslop -a -v` score: 0/100.
 
 ## Design direction
 
@@ -36,10 +37,13 @@ element responds to hover/tap.
 ## Experience
 
 - Preloader: 0–100 counter, status phrases, ghost S, 5-band staircase reveal
-- Custom cursor: dot + velocity-stretch ring, VIEW/OPEN labels; magnetic liquid-fill buttons
-- Hero: centered like current site, split/blur reveal, 'that spark' serif italic +
-  'growth' with animated orange hand underline, soft WebGL glow, scroll indicator, marquee,
-  odometer stats (150+ projects, 8yrs, 98%, 12 awards)
+- Custom cursor: difference-blend dot + trailing ring (inverts on any background),
+  subtle velocity stretch, filled labelled disc (VIEW/OPEN/MENU) on interactive
+  elements, shrink on press; magnetic liquid-fill buttons
+- Hero: editorial hairline-grid layout, type left at original sizes ('that spark'
+  Georgia italic + 'growth' orange hand underline), real GarmentsOS PRO image panel
+  right with clip reveal, parallax, mono caption and rotating studio badge; cropped
+  outlined S ghost, hairline stats row, product-name ticker. No shader/glow decoration
 - Manifesto word-by-word scrub; services expanding rows with orange fill reveal
 - Work: 10 real projects, staggered parallax cover imagery, case-study modal
   with screenshot gallery (prev/next + counter), stack chips, deliverables;
@@ -48,7 +52,10 @@ element responds to hover/tap.
 - Team: founder portraits + bio modals; Contact: black card, 48h response, local-only
   email capture with validation; Footer: giant SPARKPAIR letter-spread hover,
   live Karachi clock, back-to-top
-- Floating pill nav hides on scroll down / shows on up; full-screen mobile menu
+- Flat top bar (logo, live Karachi clock, Start a project, MENU button with morphing
+  lines) opening a near-full-page black menu panel: giant indexed links with Georgia
+  italic roll hover, featured project image that follows the hovered link, contact
+  footer row; Esc/focus-trap/scroll-lock, Lenis stop/start
 - Accessibility: semantic landmarks, aria-expanded/modal, focus trap + Esc in modals,
   focus-visible outlines, prefers-reduced-motion respected, no content permanently hidden
 
