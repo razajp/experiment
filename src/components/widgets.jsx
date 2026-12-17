@@ -4,7 +4,7 @@ import gsap from 'gsap'; import {ScrollTrigger} from 'gsap/ScrollTrigger'
 gsap.registerPlugin(ScrollTrigger)
 export const reduced=()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches
 export const Logo=({light=false,size=34})=>(<span className="logo" aria-label="SparkPair">
- <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true"><path d="M27 3 10 27h11l-4 18L36 19H24l3-16z" fill="#FF5A1F"/><path d="M38 10 26 28h8l-3 13L44 22h-9l3-12z" fill="#FF5A1F" opacity=".55"/></svg>
+ <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true"><path d="M27 3 10 27h11l-4 18L36 19H24l3-16z" fill="#E8481F"/><path d="M38 10 26 28h8l-3 13L44 22h-9l3-12z" fill="#E8481F" opacity=".55"/></svg>
  <span className="logo-word" style={{color:light?'#FAF9F6':'#0A0A0A'}}>SPARK<em>PAIR</em></span></span>)
 export function Magnetic({children,className='',strength=.35}){
  const ref=useRef(null),x=useMotionValue(0),y=useMotionValue(0)
@@ -33,7 +33,7 @@ export function useReveal(root,deps=[]){
  useEffect(()=>{if(!root.current||reduced())return
   const ctx=gsap.context(()=>{
    gsap.utils.toArray('[data-reveal]').forEach(el=>{
-    gsap.from(el,{y:56,opacity:0,rotate:1.2,duration:1,ease:'power3.out',
+    gsap.from(el,{y:56,opacity:0,rotate:1.2,duration:1,ease:'power3.out',immediateRender:false,
      scrollTrigger:{trigger:el,start:'top 86%',once:true}})})
    gsap.utils.toArray('[data-ghost]').forEach(el=>{
     gsap.fromTo(el,{xPercent:4},{xPercent:-6,ease:'none',

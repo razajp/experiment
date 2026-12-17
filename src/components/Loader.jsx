@@ -6,7 +6,7 @@ export default function Loader({onDone}){
  const [n,setN]=useState(reduced()?100:0),[gone,setGone]=useState(false)
  useEffect(()=>{if(reduced()){onDone();setGone(true);return}
   const t0=performance.now(),dur=1900;let raf
-  const tick=t=>{const p=Math.min(1,(t-t0)/dur);setN(Math.round(100*(1-Math.pow(1-p,3))))
+  const tick=t=>{const p=Math.max(0,Math.min(1,(t-t0)/dur));setN(Math.round(100*(1-Math.pow(1-p,3))))
    if(p<1)raf=requestAnimationFrame(tick);else{onDone();setTimeout(()=>setGone(true),650)}}
   raf=requestAnimationFrame(tick);return ()=>cancelAnimationFrame(raf)},[])
  const phrase=phrases[Math.min(phrases.length-1,Math.floor(n/26))]

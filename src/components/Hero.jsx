@@ -6,14 +6,14 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 void main(){vec2 uv=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);
- vec2 m=uM-.5;float d=length(uv-vec2(.34,.08)-m*.18);
+ vec2 m=uM-.5;float d=length(uv-vec2(.44,.20)-m*.14);
  float n=noise(uv*2.6+uT*.07)+.55*noise(uv*5.2-uT*.05);
- float orb=smoothstep(.62,.12,d+n*.16);
+ float orb=smoothstep(.55,.10,d+n*.14);
  float ring=smoothstep(.028,.0,abs(d-.46-n*.05));
  vec3 bg=vec3(.980,.976,.965);
- vec3 col=mix(bg,vec3(1.,.42,.16),orb*.85);
- col=mix(col,vec3(.04,.04,.04),ring*.75);
- col=mix(col,vec3(1.,.72,.42),smoothstep(.3,.0,d)*.55);
+ vec3 col=mix(bg,vec3(.91,.28,.12),orb*.38);
+ col=mix(col,vec3(.04,.04,.04),ring*.32);
+ col=mix(col,vec3(1.,.72,.42),smoothstep(.3,.0,d)*.28);
  float grain=hash(gl_FragCoord.xy+uT)*.035;col-=grain;
  gl_FragColor=vec4(col,1.);}`
 function CanvasVisual(){
@@ -52,10 +52,12 @@ export default function Hero({ready}){
     <i className="dot-live"/> Available for new projects</motion.p>
    <h1 className="hero-h">
     <Split text="Digital solutions" ready={ready} delay={.25}/><br/>
-    <span className="split-mask"><motion.span className="split-word" initial={{y:'115%'}} animate={ready?{y:'0%'}:{}} transition={{delay:.45,duration:.95,ease:[.22,1,.36,1]}}>
-     that <em className="serif-orange">spark</em></motion.span></span><br/>
-    <span className="split-mask"><motion.span className="split-word" initial={{y:'115%'}} animate={ready?{y:'0%'}:{}} transition={{delay:.58,duration:.95,ease:[.22,1,.36,1]}}>
-     <em className="serif-grey">growth</em><span className="hero-period">.</span></motion.span></span>
+    <motion.span style={{display:'inline-block'}} initial={{opacity:0,y:34,filter:'blur(8px)'}} animate={ready?{opacity:1,y:0,filter:'blur(0px)'}:{}} transition={{delay:.5,duration:.95,ease:[.22,1,.36,1]}}>
+     <em className="serif-grey">that spark</em>{' '}
+     <span className="growth-wrap">growth<svg className="growth-line" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+      <motion.path d="M2 9 Q 50 2 98 8" fill="none" stroke="#E8481F" strokeWidth="4" strokeLinecap="round"
+       initial={{pathLength:0}} animate={ready?{pathLength:1}:{}} transition={{delay:1.15,duration:.8,ease:'easeOut'}}/></svg></span>
+    </motion.span>
    </h1>
    <motion.p className="hero-sub" initial={{opacity:0,y:24}} animate={ready?{opacity:1,y:0}:{}} transition={{delay:.8,duration:.8}}>
     We partner with ambitious brands to create exceptional digital experiences through strategy, design, and technology.</motion.p>
@@ -66,6 +68,7 @@ export default function Hero({ready}){
    <motion.dl className="hero-stats" initial={{opacity:0}} animate={ready?{opacity:1}:{}} transition={{delay:1.15,duration:.9}}>
     {stats.map(([n,s,l])=><div key={l}><dt><CountUp to={n} suffix={s}/></dt><dd>{l}</dd></div>)}
    </motion.dl>
+   <motion.p className="hero-scroll" aria-hidden="true" initial={{opacity:0}} animate={ready?{opacity:1}:{}} transition={{delay:1.5,duration:.8}}><i/>Scroll</motion.p>
   </div>
   <div className="marquee" aria-hidden="true"><div className="marquee-track">
    {[0,1].map(k=><span key={k}>ERP — GARMENT SYSTEMS — WEB APPS — AI AUTOMATION — ECOMMERCE — POS —&nbsp;</span>)}
