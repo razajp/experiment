@@ -45,15 +45,19 @@ element responds to hover/tap.
   fill, arrow slides in, dot exits, label shifts) and light MENU pill whose
   two dots rotate/split on hover and morph into an X with a fixed-width
   Close label
-- Menu: white rounded panel (432px) opening by ellipse clip-path from the
-  top-right corner (600ms), backdrop dim; Navigation label, large links with
+- Menu: full-page panel (whole viewport, square corners) opening by the same
+  ellipse clip-path from the top-right corner (600ms); Navigation label and
+  oversized links left on the content gutter, editorial meta column right
+  (tagline, email/phone, Karachi clock), staggered entrance,
   staggered entrance, per-letter roll on hover, pill fill, diagonal arrow,
   active link in orange with dot. Services and Work rows slide a sub-list in
   from the right while the main list parallaxes out; back control returns.
-  Work sub-list opens that project's case modal. Bottom utility pills
-  (Downloads, email) and social circles use the site-wide liquid fill (below),
-  socials keeping their icon-drop. Esc/backdrop/link close, focus trap +
-  restore, toggle ignored mid-animation, Lenis stop/start
+  Work sub-list opens that project's case modal; sub-lists are full-page too,
+  two columns on desktop. Bottom row spreads utility pills (Downloads, email),
+  Karachi clock and social circles, all on the site-wide liquid fill (below),
+  socials keeping their icon-drop. START pill fades out while open, CLOSE pill
+  stays on the navbar gutter. Esc/link close, focus trap + restore, toggle
+  ignored mid-animation, Lenis stop/start + body scroll lock
 - Buttons: one consistent system everywhere (hero/nav/menu/downloads/contact/
   footer/modals) — cursor-origin liquid fill: the fill circle grows from the
   exact point the cursor enters and shrinks back toward the point it leaves

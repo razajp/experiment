@@ -49,7 +49,9 @@ export default function Nav(){
 
  useEffect(()=>{
   const lenis=window.__sparkLenis
-  if(open)lenis?.stop();else lenis?.start()},[open])
+  if(open){lenis?.stop();document.body.style.overflow='hidden'}
+  else{lenis?.start();document.body.style.overflow=''}
+  return ()=>{document.body.style.overflow=''}},[open])
 
  useEffect(()=>{
   const panel=panelRef.current
@@ -161,6 +163,19 @@ export default function Nav(){
      {linkRow('Team','#team',4)}
      {linkRow('Contact','#contact',5)}
     </nav>
+    <aside className="menu-meta">
+     <p className="menu-meta-line">Digital solutions<br/><em>that spark growth</em></p>
+     <div className="menu-meta-block">
+      <span>Get in touch</span>
+      <a href="mailto:hello@sparkpair.dev" tabIndex={mainTab}>hello@sparkpair.dev</a>
+      <a href="tel:+923165825495" tabIndex={mainTab}>+92 316 5825495</a>
+     </div>
+     <div className="menu-meta-block">
+      <span>Studio</span>
+      <p>Karachi, Pakistan</p>
+      <KarachiClock/>
+     </div>
+    </aside>
    </div>
    <div id="menu-services" className="menu-sub" data-active={group==='services'}
     inert={group!=='services'?'':undefined}>
@@ -204,6 +219,7 @@ export default function Nav(){
     <a className="menu-chip liquid" {...liquidProps} href="mailto:hello@sparkpair.dev"
      tabIndex={open?0:-1}><Roll text="hello@sparkpair.dev"/></a>
    </span>
+   <KarachiClock className="menu-clock"/>
    <span className="menu-socials">
     {[['in','LinkedIn'],['gh','GitHub'],['ig','Instagram']].map(([t,l])=>(
      <a key={t} href="#top" onClick={go('Home')} tabIndex={open?0:-1} className="liquid"
