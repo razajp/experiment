@@ -10,7 +10,7 @@ function BioModal({m,onClose}){
   <motion.div ref={ref} className="case bio" role="dialog" aria-modal="true" aria-label={m.name+' biography'}
    initial={{y:70,opacity:0}} animate={{y:0,opacity:1}} exit={{y:50,opacity:0}} transition={{duration:.5,ease:[.22,1,.36,1]}}>
    <button className="case-close" onClick={onClose} aria-label="Close biography">×</button>
-   <div className="bio-portrait" aria-hidden="true">{m.initials}</div>
+   <img className="bio-portrait" src={m.photo} alt={m.name+' portrait'}/>
    <h3>{m.name}</h3><p className="bio-role">{m.role} — Karachi</p><p className="case-about">{m.bio}</p>
    <div className="case-cols">
     <div><h4>Expertise</h4><ul className="chips">{m.expertise.map(s=><li key={s}>{s}</li>)}</ul></div>
@@ -25,8 +25,9 @@ export function Team(){
   <div className="team-grid">{team.map((m,i)=>(
    <article className="member" key={m.name} data-reveal>
     <button className="member-visual" onClick={()=>setSel(m)} data-cursor="OPEN" aria-label={'Read '+m.name+' biography'}>
-     <span className="member-initials">{m.initials}</span>
-     <span className="member-bolt" aria-hidden="true">⚡</span></button>
+     <img className="member-photo" src={m.photo} alt={m.name+' — '+m.role} loading="lazy"/>
+     <span className="member-bolt" aria-hidden="true">⚡</span>
+     <span className="member-pill">Bio ↗</span></button>
     <h3>{m.name}</h3><p>{m.role}</p>
     <button className="text-link" onClick={()=>setSel(m)}>Read bio <Arrow/></button>
    </article>))}</div>

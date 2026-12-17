@@ -205,3 +205,29 @@ section{position:relative;padding:6rem max(1.5rem,calc((100vw - 80rem)/2 + 1.5re
  .svc-inner{padding-left:.5rem}
  .hero{padding-top:7rem}
 }
+/* real imagery (original sparkpair.dev public/ assets, imported via src/assets) */
+.logo-mark{object-fit:contain;display:block}
+.work-par{inset:0}
+.work-cover{width:100%;height:115%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.work-visual:hover .work-cover{transform:scale(1.06)}
+.work-visual{background:var(--ink)}
+.work-idx{color:#fff;background:rgba(10,10,10,.55);padding:.25rem .6rem;border-radius:999px;backdrop-filter:blur(6px)}
+.work-pill{position:absolute;left:1.1rem;bottom:1.1rem;z-index:2;background:var(--ink);color:var(--bg);
+ border-radius:999px;padding:.45rem 1rem;font-size:.85rem;font-weight:700}
+.work-metric{position:absolute;right:1.1rem;bottom:1.1rem;z-index:2;background:rgba(250,249,246,.92);color:var(--ink);
+ border-radius:999px;padding:.45rem 1rem;font-size:.8rem;font-weight:700}
+.case-shot{margin:0}
+.case-shot img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:1rem;
+ border:1px solid var(--line);background:var(--ink)}
+.case-shot figcaption{margin-top:.7rem;text-align:center;color:var(--grey);font-size:.85rem}
+.downloads-side{display:grid;gap:1.4rem;justify-items:start}
+.downloads-shot{width:min(420px,100%);aspect-ratio:16/9;object-fit:cover;border-radius:1rem;
+ border:1px solid rgba(250,249,246,.25);display:block}
+.member-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;
+ filter:grayscale(1);transition:filter .6s,transform .7s cubic-bezier(.22,1,.36,1)}
+.member-visual:hover .member-photo{filter:grayscale(0);transform:scale(1.05)}
+.member-pill{position:absolute;left:1.1rem;bottom:1.1rem;z-index:2;background:rgba(10,10,10,.72);color:var(--bg);
+ border-radius:999px;padding:.45rem 1rem;font-size:.85rem;font-weight:700;backdrop-filter:blur(6px)}
+.bio-portrait{object-fit:cover;object-position:top center;filter:grayscale(1)}
+@media(prefers-reduced-motion:reduce){.work-cover,.member-photo{transition:none}
+ .work-visual:hover .work-cover,.member-visual:hover .member-photo{transform:none}}

@@ -1,10 +1,11 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {motion,useMotionValue,useSpring} from 'framer-motion'
 import gsap from 'gsap'; import {ScrollTrigger} from 'gsap/ScrollTrigger'
+import logoMark from '../assets/logo-mark.png'
 gsap.registerPlugin(ScrollTrigger)
 export const reduced=()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches
 export const Logo=({light=false,size=34})=>(<span className="logo" aria-label="SparkPair">
- <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true"><path d="M27 3 10 27h11l-4 18L36 19H24l3-16z" fill="#E8481F"/><path d="M38 10 26 28h8l-3 13L44 22h-9l3-12z" fill="#E8481F" opacity=".55"/></svg>
+ <img className="logo-mark" src={logoMark} alt="" width={size} height={size}/>
  <span className="logo-word" style={{color:light?'#FAF9F6':'#0A0A0A'}}>SPARK<em>PAIR</em></span></span>)
 export function Magnetic({children,className='',strength=.35}){
  const ref=useRef(null),x=useMotionValue(0),y=useMotionValue(0)

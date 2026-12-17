@@ -21,8 +21,8 @@ GSAP's ticker. Typography matches the current sparkpair.dev exactly: Inter
 (400–800) + Geist Mono self-hosted via @fontsource, Georgia italic light serif
 accents; original sizes (hero 3/4.5/6rem, section heads ≤4.5rem), max-w-7xl
 container, py-24/32 section rhythm, rounded-3xl cards, orange #E8481F. Only
-the look/vibe/interactions are new. No external images — CSS/SVG dashboard mockups and a custom WebGL
-fragment-shader hero visual (one canvas, DPR capped at 1.5, pointer-reactive,
+the look/vibe/interactions are new. Real imagery from the original site's `public/` folder (see Assets) plus a
+custom WebGL fragment-shader hero visual (one canvas, DPR capped at 1.5, pointer-reactive,
 pauses offscreen, disabled under reduced-motion).
 
 ## Design direction
@@ -58,3 +58,22 @@ element responds to hover/tap.
 - Project visuals are CSS dashboard mockups, not screenshots; team portraits are
   initials panels, not photos.
 - Workflow: changes are pushed to `razajp/experiment`; pull to review locally.
+
+## Assets
+
+Real images from the original sparkpair.dev `public/` folder, imported from
+`src/assets/` (not `public/` URLs) so Vite hashes/copies them into
+`dist/assets/` and the production bundle stays self-contained for embedding:
+
+- `src/assets/projects/<slug>/<slug>.webp` — cover for each of the 10 work cards
+- `src/assets/projects/<slug>/screenshot_N.webp` — case-study modal gallery
+- `src/assets/team/hasan.webp`, `src/assets/team/hassan_prof.webp` — founder
+  portraits (grayscale, colour on hover)
+- `src/assets/logo-mark.png` — original orange double-bolt mark (nav/footer,
+  with SPARKPAIR wordmark text)
+
+`public/` keeps only favicons, `icon.svg`, `manifest.json` and touch icons,
+referenced from `index.html`. Unused placeholder/stock images from the
+original folder were not carried over. Note: binary images cannot travel via
+the text-only GitHub snapshot push — repo delivery of `src/assets/` needs a
+normal git push/clone path.
