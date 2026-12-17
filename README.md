@@ -20,7 +20,7 @@ Vite + React, GSAP + ScrollTrigger (primary motion), Framer Motion (loader, menu
 accordion, modals, magnetic springs), Lenis smooth scroll synced to ScrollTrigger on
 GSAP's ticker. Typography matches the current sparkpair.dev exactly: Inter
 (400–800) + Geist Mono self-hosted via @fontsource, Georgia italic light serif
-accents; section heads ≤4.5rem (hero headline is fluid clamp to 6.5rem), max-w-7xl
+accents; section heads ≤4.5rem (hero headline is fluid clamp to 6rem), max-w-7xl
 container, py-24/32 section rhythm, rounded-3xl cards, orange #E8481F. Only
 the look/vibe/interactions are new. Real imagery from the original site's `public/` folder (see Assets).
 Anti-slop discipline from dabit3/deslop (installed as a local skill): no gradient
@@ -63,16 +63,12 @@ element responds to hover/tap.
   exact point the cursor enters and shrinks back toward the point it leaves
   (450ms), variants dark/orange/ghost-light/small; focus-visible fills from
   centre, touch fills on tap, reduced-motion swaps instantly
-- Hero: full-viewport editorial scene — availability badge + mono serving
-  line top row, massive fluid headline (clamp to 6.5rem) with masked
-  split-line reveal, Georgia-italic accent and an inline rounded
-  GarmentsOS image chip inside the headline that expands on hover; right
-  column with a large GarmentsOS PRO product panel (clip reveal, pointer
-  tilt, mono caption), subtext, liquid CTAs and scroll cue; giant
-  SPARKPAIR wordmark anchored to the fold (outlined SPARK, orange PAIR,
-  letter stagger, scroll parallax/fade), orange line drawing on load,
-  subtle grid + ghost bolt + grain background, hairline stats row.
-  No floating cards, no cursor follower/trail, no WebGL
+- Hero: minimal clean centred layout on plain paper — availability badge,
+  headline (fluid clamp to 6rem, Georgia-italic accent), subtext, two liquid
+  CTAs, one wide GarmentsOS PRO image (rounded-3xl, subtle shadow, small
+  caption), hairline stats row with count-up on view. Gentle fade-up
+  entrance only; no grid/ghost/line/chip/panel/wordmark decoration, no
+  cursor follower/trail, no WebGL
 - Manifesto word scrub; showreel panel that expands from an inset rounded
   frame to full-bleed on scroll, cycling real product screenshots with a
   Featured Work title reveal (no video asset — screenshots substitute)

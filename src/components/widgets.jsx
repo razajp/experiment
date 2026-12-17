@@ -37,10 +37,16 @@ export function Split({text,className='',ready=true,delay=0}){
    transition={{duration:.95,delay:delay+i*.07,ease:[.22,1,.36,1]}}>{w}{i<text.split(' ').length-1?'\u00A0':''}</motion.span></span>))}</span>}
 export function CountUp({to,suffix='',duration=1.6}){
  const ref=useRef(null),[v,setV]=useState(reduced()?to:0)
- useEffect(()=>{if(reduced())return;const obj={n:0}
-  const st=ScrollTrigger.create({trigger:ref.current,start:'top 88%',once:true,onEnter:()=>{
-   gsap.to(obj,{n:to,duration,ease:'power3.out',onUpdate:()=>setV(Math.round(obj.n))})}})
-  return ()=>st.kill()},[to,duration])
+ useEffect(()=>{if(reduced())return;const obj={n:0};let tween
+  const run=()=>{tween=gsap.to(obj,{n:to,duration,ease:'power3.out',
+   onUpdate:()=>setV(Math.round(obj.n)),onComplete:()=>setV(to)})}
+  // IntersectionObserver fires for elements already on screen at mount too,
+  // unlike a ScrollTrigger onEnter created after its start point passed.
+  if(!('IntersectionObserver' in window)){run();return ()=>tween?.kill()}
+  const io=new IntersectionObserver(([e])=>{
+   if(e.isIntersecting){io.disconnect();run()}},{threshold:.4})
+  if(ref.current)io.observe(ref.current)
+  return ()=>{io.disconnect();tween?.kill()}},[to,duration])
  return <span ref={ref}>{v}{suffix}</span>}
 export function useReveal(root,deps=[]){
  useEffect(()=>{if(!root.current||reduced())return
