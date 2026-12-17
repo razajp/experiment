@@ -1,16 +1,16 @@
-import hasanPhoto from './assets/team/hasan.webp'
-import hassanPhoto from './assets/team/hassan_prof.webp'
-// Real project imagery from the original sparkpair.dev public/ folder.
-// Imported (not public/ URLs) so Vite hashes/copies them into dist/assets,
-// keeping the production bundle self-contained for embedding.
-const projectImages=import.meta.glob('./assets/projects/*/*.webp',{eager:true,import:'default'})
-const imagesFor=slug=>{
- const base=`./assets/projects/${slug}/`
- const shots=Object.keys(projectImages)
-  .filter(k=>k.startsWith(base)&&k.includes('/screenshot_'))
-  .sort().map(k=>projectImages[k])
- return {cover:projectImages[base+slug+'.webp'],shots}
+// Real imagery from the owner's original sparkpair.dev public/ folder,
+// referenced by public path exactly as pushed in razajp/experiment.
+// Vite copies public/ into dist/ as-is, so a clone runs without extra assets.
+// Screenshot counts match the actual files in public/images/<slug>/.
+const shotCounts={
+ 'garmentsos-pro':3,'textradeos':3,'novainvoice':3,'garmentsos':5,
+ 'edusaas':4,'embroideryos':4,'ad-duha':4,'aquaflow':3,
+ 'sidcup-family-golf':3,'equilibrium':3,
 }
+const imagesFor=slug=>({
+ cover:`/images/${slug}/${slug}.webp`,
+ shots:Array.from({length:shotCounts[slug]||0},(_,i)=>`/images/${slug}/screenshot_${i+1}.webp`),
+})
 export const services=[
  {n:'01',t:'Web & Mobile Apps',d:'Fast, scalable web and mobile products designed around real workflows — from MVP to enterprise platforms.',tags:['React / Next.js','React Native','PWAs']},
  {n:'02',t:'eCommerce Solutions',d:'Storefronts and commerce engines that convert: catalogues, checkout, payments and order operations in one flow.',tags:['Storefronts','Payments','Order ops']},
@@ -33,8 +33,8 @@ export const projects=[
 ]
 projects.forEach(p=>Object.assign(p,imagesFor(p.slug)))
 export const team=[
- {name:'Hasan Raza',photo:hasanPhoto,role:'Co-Founder & Lead Software Engineer',initials:'HR',bio:'Leads product engineering at SparkPair, turning messy business operations into clean, fast software. Specialises in ERP systems for garment and textile businesses, full-stack web platforms and automation that teams actually enjoy using.',expertise:['ERP & garment systems','Full-stack engineering','Product strategy','AI automation'],achievements:['150+ projects delivered with the studio','Built GarmentsOS product line','Karachi-based, 3+ years building for industry']},
- {name:'Muhammad Hassan',photo:hassanPhoto,role:'Co-Founder & Technical Lead',initials:'MH',bio:'Owns architecture and technical direction at SparkPair — databases, integrations and the unglamorous reliability work that keeps client systems running every day. Believes great software is invisible: it just works.',expertise:['System architecture','Databases & APIs','Hardware integration','DevOps & reliability'],achievements:['Technical lead across studio projects','POS & hardware integration specialist','Karachi-based, 3+ years with SparkPair']},
+ {name:'Hasan Raza',photo:'/hasan.webp',role:'Co-Founder & Lead Software Engineer',initials:'HR',bio:'Leads product engineering at SparkPair, turning messy business operations into clean, fast software. Specialises in ERP systems for garment and textile businesses, full-stack web platforms and automation that teams actually enjoy using.',expertise:['ERP & garment systems','Full-stack engineering','Product strategy','AI automation'],achievements:['150+ projects delivered with the studio','Built GarmentsOS product line','Karachi-based, 3+ years building for industry']},
+ {name:'Muhammad Hassan',photo:'/hassan_prof.webp',role:'Co-Founder & Technical Lead',initials:'MH',bio:'Owns architecture and technical direction at SparkPair — databases, integrations and the unglamorous reliability work that keeps client systems running every day. Believes great software is invisible: it just works.',expertise:['System architecture','Databases & APIs','Hardware integration','DevOps & reliability'],achievements:['Technical lead across studio projects','POS & hardware integration specialist','Karachi-based, 3+ years with SparkPair']},
 ]
 export const processSteps=[
  {n:'01',t:'Discover',d:'We map your operation, users and constraints before writing a line of code.'},

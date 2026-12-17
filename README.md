@@ -41,11 +41,11 @@ element responds to hover/tap.
   'growth' with animated orange hand underline, soft WebGL glow, scroll indicator, marquee,
   odometer stats (150+ projects, 8yrs, 98%, 12 awards)
 - Manifesto word-by-word scrub; services expanding rows with orange fill reveal
-- Work: 10 real projects, staggered parallax CSS dashboard panels, case-study modal
-  with gallery (prev/next + counter), stack chips, deliverables; GarmentsOS PRO
-  Windows download highlight
+- Work: 10 real projects, staggered parallax cover imagery, case-study modal
+  with screenshot gallery (prev/next + counter), stack chips, deliverables;
+  GarmentsOS PRO Windows download highlight
 - Process: GSAP pinned horizontal scroll (desktop), vertical stack (mobile)
-- Team: founder panels + bio modals; Contact: black card, 48h response, local-only
+- Team: founder portraits + bio modals; Contact: black card, 48h response, local-only
   email capture with validation; Footer: giant SPARKPAIR letter-spread hover,
   live Karachi clock, back-to-top
 - Floating pill nav hides on scroll down / shows on up; full-screen mobile menu
@@ -55,25 +55,25 @@ element responds to hover/tap.
 ## Notes
 
 - Contact form is a local demo: validates and confirms in-page, sends/stores nothing.
-- Project visuals are CSS dashboard mockups, not screenshots; team portraits are
-  initials panels, not photos.
 - Workflow: changes are pushed to `razajp/experiment`; pull to review locally.
 
 ## Assets
 
-Real images from the original sparkpair.dev `public/` folder, imported from
-`src/assets/` (not `public/` URLs) so Vite hashes/copies them into
-`dist/assets/` and the production bundle stays self-contained for embedding:
+All images live in `public/` exactly as pushed by the owner (the original
+sparkpair.dev public folder structure), and the code references them by
+public path. Vite copies `public/` into `dist/` as-is, so a clone runs
+as-is — no extra asset step:
 
-- `src/assets/projects/<slug>/<slug>.webp` — cover for each of the 10 work cards
-- `src/assets/projects/<slug>/screenshot_N.webp` — case-study modal gallery
-- `src/assets/team/hasan.webp`, `src/assets/team/hassan_prof.webp` — founder
-  portraits (grayscale, colour on hover)
-- `src/assets/logo-mark.png` — original orange double-bolt mark (nav/footer,
-  with SPARKPAIR wordmark text)
+- `public/images/<slug>/<slug>.webp` → `/images/<slug>/<slug>.webp` — cover
+  for each of the 10 work cards
+- `public/images/<slug>/screenshot_N.webp` — case-study modal gallery
+  (counts per project are listed in `src/data.js`)
+- `public/hasan.webp`, `public/hassan_prof.webp` — founder portraits
+  (grayscale, colour on hover)
+- `public/images/spark-pair.png` — original orange double-bolt logo mark
+  (nav/footer, with SPARKPAIR wordmark text)
+- Favicons, `icon.svg`, `manifest.json` and touch icons sit at the
+  `public/` root and are linked from `index.html`
 
-`public/` keeps only favicons, `icon.svg`, `manifest.json` and touch icons,
-referenced from `index.html`. Unused placeholder/stock images from the
-original folder were not carried over. Note: binary images cannot travel via
-the text-only GitHub snapshot push — repo delivery of `src/assets/` needs a
-normal git push/clone path.
+For the Space embed, copy the whole `dist/` — images, favicons and manifest
+sit at its root alongside `index.html` and `assets/`.
