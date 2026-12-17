@@ -16,7 +16,7 @@ export function Manifesto(){
   const ctx=gsap.context(()=>{gsap.to('.mani-word',{opacity:1,stagger:.06,ease:'none',
    scrollTrigger:{trigger:ref.current,start:'top 78%',end:'bottom 55%',scrub:.6}})},ref)
   return ()=>ctx.revert()},[])
- return <section className="manifesto" ref={ref}>
+ return <section className="manifesto" id="manifesto" ref={ref}>
   <p className="label" data-reveal><i/>Manifesto</p>
   <p className="mani-text">{text.split(' ').map((w,i)=><span className="mani-word" key={i}>{w} </span>)}</p>
  </section>}
