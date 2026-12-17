@@ -58,3 +58,35 @@ export function useModal(open,onClose){
   return ()=>{document.body.style.overflow='';window.removeEventListener('keydown',key);prev.current?.focus?.()}},[open,onClose])
  return ref}
 export const Arrow=()=>(<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14 14 2M5 2h9v9" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round"/></svg>)
+export function TrailCanvas(){
+ const ref=useRef(null)
+ useEffect(()=>{
+  if(reduced()||matchMedia('(hover: none) and (pointer: coarse)').matches)return
+  const cv=ref.current,ctx=cv.getContext('2d')
+  let w,h,raf=0,last={x:-99,y:-99}
+  const pearls=[]
+  const size=()=>{const d=Math.min(devicePixelRatio||1,1.5)
+   w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d
+   ctx.setTransform(d,0,0,d,0,0)}
+  size();addEventListener('resize',size)
+  const draw=()=>{
+   ctx.clearRect(0,0,w,h)
+   for(let i=pearls.length-1;i>=0;i--){const p=pearls[i]
+    p.life-=.016;p.y-=.35;p.r+=.12
+    if(p.life<=0){pearls.splice(i,1);continue}
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7)
+    ctx.fillStyle=p.orange?`rgba(232,72,31,${p.life*.5})`:`rgba(17,17,17,${p.life*.28})`
+    ctx.fill()}
+   raf=pearls.length?requestAnimationFrame(draw):0}
+  const move=e=>{
+   if(document.hidden)return
+   const dx=e.clientX-last.x,dy=e.clientY-last.y
+   if(dx*dx+dy*dy<260)return
+   last={x:e.clientX,y:e.clientY}
+   pearls.push({x:e.clientX,y:e.clientY,r:2.4,life:.85,orange:pearls.length%3===0})
+   if(pearls.length>42)pearls.shift()
+   if(!raf)raf=requestAnimationFrame(draw)}
+  addEventListener('pointermove',move,{passive:true})
+  return ()=>{removeEventListener('resize',size)
+   removeEventListener('pointermove',move);cancelAnimationFrame(raf)}},[])
+ return <canvas ref={ref} className="trail-canvas" aria-hidden="true"/>}

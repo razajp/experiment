@@ -1,10 +1,14 @@
-import React,{useState} from 'react'
+import React,{useEffect,useRef,useState} from 'react'
 import {motion,AnimatePresence} from 'framer-motion'
+import gsap from 'gsap'; import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {projects} from '../data.js'
 import {Head} from './Sections.jsx'
-import {useModal,FillButton,Arrow} from './widgets.jsx'
+import {useModal,FillButton,Arrow,reduced} from './widgets.jsx'
+gsap.registerPlugin(ScrollTrigger)
+
 function CaseModal({p,onClose}){
  const [slide,setSlide]=useState(0),ref=useModal(!!p,onClose)
+ useEffect(()=>setSlide(0),[p])
  return <AnimatePresence>{p&&<motion.div className="overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
    onMouseDown={e=>e.target===e.currentTarget&&onClose()}>
   <motion.div ref={ref} className="case" role="dialog" aria-modal="true" aria-label={p.name+' case study'}
@@ -25,23 +29,56 @@ function CaseModal({p,onClose}){
     <div><h4>Deliverables</h4><ul className="ticks">{p.deliver.map(d=><li key={d}>{d}</li>)}</ul></div>
    </div>
   </motion.div></motion.div>}</AnimatePresence>}
+
 export default function Work(){
  const [sel,setSel]=useState(null)
- return <><section className="work" id="work">
-  <Head label="Selected work" ghost="WORK" title={<>Systems in the <em className="serif-orange">wild</em></>}/>
-  <div className="work-grid">{projects.map((p,i)=>(
-   <article className={'work-card'+(i%2?' offset':'')} key={p.name} data-reveal>
-    <button className="work-visual" onClick={()=>setSel(p)}
-     aria-label={'Open '+p.name+' case study'}>
-     <span className="work-par" data-parallax>
-      <img className="work-cover" src={p.cover} alt={p.name+' — '+p.cat} loading="lazy"/></span>
-     <span className="work-idx">{String(i+1).padStart(2,'0')}</span>
-     <span className="work-pill">{p.name}</span>
-     <span className="work-metric">{p.metric}</span></button>
-    <div className="work-meta"><div><h3>{p.name}</h3><p>{p.desc}</p></div>
-     <span className="work-cat">{p.cat}</span></div>
-    <ul className="chips">{p.stack.slice(0,4).map(s=><li key={s}>{s}</li>)}</ul>
-   </article>))}</div>
+ const wrap=useRef(null),track=useRef(null),bar=useRef(null)
+
+ useEffect(()=>{
+  const open=e=>{
+   const p=projects.find(x=>x.slug===e.detail)
+   if(p)setSel(p)}
+  addEventListener('spark:open-case',open)
+  return ()=>removeEventListener('spark:open-case',open)},[])
+
+ useEffect(()=>{if(reduced()||innerWidth<900)return
+  const ctx=gsap.context(()=>{
+   const amt=()=>track.current.scrollWidth-innerWidth+96
+   gsap.to(track.current,{x:()=>-amt(),ease:'none',
+    scrollTrigger:{trigger:wrap.current,start:'top top',end:()=>'+='+amt(),
+     pin:true,scrub:.7,invalidateOnRefresh:true,
+     onUpdate:self=>{
+      if(bar.current)bar.current.style.transform=`scaleX(${self.progress})`
+      track.current.querySelectorAll('.work-card').forEach((c,i)=>{
+       const r=c.getBoundingClientRect()
+       const off=(r.left+r.width/2-innerWidth/2)/innerWidth
+       c.style.transform=`rotate(${off*-2.2}deg) translateY(${Math.abs(off)*26}px)`})}}})
+  },wrap)
+  return ()=>ctx.revert()},[])
+
+ return <><section className="work" id="work" ref={wrap}>
+  <Head label="Selected work" ghost="WORK"
+   title={<>Systems in the <em className="serif-orange">wild</em></>}/>
+  <div className="work-viewport">
+   <div className="work-track" ref={track}>{projects.map((p,i)=>(
+    <article className="work-card" key={p.name}>
+     <button className="work-visual" onClick={()=>setSel(p)}
+      aria-label={'Open '+p.name+' case study'}>
+      <img className="work-cover" src={p.cover} alt={p.name+' — '+p.cat} loading="lazy"/>
+      <span className="work-idx">{String(i+1).padStart(2,'0')}</span>
+      <span className="work-pill">{p.name}</span>
+      <span className="work-metric">{p.metric}</span></button>
+     <div className="work-meta"><div><h3>{p.name}</h3><p>{p.desc}</p></div>
+      <span className="work-cat">{p.cat}</span></div>
+     <ul className="chips">{p.stack.slice(0,4).map(s=><li key={s}>{s}</li>)}</ul>
+    </article>))}
+    <article className="work-card work-end">
+     <h3>Your system<br/>could be <em className="serif-orange">next.</em></h3>
+     <a href="#contact">Start a project <Arrow/></a>
+    </article>
+   </div>
+  </div>
+  <div className="work-progress" aria-hidden="true"><i ref={bar}/></div>
   <div className="downloads" data-reveal>
    <div><p className="label light"><i/>Downloads</p>
     <h3>GarmentsOS <em className="serif-orange">PRO</em> for Windows</h3>

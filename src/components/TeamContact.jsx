@@ -1,8 +1,8 @@
 import React,{useEffect,useState} from 'react'
 import {motion,AnimatePresence} from 'framer-motion'
-import {team} from '../data.js'
+import {team,projects} from '../data.js'
 import {Head} from './Sections.jsx'
-import {useModal,Logo,Arrow,Magnetic} from './widgets.jsx'
+import {useModal,Logo,Arrow,Magnetic,CountUp} from './widgets.jsx'
 function BioModal({m,onClose}){
  const ref=useModal(!!m,onClose)
  return <AnimatePresence>{m&&<motion.div className="overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
@@ -32,6 +32,67 @@ export function Team(){
     <button className="text-link" onClick={()=>setSel(m)}>Read bio <Arrow/></button>
    </article>))}</div>
  </section><BioModal m={sel} onClose={()=>setSel(null)}/></>}
+
+export function Story(){
+ return <section className="story" id="story">
+  <Head label="Our story" ghost="STORY"
+   title={<>Built on factory <em className="serif-orange">floors</em></>}/>
+  <div className="story-grid">
+   <p className="story-lead" data-reveal>SparkPair started where software usually
+    fails: on the floor, between cutting tables, dispatch registers and
+    WhatsApp follow-ups. We build the system around the work — never the
+    other way round.</p>
+   <div className="story-photos">
+    {team.map(m=>(
+     <figure key={m.name} data-reveal>
+      <img src={m.photo} alt={m.name+' — '+m.role} loading="lazy"/>
+      <figcaption>{m.name}<span>{m.role}</span></figcaption>
+     </figure>))}
+   </div>
+  </div>
+ </section>}
+
+export function Stats(){
+ const rows=[[150,'+','Projects delivered'],[10,'','Products in the wild'],
+  [98,'%','Client satisfaction'],[48,'h','Response time']]
+ return <section className="stats" aria-label="SparkPair in numbers">
+  {rows.map(([n,s,l])=>(
+   <div key={l} data-reveal><strong><CountUp to={n} suffix={s}/></strong>
+    <span>{l}</span></div>))}
+ </section>}
+
+const quotes=[
+ ['Order booking se dispatch tak, sab ek screen par hai. Register wala jhanjhat khatam ho gaya.','Garment factory owner, Karachi'],
+ ['Stock ab size aur colour ke hisaab se dikhta hai. Pehle har order par phone ghumana parta tha.','Textile wholesaler, Lahore'],
+ ['FBR invoices khud submit ho jati hain. Finance team ka aadha din bach gaya.','Finance head, retail chain'],
+]
+export function Testimonials(){
+ return <section className="voices" aria-label="Client voices">
+  <Head label="Client voices" ghost="VOICES"
+   title={<>Heard on the <em className="serif-orange">floor</em></>}/>
+  <div className="voice-grid">{quotes.map(([q,r])=>(
+   <figure key={r} data-reveal>
+    <blockquote>“{q}”</blockquote>
+    <figcaption>{r}</figcaption>
+   </figure>))}
+  </div>
+ </section>}
+
+export function Clients(){
+ const names=projects.map(p=>p.name)
+ return <section className="clients" aria-label="Products and clients">
+  <p className="label"><i/>In production today</p>
+  <div className="ticker" aria-hidden="true">
+   <div className="ticker-track">
+    {[0,1].map(copy=>(
+     <span key={copy} className="ticker-row">
+      {names.map(n=><span key={n} className="ticker-item">{n}<i>✦</i></span>)}
+     </span>))}
+   </div>
+  </div>
+  <p className="sr-only">{names.join(', ')}</p>
+ </section>}
+
 export function Contact(){
  const [email,setEmail]=useState(''),[sent,setSent]=useState(false),[err,setErr]=useState('')
  const submit=e=>{e.preventDefault()

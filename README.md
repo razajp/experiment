@@ -1,8 +1,9 @@
 # SparkPair — Studio Redesign (experiment)
 
-Awwwards-calibre redesign of [sparkpair.dev](https://www.sparkpair.dev), built in this
-repo (`razajp/experiment`) for review before it replaces the live site. Real SparkPair
-content — services, 10 projects, founders, contact — presented as a studio experience.
+BytesPlatform-style experience rebuild of [sparkpair.dev](https://www.sparkpair.dev),
+built in this repo (`razajp/experiment`) for review before it replaces the live site.
+Structure, feel and motion follow the reference pattern; all code, copy and imagery
+are SparkPair originals — services, 10 projects, founders, contact.
 
 ## Run
 
@@ -37,35 +38,48 @@ element responds to hover/tap.
 ## Experience
 
 - Preloader: 0–100 counter, status phrases, ghost S, 5-band staircase reveal
-- Custom cursor: difference-blend dot + trailing ring (inverts on any background),
-  subtle velocity stretch, filled labelled disc (VIEW/OPEN/MENU) on interactive
-  elements, shrink on press; magnetic liquid-fill buttons
-- Hero: basic clean minimal — centered availability badge, headline at original
-  sizes ('that spark' Georgia italic + 'growth' orange hand underline), subtext,
-  two pill buttons, hairline stats row, small scroll indicator. Plain warm
-  off-white, generous whitespace, subtle fade/masked reveal only
-- Manifesto word-by-word scrub; services expanding rows with orange fill reveal
-- Work: 10 real projects, staggered parallax cover imagery, case-study modal
-  with screenshot gallery (prev/next + counter), stack chips, deliverables;
+- Nav: logo left; black START A PROJECT pill (orange fill, arrow slides in,
+  dot exits, label shifts) and light MENU pill whose two dots rotate/split on
+  hover and morph into an X with a fixed-width Close label
+- Menu: white rounded panel (432px) opening by ellipse clip-path from the
+  top-right corner (600ms), backdrop dim; Navigation label, large links with
+  staggered entrance, per-letter roll on hover, pill fill, diagonal arrow,
+  active link in orange with dot. Services and Work rows slide a sub-list in
+  from the right while the main list parallaxes out; back control returns.
+  Work sub-list opens that project's case modal. Bottom utility pills
+  (Downloads, email) fill upward with rolling labels; social circles bloom
+  from the centre with an icon-drop. Esc/backdrop/link close, focus trap +
+  restore, toggle ignored mid-animation, Lenis stop/start
+- Hero: oversized headline at original scale over a giant outlined SPARKPAIR
+  wordmark, floating real project cards with pointer drift and scroll
+  parallax, an orange line that draws itself on scroll, mono serving line,
+  hairline stats row; site-wide canvas pearl pointer trail (touch and
+  reduced-motion off, DPR capped)
+- Manifesto word scrub; showreel panel that expands from an inset rounded
+  frame to full-bleed on scroll, cycling real product screenshots with a
+  Featured Work title reveal (no video asset — screenshots substitute)
+- Services: sticky pinned card stack, each card scaling/tilting as the next
+  covers it, alternating paper/ink/orange
+- Featured Work: pinned horizontal camera journey through the 10 projects
+  with progress bar and card tilt; click opens the case-study modal with
+  screenshot gallery. Mobile/reduced-motion: swipeable snap row, no pin.
   GarmentsOS PRO Windows download highlight
-- Process: GSAP pinned horizontal scroll (desktop), vertical stack (mobile)
-- Team: founder portraits + bio modals; Contact: black card, 48h response, local-only
-  email capture with validation; Footer: giant SPARKPAIR letter-spread hover,
-  live Karachi clock, back-to-top
-- Top bar with logo left and two pills right (black Start a project with orange
-  fill + text roll on hover, light grey Menu); menu opens as a white rounded
-  panel sliding in from the right with a spring settle, page dimmed behind,
-  Menu pill morphing to a black Close pill above the panel. Panel: Navigation
-  label, large links (Home active in orange with dot) with a hover pill that
-  glides between links and an arrow reveal, staggered entrance, Downloads /
-  email outline pills and circular social buttons in the footer row;
-  Esc/backdrop/link-click close, focus trap + restore, scroll-lock, Lenis stop/start
-- Accessibility: semantic landmarks, aria-expanded/modal, focus trap + Esc in modals,
-  focus-visible outlines, prefers-reduced-motion respected, no content permanently hidden
+- Closing sheet: rounded-top paper sheet sliding over Work with process
+  (pinned horizontal on desktop), story with founder photos, team bio
+  modals, odometer stats, client voices (generic role attributions, no
+  invented names), product-name ticker, black contact card with local-only
+  validated email capture
+- Footer: giant SPARKPAIR letter-spread hover, live Karachi clock, back-to-top
+- No cursor follower. Accessibility: semantic landmarks, aria-expanded/modal,
+  focus trap + Esc in menu/modals, focus-visible outlines,
+  prefers-reduced-motion respected, no content permanently hidden
 
 ## Notes
 
 - Contact form is a local demo: validates and confirms in-page, sends/stores nothing.
+- Substitutes vs the reference: showreel uses cycling product screenshots
+  (no video asset); testimonials carry generic role attributions only;
+  social links are placeholders.
 - Workflow: changes are pushed to `razajp/experiment`; pull to review locally.
 
 ## Assets
