@@ -7,7 +7,7 @@ import {Manifesto,Showreel,Services,Process} from './components/Sections.jsx'
 import Work from './components/Work.jsx'
 import {Story,Stats,Testimonials,Clients,Team,Contact,Footer}
  from './components/TeamContact.jsx'
-import {useReveal,reduced,TrailCanvas} from './components/widgets.jsx'
+import {useReveal,reduced} from './components/widgets.jsx'
 gsap.registerPlugin(ScrollTrigger)
 export default function App(){
  const [loaded,setLoaded]=useState(false),root=useRef(null)
@@ -27,7 +27,7 @@ export default function App(){
  useEffect(()=>{document.body.style.overflow=loaded?'':'hidden'
   if(loaded)ScrollTrigger.refresh()},[loaded])
  return <div ref={root} className="app">
-  <Loader onDone={()=>setLoaded(true)}/><TrailCanvas/><Nav/>
+  <Loader onDone={()=>setLoaded(true)}/><Nav/>
   <main>
    <Hero ready={loaded}/><Manifesto/><Showreel/><Services/><Work/>
    <div className="sheet">

@@ -56,7 +56,6 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.025em}
 .loader-brand em{font-style:normal;color:var(--orange)}
 /* nav: identity left, action + menu pills right, ellipse-reveal panel */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.trail-canvas{position:fixed;inset:0;z-index:60;pointer-events:none}
 .nav{position:fixed;top:0;left:0;right:0;z-index:170;display:flex;align-items:center;
  justify-content:space-between;gap:1rem;padding:1.1rem 1.5rem;pointer-events:none}
 .nav>*{pointer-events:auto}
