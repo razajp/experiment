@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react'
 import {motion,AnimatePresence} from 'framer-motion'
 import {team,projects} from '../data.js'
 import {Head} from './Sections.jsx'
-import {useModal,Logo,Arrow,Magnetic,CountUp} from './widgets.jsx'
+import {useModal,Logo,Arrow,Magnetic,CountUp,SocialIcon,RollLink,Tilt} from './widgets.jsx'
 function BioModal({m,onClose}){
  const ref=useModal(!!m,onClose)
  return <AnimatePresence>{m&&<motion.div className="overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
@@ -20,13 +20,13 @@ function BioModal({m,onClose}){
 export function Team(){
  const [sel,setSel]=useState(null)
  return <><section className="team" id="team">
-  <Head label="The pair" ghost="TEAM" title={<>Two founders, <em className="serif-orange">one spark</em></>}/>
+  <Head index="06" note="Est. Karachi" label="The pair" ghost="TEAM" title={<>Two founders, <em className="serif-orange">one spark</em></>}/>
   <p className="team-intro" data-reveal>Karachi-based, 3+ years building software for garment, textile, education and commerce businesses across Pakistan.</p>
   <div className="team-grid">{team.map((m,i)=>(
    <article className="member" key={m.name} data-reveal>
     <button className="member-visual" onClick={()=>setSel(m)} aria-label={'Read '+m.name+' biography'}>
      <img className="member-photo" src={m.photo} alt={m.name+' — '+m.role} loading="lazy"/>
-     <span className="member-bolt" aria-hidden="true">⚡</span>
+     <span className="member-sign" aria-hidden="true">{m.initials}</span>
      <span className="member-pill">Bio ↗</span></button>
     <h3>{m.name}</h3><p>{m.role}</p>
     <button className="text-link" onClick={()=>setSel(m)}>Read bio <Arrow/></button>
@@ -35,18 +35,20 @@ export function Team(){
 
 export function Story(){
  return <section className="story" id="story">
-  <Head label="Our story" ghost="STORY"
+  <Head index="05" note="Since day one" label="Our story" ghost="STORY"
    title={<>Built on factory <em className="serif-orange">floors</em></>}/>
   <div className="story-grid">
    <p className="story-lead" data-reveal>SparkPair started where software usually
     fails: on the floor, between cutting tables, dispatch registers and
     WhatsApp follow-ups. We build the system around the work — never the
     other way round.</p>
+   <p className="story-pull" data-reveal>“Software should fit the floor,
+    not force the floor to fit the software.”<span>— the rule we started with</span></p>
    <div className="story-photos">
     {team.map(m=>(
      <figure key={m.name} data-reveal>
-      <img src={m.photo} alt={m.name+' — '+m.role} loading="lazy"/>
-      <figcaption>{m.name}<span>{m.role}</span></figcaption>
+      <img src={m.photo} alt={m.name+' — '+m.role} loading="lazy" data-parallax/>
+      <figcaption>{m.name}<span>{m.role} — Karachi, PK</span></figcaption>
      </figure>))}
    </div>
   </div>
@@ -68,7 +70,7 @@ const quotes=[
 ]
 export function Testimonials(){
  return <section className="voices" aria-label="Client voices">
-  <Head label="Client voices" ghost="VOICES"
+  <Head index="07" note="Unscripted" label="Client voices" ghost="VOICES"
    title={<>Heard on the <em className="serif-orange">floor</em></>}/>
   <div className="voice-grid">{quotes.map(([q,r])=>(
    <figure key={r} data-reveal>
@@ -86,7 +88,7 @@ export function Clients(){
    <div className="ticker-track">
     {[0,1].map(copy=>(
      <span key={copy} className="ticker-row">
-      {names.map(n=><span key={n} className="ticker-item">{n}<i>✦</i></span>)}
+      {names.map(n=><span key={n} className="ticker-item">{n}<i aria-hidden="true"/></span>)}
      </span>))}
    </div>
   </div>
@@ -111,7 +113,7 @@ export function Contact(){
       <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a></p>
     </div>
     {sent?<motion.div className="sent" initial={{opacity:0,scale:.94}} animate={{opacity:1,scale:1}} role="status">
-      <span className="sent-check">✓</span><h3>Mil gaya.</h3>
+      <span className="sent-check"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span><h3>Mil gaya.</h3>
       <p>Shukriya — hum 48 ghanton ke andar {email} par jawab denge.</p></motion.div>
     :<form onSubmit={submit} noValidate>
       <label htmlFor="cemail">Your work email</label>
@@ -134,10 +136,11 @@ export function Footer(){
    <Logo light/>
    <p className="footer-tag">Refining digital chaos<br/>into <em className="serif-orange">functional art.</em></p>
    <nav aria-label="Footer">{[['Services','#services'],['Work','#work'],['Process','#process'],['Team','#team'],['Contact','#contact']].map(([t,h])=>(
-    <a key={t} href={h} className="roll"><span>{t}</span><span aria-hidden="true">{t}</span></a>))}</nav>
+    <RollLink key={t} href={h}>{t}</RollLink>))}</nav>
    <div className="footer-meta"><span>Karachi, Pakistan</span><span className="clock">{time} PKT</span>
-    <span className="socials"><a href="#top" aria-label="LinkedIn (placeholder)">in</a>
-     <a href="#top" aria-label="GitHub (placeholder)">gh</a><a href="#top" aria-label="Instagram (placeholder)">ig</a></span></div>
+    <span className="socials">
+     {[['linkedin','LinkedIn'],['github','GitHub'],['instagram','Instagram']].map(([n,l])=>(
+      <a key={n} href="#top" aria-label={l+' (placeholder)'}><SocialIcon name={n}/></a>))}</span></div>
   </div>
   <h2 className="footer-word" aria-label="SparkPair">{'SPARKPAIR'.split('').map((c,i)=>(
    <span key={i} aria-hidden="true">{c}</span>))}</h2>

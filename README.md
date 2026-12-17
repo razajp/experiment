@@ -102,3 +102,23 @@ as-is — no extra asset step:
 
 For the Space embed, copy the whole `dist/` — images, favicons and manifest
 sit at its root alongside `index.html` and `assets/`.
+
+## Polish pass (deslop + WebGL)
+
+- Deslop scan (`deslop -a -v`, staged): no slop detected, score 0/100.
+- Human/editorial touch: numbered mono section labels with serif margin notes,
+  hand-drawn orange section lines scrubbed on scroll, asymmetric section
+  alignment, alternating card corner radii/offsets, slight rotations,
+  Georgia italic pull-quote and testimonials, founder initial signatures,
+  real Karachi captions, film grain overlay, orange selection, styled
+  scrollbar, proper SVG social icons (no text/emoji glyphs).
+- Three.js + GLSL (lazy-loaded chunk, ~193KB gzip): hero fragment-shader
+  orange ink (fbm warp, pointer-reactive, alpha on paper) and per-card
+  hover image distortion (wave + RGB shift) created only for the hovered
+  work card and disposed on leave. DPR capped at 1.5, pauses offscreen or
+  hidden, off on touch and reduced-motion, plain image fallback.
+- GSAP: headline clip reveals, section line drawing, footer wordmark letter
+  reveal, velocity-reactive ticker (speed/direction follow scroll), work
+  track velocity skew, body background colour transitions between sections.
+- Framer/micro: magnetic liquid-fill buttons, letter-roll links, card tilt,
+  spring modals, hover captions, icon-drop socials. Menu mechanics unchanged.
