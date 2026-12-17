@@ -5,15 +5,9 @@ import {services,processSteps,projects} from '../data.js'
 import {reduced,Arrow} from './widgets.jsx'
 gsap.registerPlugin(ScrollTrigger)
 
-export const Head=({label,ghost,title,index,note})=>(
+export const Head=({label,ghost,title})=>(
  <div className="sec-head"><span className="ghost" data-ghost aria-hidden="true">{ghost}</span>
-  <p className="label" data-reveal><i/>{index&&<span className="sec-index">{index}</span>}{label}
-   {note&&<span className="sec-note">{note}</span>}</p>
-  <h2>{title}</h2>
-  <svg className="sec-line" viewBox="0 0 600 14" preserveAspectRatio="none" aria-hidden="true">
-   <path d="M2 10 C 150 3, 300 13, 598 6" fill="none" stroke="#E8481F"
-    strokeWidth="3" strokeLinecap="round" pathLength="1"
-    strokeDasharray="1" strokeDashoffset="1"/></svg></div>)
+  <p className="label" data-reveal><i/>{label}</p><h2 data-reveal>{title}</h2></div>)
 
 export function Manifesto(){
  const ref=useRef(null)
@@ -23,7 +17,7 @@ export function Manifesto(){
    scrollTrigger:{trigger:ref.current,start:'top 78%',end:'bottom 55%',scrub:.6}})},ref)
   return ()=>ctx.revert()},[])
  return <section className="manifesto" ref={ref}>
-  <p className="label" data-reveal><i/><span className="sec-index">01</span>Manifesto<span className="sec-note">Why we exist</span></p>
+  <p className="label" data-reveal><i/>Manifesto</p>
   <p className="mani-text">{text.split(' ').map((w,i)=><span className="mani-word" key={i}>{w} </span>)}</p>
  </section>}
 
@@ -79,8 +73,8 @@ export function Services(){
      scrollTrigger:{trigger:cards[i+1],start:'top bottom',end:'top 22%',scrub:.6}})})
   },ref)
   return ()=>ctx.revert()},[])
- return <section className="services" id="services" ref={ref} data-bg="#F3EFE6">
-  <Head index="02" note="Karachi studio" label="What we do" ghost="SERVICES"
+ return <section className="services" id="services" ref={ref}>
+  <Head label="What we do" ghost="SERVICES"
    title={<>Capabilities that <em className="serif-orange">compound</em></>}/>
   <div className="svc-stack">{services.map((s,i)=>(
    <article className={'svc-card tone-'+(i%3)} id={'svc-'+s.n} key={s.n}
@@ -106,7 +100,7 @@ export function Process(){
      pin:true,scrub:.7,invalidateOnRefresh:true}})})
   return ()=>ctx.revert()},[])
  return <section className="process" id="process" ref={wrap}>
-  <Head index="04" note="No status decks" label="How we work" ghost="PROCESS"
+  <Head label="How we work" ghost="PROCESS"
    title={<>From chaos to <em className="serif-orange">system</em></>}/>
   <div className="process-track" ref={track}>{processSteps.map(s=>(
    <article className="step" key={s.n}><span className="step-n">{s.n}</span>

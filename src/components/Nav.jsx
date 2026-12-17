@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react'
-import {Logo,useModal,reduced,SocialIcon} from './widgets.jsx'
+import {Logo,useModal,reduced} from './widgets.jsx'
 import {services,projects} from '../data.js'
 
 export function KarachiClock({className=''}){
@@ -205,9 +205,9 @@ export default function Nav(){
      tabIndex={open?0:-1}><Roll text="hello@sparkpair.dev"/></a>
    </span>
    <span className="menu-socials">
-    {[['linkedin','LinkedIn'],['github','GitHub'],['instagram','Instagram']].map(([t,l])=>(
+    {[['in','LinkedIn'],['gh','GitHub'],['ig','Instagram']].map(([t,l])=>(
      <a key={t} href="#top" onClick={go('Home')} tabIndex={open?0:-1}
-      aria-label={l+' (placeholder)'}><span><SocialIcon name={t}/></span></a>))}
+      aria-label={l+' (placeholder)'}><span>{t}</span></a>))}
    </span>
   </div>
  </div>

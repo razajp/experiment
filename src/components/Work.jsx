@@ -3,8 +3,7 @@ import {motion,AnimatePresence} from 'framer-motion'
 import gsap from 'gsap'; import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {projects} from '../data.js'
 import {Head} from './Sections.jsx'
-import {useModal,FillButton,Arrow,reduced,Tilt} from './widgets.jsx'
-import {DistortImage} from './gl.jsx'
+import {useModal,FillButton,Arrow,reduced} from './widgets.jsx'
 gsap.registerPlugin(ScrollTrigger)
 
 function CaseModal({p,onClose}){
@@ -14,7 +13,7 @@ function CaseModal({p,onClose}){
    onMouseDown={e=>e.target===e.currentTarget&&onClose()}>
   <motion.div ref={ref} className="case" role="dialog" aria-modal="true" aria-label={p.name+' case study'}
    initial={{y:70,opacity:0,rotate:1}} animate={{y:0,opacity:1,rotate:0}} exit={{y:50,opacity:0}}
-   transition={{type:'spring',stiffness:210,damping:24,mass:.9}}>
+   transition={{duration:.55,ease:[.22,1,.36,1]}}>
    <button className="case-close" onClick={onClose} aria-label="Close case study">×</button>
    <p className="label"><i/>{p.cat}</p><h3>{p.name}</h3><p className="case-about">{p.about}</p>
    <div className="case-gallery"><AnimatePresence mode="wait">
@@ -50,10 +49,6 @@ export default function Work(){
      pin:true,scrub:.7,invalidateOnRefresh:true,
      onUpdate:self=>{
       if(bar.current)bar.current.style.transform=`scaleX(${self.progress})`
-      const skew=gsap.utils.clamp(-5,5,self.getVelocity()/-420)
-      gsap.to(track.current,{skewX:skew,duration:.35,ease:'power2.out',
-       overwrite:'auto',onComplete:()=>gsap.to(track.current,
-        {skewX:0,duration:.7,ease:'power3.out'})})
       track.current.querySelectorAll('.work-card').forEach((c,i)=>{
        const r=c.getBoundingClientRect()
        const off=(r.left+r.width/2-innerWidth/2)/innerWidth
@@ -61,19 +56,18 @@ export default function Work(){
   },wrap)
   return ()=>ctx.revert()},[])
 
- return <><section className="work" id="work" ref={wrap} data-bg="#141311">
-  <Head index="03" note="10 systems, live" label="Selected work" ghost="WORK"
+ return <><section className="work" id="work" ref={wrap}>
+  <Head label="Selected work" ghost="WORK"
    title={<>Systems in the <em className="serif-orange">wild</em></>}/>
   <div className="work-viewport">
    <div className="work-track" ref={track}>{projects.map((p,i)=>(
     <article className="work-card" key={p.name}>
-     <Tilt><button className="work-visual" onClick={()=>setSel(p)}
+     <button className="work-visual" onClick={()=>setSel(p)}
       aria-label={'Open '+p.name+' case study'}>
-      <DistortImage src={p.cover} alt={p.name+' — '+p.cat}/>
-      <span className="work-caption">{p.cat} — tap for the story</span>
+      <img className="work-cover" src={p.cover} alt={p.name+' — '+p.cat} loading="lazy"/>
       <span className="work-idx">{String(i+1).padStart(2,'0')}</span>
       <span className="work-pill">{p.name}</span>
-      <span className="work-metric">{p.metric}</span></button></Tilt>
+      <span className="work-metric">{p.metric}</span></button>
      <div className="work-meta"><div><h3>{p.name}</h3><p>{p.desc}</p></div>
       <span className="work-cat">{p.cat}</span></div>
      <ul className="chips">{p.stack.slice(0,4).map(s=><li key={s}>{s}</li>)}</ul>

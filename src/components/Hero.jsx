@@ -3,7 +3,6 @@ import {motion} from 'framer-motion'
 import gsap from 'gsap'; import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {Split,FillButton,CountUp,Arrow,reduced} from './widgets.jsx'
 import {projects} from '../data.js'
-import {HeroGL} from './gl.jsx'
 gsap.registerPlugin(ScrollTrigger)
 
 const stats=[[150,'+','Projects delivered'],[8,'yrs','Experience'],
@@ -40,8 +39,7 @@ export default function Hero({ready}){
   return ()=>{removeEventListener('pointermove',move);ctx.revert()}
  },[ready])
 
- return <section className="hero" id="top" ref={ref} data-bg="#FAF9F6">
-  <HeroGL/>
+ return <section className="hero" id="top" ref={ref}>
   <svg className="hero-line" viewBox="0 0 1440 900" preserveAspectRatio="none"
    aria-hidden="true">
    <path d="M-40 760 C 320 620, 420 860, 760 700 S 1240 420, 1500 520"
@@ -86,7 +84,7 @@ export default function Hero({ready}){
     animate={ready?{opacity:1,y:0,rotate:i%2?4:-4}:{}}
     transition={{delay:.9+i*.16,duration:1,ease}}>
     <img src={p.cover} alt="" loading="eager"/>
-    <figcaption>{p.name}<span>Karachi — in production</span></figcaption>
+    <figcaption>{p.name}</figcaption>
    </motion.figure>))}
   <div className="hero-word" aria-hidden="true">SPARK<span>PAIR</span></div>
   <motion.dl className="hero-stats"

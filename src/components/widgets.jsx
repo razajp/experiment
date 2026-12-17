@@ -90,26 +90,3 @@ export function TrailCanvas(){
   return ()=>{removeEventListener('resize',size)
    removeEventListener('pointermove',move);cancelAnimationFrame(raf)}},[])
  return <canvas ref={ref} className="trail-canvas" aria-hidden="true"/>}
-
-const paths={
- linkedin:'M6.2 9.2V19M6.2 5.2v.1M10.6 19v-5.5a4 4 0 0 1 8 0V19M10.6 9.2V19',
- github:'M12 3.5a8.5 8.5 0 0 0-2.7 16.6c.4.1.6-.2.6-.4v-1.5c-2.5.5-3-1.2-3-1.2-.4-1-1-1.3-1-1.3-.8-.6.1-.6.1-.6.9.1 1.4.9 1.4.9.8 1.4 2.1 1 2.6.8.1-.6.3-1 .6-1.2-2-.2-4.1-1-4.1-4.4 0-1 .3-1.8.9-2.4-.1-.2-.4-1.1.1-2.3 0 0 .7-.2 2.4.9a8.3 8.3 0 0 1 4.4 0c1.7-1.1 2.4-.9 2.4-.9.5 1.2.2 2.1.1 2.3.6.6.9 1.4.9 2.4 0 3.4-2.1 4.2-4.1 4.4.3.3.6.8.6 1.7v2.5c0 .2.1.5.6.4A8.5 8.5 0 0 0 12 3.5Z',
- instagram:'M7 3.5h10A3.5 3.5 0 0 1 20.5 7v10a3.5 3.5 0 0 1-3.5 3.5H7A3.5 3.5 0 0 1 3.5 17V7A3.5 3.5 0 0 1 7 3.5Zm5 13.2a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Zm5.4-10.4h.01'}
-export const SocialIcon=({name})=>(
- <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"
-  fill="none" stroke="currentColor" strokeWidth="1.7"
-  strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>)
-export const RollLink=({href,children,className=''})=>(
- <a href={href} className={'roll-link '+className}>
-  <span className="roll-link-in"><span>{children}</span>
-  <span aria-hidden="true">{children}</span></span></a>)
-export function Tilt({children,className=''}){
- const ref=useRef(null)
- const move=e=>{if(reduced()||!matchMedia('(hover:hover)').matches)return
-  const r=ref.current.getBoundingClientRect()
-  const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
-  ref.current.style.transform=
-   `perspective(900px) rotateY(${x*5}deg) rotateX(${-y*5}deg) translateY(-4px)`}
- const leave=()=>{ref.current.style.transform=''}
- return <div ref={ref} className={'tilt '+className}
-  onMouseMove={move} onMouseLeave={leave}>{children}</div>}
