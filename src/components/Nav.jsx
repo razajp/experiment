@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react'
-import {Logo,useModal,reduced} from './widgets.jsx'
+import {Logo,useModal,reduced,liquidProps} from './widgets.jsx'
 import {services,projects} from '../data.js'
 
 export function KarachiClock({className=''}){
@@ -107,7 +107,7 @@ export default function Nav(){
  const mainTab=open&&!group?0:-1
  const linkRow=(label,href,i,arrow)=>(
   <a key={label} href={href} onClick={go(label)} tabIndex={mainTab}
-   className={'menu-link'+(active===label?' active':'')}
+   className={'menu-link liquid'+(active===label?' active':'')} {...liquidProps}
    aria-current={active===label?'page':undefined}
    style={{'--i':i}}>
    <Roll text={label}/>
@@ -118,7 +118,7 @@ export default function Nav(){
  const groupRow=(key,label,i)=>(
   <button key={key} type="button" tabIndex={mainTab}
    ref={n=>{groupBtns.current[key]=n}}
-   className="menu-link group-link" style={{'--i':i}}
+   className="menu-link group-link liquid" {...liquidProps} style={{'--i':i}}
    aria-expanded={group===key} aria-controls={'menu-'+key}
    onClick={()=>openGroup(key)}>
    <Roll text={label}/>
@@ -131,13 +131,13 @@ export default function Nav(){
   <a href="#top" aria-label="SparkPair home" tabIndex={open?-1:undefined}
    onClick={open?go('Home'):undefined}><Logo/></a>
   <div className="nav-right">
-   <a className="nav-pill nav-start" href="#contact" tabIndex={open?-1:undefined}>
+   <a className="nav-pill nav-start liquid" {...liquidProps} href="#contact" tabIndex={open?-1:undefined}>
     <span className="pill-arrow" aria-hidden="true">
      <svg viewBox="0 0 16 16"><path d="M2 8h11M9 3l5 5-5 5"/></svg></span>
     <span className="pill-label">Start a project</span>
     <span className="pill-dot" aria-hidden="true"/>
    </a>
-   <button type="button" className="nav-pill menu-btn"
+   <button type="button" className="nav-pill menu-btn liquid" {...liquidProps}
     aria-expanded={open} aria-controls="site-menu"
     aria-label={open?'Close menu':'Open menu'}
     data-autofocus={open||undefined} onClick={toggle}>
@@ -164,7 +164,7 @@ export default function Nav(){
    </div>
    <div id="menu-services" className="menu-sub" data-active={group==='services'}
     inert={group!=='services'?'':undefined}>
-    <button type="button" className="menu-back"
+    <button type="button" className="menu-back liquid" {...liquidProps}
      ref={n=>{backBtns.current.services=n}}
      tabIndex={open&&group==='services'?0:-1} onClick={closeGroup}>
      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.7 8H2.3m0 0 5 5M2.3 8l5-5"/></svg>
@@ -172,7 +172,7 @@ export default function Nav(){
     <nav className="menu-links sub-links" aria-label="Services">
      {services.map((s,i)=>(
       <a key={s.n} href={'#svc-'+s.n} tabIndex={open&&group==='services'?0:-1}
-       className="menu-link sub-link" style={{'--i':i}} onClick={go('Services')}>
+       className="menu-link sub-link liquid" {...liquidProps} style={{'--i':i}} onClick={go('Services')}>
        <Roll text={s.t}/>
        <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M3.2 12.8 12.8 3.2m0 0H5.4m7.4 0v7.4"/></svg>
@@ -181,7 +181,7 @@ export default function Nav(){
    </div>
    <div id="menu-work" className="menu-sub" data-active={group==='work'}
     inert={group!=='work'?'':undefined}>
-    <button type="button" className="menu-back"
+    <button type="button" className="menu-back liquid" {...liquidProps}
      ref={n=>{backBtns.current.work=n}}
      tabIndex={open&&group==='work'?0:-1} onClick={closeGroup}>
      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.7 8H2.3m0 0 5 5M2.3 8l5-5"/></svg>
@@ -189,7 +189,7 @@ export default function Nav(){
     <nav className="menu-links sub-links" aria-label="Work">
      {projects.map((p,i)=>(
       <button key={p.slug} type="button" tabIndex={open&&group==='work'?0:-1}
-       className="menu-link sub-link" style={{'--i':i}} onClick={openCase(p)}>
+       className="menu-link sub-link liquid" {...liquidProps} style={{'--i':i}} onClick={openCase(p)}>
        <Roll text={p.name}/>
        <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M3.2 12.8 12.8 3.2m0 0H5.4m7.4 0v7.4"/></svg>
@@ -199,15 +199,15 @@ export default function Nav(){
   </div>
   <div className="menu-foot">
    <span className="menu-pills">
-    <a className="menu-chip" href="https://www.sparkpair.dev/downloads"
+    <a className="menu-chip liquid" {...liquidProps} href="https://www.sparkpair.dev/downloads"
      target="_blank" rel="noreferrer" tabIndex={open?0:-1}><Roll text="Downloads"/></a>
-    <a className="menu-chip" href="mailto:hello@sparkpair.dev"
+    <a className="menu-chip liquid" {...liquidProps} href="mailto:hello@sparkpair.dev"
      tabIndex={open?0:-1}><Roll text="hello@sparkpair.dev"/></a>
    </span>
    <span className="menu-socials">
     {[['in','LinkedIn'],['gh','GitHub'],['ig','Instagram']].map(([t,l])=>(
-     <a key={t} href="#top" onClick={go('Home')} tabIndex={open?0:-1}
-      aria-label={l+' (placeholder)'}><span>{t}</span></a>))}
+     <a key={t} href="#top" onClick={go('Home')} tabIndex={open?0:-1} className="liquid"
+      {...liquidProps} aria-label={l+' (placeholder)'}><span>{t}</span></a>))}
    </span>
   </div>
  </div>

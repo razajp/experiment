@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {motion,AnimatePresence} from 'framer-motion'
 import gsap from 'gsap'; import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {services,processSteps,projects} from '../data.js'
-import {reduced,Arrow} from './widgets.jsx'
+import {reduced,Arrow,FillButton} from './widgets.jsx'
 gsap.registerPlugin(ScrollTrigger)
 
 export const Head=({label,ghost,title})=>(
@@ -85,7 +85,8 @@ export function Services(){
     <h3>{s.t}</h3>
     <p>{s.d}</p>
     <ul className="chips">{s.tags.map(t=><li key={t}>{t}</li>)}</ul>
-    <a className="svc-link" href="#contact">Discuss this <Arrow/></a>
+    <FillButton className="svc-link" href="#contact" size="sm"
+     variant={i%3===1?'light':'dark'}>Discuss this <Arrow/></FillButton>
    </article>))}
   </div>
  </section>}
@@ -106,6 +107,6 @@ export function Process(){
    <article className="step" key={s.n}><span className="step-n">{s.n}</span>
     <h3>{s.t}</h3><p>{s.d}</p></article>))}
    <article className="step step-end"><h3>Your move.</h3>
-    <a href="#contact">Start a project <Arrow/></a></article>
+    <FillButton href="#contact" variant="dark">Start a project <Arrow/></FillButton></article>
   </div>
  </section>}

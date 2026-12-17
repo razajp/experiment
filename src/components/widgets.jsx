@@ -12,11 +12,24 @@ export function Magnetic({children,className='',strength=.35}){
  const move=e=>{if(reduced())return;const r=ref.current.getBoundingClientRect();x.set((e.clientX-r.left-r.width/2)*strength);y.set((e.clientY-r.top-r.height/2)*strength)}
  const leave=()=>{x.set(0);y.set(0)}
  return <motion.span ref={ref} className={'magnetic '+className} style={{x:sx,y:sy}} onMouseMove={move} onMouseLeave={leave}>{children}</motion.span>}
-export function FillButton({children,href='#contact',variant='dark',onClick}){
- const ref=useRef(null)
- const enter=e=>{const r=ref.current.getBoundingClientRect();ref.current.style.setProperty('--fx',((e.clientX-r.left)/r.width*100)+'%');ref.current.style.setProperty('--fy',((e.clientY-r.top)/r.height*100)+'%')}
+// One button system site-wide: a fill circle grows from the exact point the
+// cursor enters and shrinks back toward the point it leaves (Ramos-style).
+// Spread liquidProps on any element with the .liquid class; --fill sets colour.
+const fillOrigin=e=>{const el=e.currentTarget,r=el.getBoundingClientRect()
+ el.style.setProperty('--fx',((e.clientX-r.left)/r.width*100)+'%')
+ el.style.setProperty('--fy',((e.clientY-r.top)/r.height*100)+'%')
+ el.style.setProperty('--fd',(Math.hypot(r.width,r.height)*2.2)+'px')}
+const fillCentre=e=>{const el=e.currentTarget,r=el.getBoundingClientRect()
+ el.style.setProperty('--fx','50%');el.style.setProperty('--fy','50%')
+ el.style.setProperty('--fd',(Math.hypot(r.width,r.height)*2.2)+'px')}
+export const liquidProps={onMouseEnter:fillOrigin,onMouseLeave:fillOrigin,
+ onPointerDown:fillOrigin,onFocus:fillCentre}
+export function FillButton({children,href,variant='dark',size,onClick,type,ariaLabel,className=''}){
  const Tag=href?'a':'button'
- return <Magnetic><Tag ref={ref} href={href} onClick={onClick} onMouseEnter={enter} className={'btn btn-'+variant}><span className="btn-fill" aria-hidden="true"/><span className="btn-label">{children}</span></Tag></Magnetic>}
+ return <Magnetic><Tag href={href} type={href?undefined:(type||'button')} onClick={onClick}
+  aria-label={ariaLabel} {...liquidProps}
+  className={'btn liquid btn-'+variant+(size?' btn-'+size:'')+' '+className}>
+  <span className="btn-label">{children}</span></Tag></Magnetic>}
 export function Split({text,className='',ready=true,delay=0}){
  return <span className={'split '+className} aria-label={text}>{text.split(' ').map((w,i)=>(
   <span className="split-mask" key={i} aria-hidden="true"><motion.span className="split-word"
@@ -58,35 +71,3 @@ export function useModal(open,onClose){
   return ()=>{document.body.style.overflow='';window.removeEventListener('keydown',key);prev.current?.focus?.()}},[open,onClose])
  return ref}
 export const Arrow=()=>(<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14 14 2M5 2h9v9" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round"/></svg>)
-export function TrailCanvas(){
- const ref=useRef(null)
- useEffect(()=>{
-  if(reduced()||matchMedia('(hover: none) and (pointer: coarse)').matches)return
-  const cv=ref.current,ctx=cv.getContext('2d')
-  let w,h,raf=0,last={x:-99,y:-99}
-  const pearls=[]
-  const size=()=>{const d=Math.min(devicePixelRatio||1,1.5)
-   w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d
-   ctx.setTransform(d,0,0,d,0,0)}
-  size();addEventListener('resize',size)
-  const draw=()=>{
-   ctx.clearRect(0,0,w,h)
-   for(let i=pearls.length-1;i>=0;i--){const p=pearls[i]
-    p.life-=.016;p.y-=.35;p.r+=.12
-    if(p.life<=0){pearls.splice(i,1);continue}
-    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7)
-    ctx.fillStyle=p.orange?`rgba(232,72,31,${p.life*.5})`:`rgba(17,17,17,${p.life*.28})`
-    ctx.fill()}
-   raf=pearls.length?requestAnimationFrame(draw):0}
-  const move=e=>{
-   if(document.hidden)return
-   const dx=e.clientX-last.x,dy=e.clientY-last.y
-   if(dx*dx+dy*dy<260)return
-   last={x:e.clientX,y:e.clientY}
-   pearls.push({x:e.clientX,y:e.clientY,r:2.4,life:.85,orange:pearls.length%3===0})
-   if(pearls.length>42)pearls.shift()
-   if(!raf)raf=requestAnimationFrame(draw)}
-  addEventListener('pointermove',move,{passive:true})
-  return ()=>{removeEventListener('resize',size)
-   removeEventListener('pointermove',move);cancelAnimationFrame(raf)}},[])
- return <canvas ref={ref} className="trail-canvas" aria-hidden="true"/>}

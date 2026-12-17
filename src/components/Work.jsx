@@ -3,7 +3,7 @@ import {motion,AnimatePresence} from 'framer-motion'
 import gsap from 'gsap'; import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {projects} from '../data.js'
 import {Head} from './Sections.jsx'
-import {useModal,FillButton,Arrow,reduced} from './widgets.jsx'
+import {useModal,FillButton,Arrow,reduced,liquidProps} from './widgets.jsx'
 gsap.registerPlugin(ScrollTrigger)
 
 function CaseModal({p,onClose}){
@@ -14,16 +14,16 @@ function CaseModal({p,onClose}){
   <motion.div ref={ref} className="case" role="dialog" aria-modal="true" aria-label={p.name+' case study'}
    initial={{y:70,opacity:0,rotate:1}} animate={{y:0,opacity:1,rotate:0}} exit={{y:50,opacity:0}}
    transition={{duration:.55,ease:[.22,1,.36,1]}}>
-   <button className="case-close" onClick={onClose} aria-label="Close case study">×</button>
+   <button className="case-close liquid" {...liquidProps} onClick={onClose} aria-label="Close case study">×</button>
    <p className="label"><i/>{p.cat}</p><h3>{p.name}</h3><p className="case-about">{p.about}</p>
    <div className="case-gallery"><AnimatePresence mode="wait">
      <motion.figure key={slide} className="case-shot" initial={{opacity:0,x:40}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-40}} transition={{duration:.4}}>
       <img src={p.shots[slide]} alt={p.name+' screenshot '+(slide+1)} loading="lazy"/>
       <figcaption>{p.name} — screen {slide+1} of {p.shots.length}</figcaption></motion.figure></AnimatePresence>
     <div className="case-nav">
-     <button onClick={()=>setSlide((slide+p.shots.length-1)%p.shots.length)} aria-label="Previous screenshot">←</button>
+     <button className="liquid" {...liquidProps} onClick={()=>setSlide((slide+p.shots.length-1)%p.shots.length)} aria-label="Previous screenshot"><span>←</span></button>
      <span>{slide+1} / {p.shots.length}</span>
-     <button onClick={()=>setSlide((slide+1)%p.shots.length)} aria-label="Next screenshot">→</button></div></div>
+     <button className="liquid" {...liquidProps} onClick={()=>setSlide((slide+1)%p.shots.length)} aria-label="Next screenshot"><span>→</span></button></div></div>
    <div className="case-cols">
     <div><h4>Stack</h4><ul className="chips">{p.stack.map(s=><li key={s}>{s}</li>)}</ul></div>
     <div><h4>Deliverables</h4><ul className="ticks">{p.deliver.map(d=><li key={d}>{d}</li>)}</ul></div>
@@ -74,7 +74,7 @@ export default function Work(){
     </article>))}
     <article className="work-card work-end">
      <h3>Your system<br/>could be <em className="serif-orange">next.</em></h3>
-     <a href="#contact">Start a project <Arrow/></a>
+     <FillButton href="#contact" variant="orange">Start a project <Arrow/></FillButton>
     </article>
    </div>
   </div>
