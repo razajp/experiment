@@ -1,22 +1,67 @@
-import React,{useEffect,useState} from 'react'
-import {motion,AnimatePresence} from 'framer-motion'
+import React,{useEffect,useRef,useState} from 'react'
+import {motion} from 'framer-motion'
 import {reduced} from './widgets.jsx'
-const phrases=['ALIGNING VISION','DESIGNING SYSTEMS','WIRING AUTOMATION','SPARKING GROWTH']
+
+const WORD='SPARKPAIR'
+// Clean minimal loader: paper curtain, bolt mark draws itself, wordmark
+// letters fade in, thin progress line + small mono percent. ~1.2s, then the
+// curtain lifts with a soft curved edge. Repeat visits skip fast, reduced
+// motion skips entirely, and a hard timeout guarantees it never gets stuck.
 export default function Loader({onDone}){
- const [n,setN]=useState(reduced()?100:0),[gone,setGone]=useState(false)
- useEffect(()=>{if(reduced()){onDone();setGone(true);return}
-  const t0=performance.now(),dur=1900;let raf
-  const tick=t=>{const p=Math.max(0,Math.min(1,(t-t0)/dur));setN(Math.round(100*(1-Math.pow(1-p,3))))
-   if(p<1)raf=requestAnimationFrame(tick);else{onDone();setTimeout(()=>setGone(true),650)}}
-  raf=requestAnimationFrame(tick);return ()=>cancelAnimationFrame(raf)},[])
- const phrase=phrases[Math.min(phrases.length-1,Math.floor(n/26))]
- return <AnimatePresence>{!gone&&<motion.div className="loader" aria-hidden="true">
-  {[0,1,2,3,4].map(i=><motion.div key={i} className="loader-band" style={{top:(i*20)+'%'}}
-    initial={{scaleY:1}} animate={{scaleY:n>=100?0:1}} transition={{duration:.7,delay:i*.07,ease:[.76,0,.24,1]}}/>)}
-  <motion.div className="loader-inner" animate={{opacity:n>=100?0:1,y:n>=100?-30:0}} transition={{duration:.35}}>
-   <span className="loader-ghost">S</span>
-   <span className="loader-phrase">{phrase}</span>
-   <span className="loader-count">{n}<small>%</small></span>
-   <span className="loader-line"><i style={{transform:`scaleX(${n/100})`}}/></span>
-   <span className="loader-brand">SPARK<em>PAIR</em> — KARACHI</span>
-  </motion.div></motion.div>}</AnimatePresence>}
+ const skip=reduced()
+ const [n,setN]=useState(skip?100:0)
+ const [phase,setPhase]=useState(skip?'gone':'load')
+ const doneRef=useRef(false)
+ const finish=()=>{if(!doneRef.current){doneRef.current=true;onDone()}}
+
+ useEffect(()=>{
+  if(skip){finish();return}
+  let repeat=false
+  try{repeat=sessionStorage.getItem('sparkpair-loaded')==='1'
+   sessionStorage.setItem('sparkpair-loaded','1')}catch(e){/* private mode */}
+  const dur=repeat?420:1150
+  const t0=performance.now()
+  let raf,timer
+  let exited=false
+  const exit=()=>{if(exited)return;exited=true
+   setN(100);setPhase('exit')
+   // Hero reveal starts just as the curtain begins to lift.
+   timer=setTimeout(()=>{finish();setTimeout(()=>setPhase('gone'),850)},180)}
+  const tick=t=>{
+   const p=Math.max(0,Math.min(1,(t-t0)/dur))
+   setN(Math.round(100*(1-Math.pow(1-p,3))))
+   if(p<1)raf=requestAnimationFrame(tick);else exit()}
+  raf=requestAnimationFrame(tick)
+  // Safety net: if rAF stalls (hidden tab, frozen frame), never block the page.
+  const guard=setTimeout(()=>{cancelAnimationFrame(raf);exit()},dur+1600)
+  return ()=>{cancelAnimationFrame(raf);clearTimeout(timer);clearTimeout(guard)}
+ },[])
+
+ if(phase==='gone')return null
+ const leaving=phase==='exit'
+ return <div className="loader" aria-hidden="true">
+  <motion.div className="loader-curtain"
+   initial={{y:0}} animate={{y:leaving?'-100%':0}}
+   transition={{duration:.85,ease:[.76,0,.24,1],delay:leaving?.12:0}}>
+   <motion.div className="loader-inner"
+    animate={{opacity:leaving?0:1,y:leaving?-14:0}}
+    transition={{duration:.3,ease:'easeOut'}}>
+    <svg className="loader-bolt" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+     <motion.path d="M27 4 12 27h9l-4 17L34 20h-10l3-16z"
+      stroke="#E8481F" strokeWidth="2" strokeLinejoin="round"
+      initial={{pathLength:0,fill:'rgba(232,72,31,0)'}}
+      animate={{pathLength:1,fill:'rgba(232,72,31,1)'}}
+      transition={{pathLength:{duration:.85,ease:[.65,0,.35,1]},
+       fill:{duration:.4,delay:.55}}}/>
+    </svg>
+    <span className="loader-word">
+     {WORD.split('').map((c,i)=>(
+      <motion.span key={i} className={i>=5?'loader-word-pair':''}
+       initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}
+       transition={{duration:.5,delay:.15+i*.045,ease:[.22,1,.36,1]}}>{c}</motion.span>))}
+    </span>
+    <span className="loader-line"><i style={{transform:`scaleX(${n/100})`}}/></span>
+   </motion.div>
+   <span className="loader-pct">{n}%</span>
+  </motion.div>
+ </div>}

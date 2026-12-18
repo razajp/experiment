@@ -37,7 +37,11 @@ element responds to hover/tap.
 
 ## Experience
 
-- Preloader: 0–100 counter, status phrases, ghost S, 5-band staircase reveal
+- Preloader: clean minimal paper curtain — bolt mark draws itself, wordmark
+  letters fade in, thin progress line + small mono percent in the corner;
+  ~1.2s, then the single curtain lifts with a soft curved edge revealing the
+  composed hero. Repeat visits skip fast, reduced-motion skips entirely,
+  hard timeout so it can never stick
 - Nav: aligned to the same centered 80rem container gutter as the page
   content (logo on the content's left edge, pills on its right edge, 20px
   block padding); borderless at the top, soft translucent paper blur +
@@ -66,9 +70,11 @@ element responds to hover/tap.
 - Hero: minimal clean centred layout on plain paper — availability badge,
   headline (fluid clamp to 6rem, Georgia-italic accent), subtext, two liquid
   CTAs, one wide GarmentsOS PRO image (rounded-3xl, subtle shadow, small
-  caption), hairline stats row with count-up on view. Gentle fade-up
-  entrance only; no grid/ghost/line/chip/panel/wordmark decoration, no
-  cursor follower/trail, no WebGL
+  caption), hairline stats row with count-up on view. Calm composed reveal
+  after the curtain: badge fade, headline lines mask up, subtext/buttons,
+  image clip/scale settle, stats — one gentle fade-up + headline-mask
+  language for section reveals site-wide, once each. No grid/ghost/line/
+  chip/panel/wordmark decoration, no cursor follower/trail, no WebGL
 - Manifesto word scrub; showreel panel that expands from an inset rounded
   frame to full-bleed on scroll, cycling real product screenshots with a
   Featured Work title reveal (no video asset — screenshots substitute)

@@ -18,6 +18,8 @@ section{position:relative;padding:6rem max(1.5rem,calc((100vw - 80rem)/2 + 1.5re
  align-items:center}
 .hero-h{font-size:clamp(2.75rem,6vw,6rem);font-weight:700;line-height:1.05;
  letter-spacing:-.03em;margin-top:2rem}
+.hero-line-mask{display:block;overflow:hidden;padding-bottom:.09em;margin-bottom:-.09em}
+.hero-line{display:block;will-change:transform}
 .hero-sub{font-size:1.125rem;font-weight:300;line-height:1.65;color:var(--grey);
  max-width:36rem;margin-top:1.75rem}
 .hero-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:2.25rem}

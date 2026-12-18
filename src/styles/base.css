@@ -53,19 +53,22 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.025em}
 .ticks li{padding-left:1.5rem;position:relative}
 .ticks li::before{content:'✓';position:absolute;left:0;color:var(--orange);font-weight:700}
 .ticks.light{color:rgba(250,249,246,.85)}
-/* loader */
+/* loader: clean paper curtain, bolt draws, wordmark letters, thin line.
+   Single panel lifts with a soft curved trailing edge — no bands. */
 .loader{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden}
-.loader-band{position:absolute;left:0;width:100%;height:20.5%;background:var(--ink);transform-origin:top}
-.loader-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;color:var(--bg)}
-.loader-ghost{position:absolute;font-family:var(--display);font-weight:800;font-size:56vmin;line-height:1;
- color:transparent;-webkit-text-stroke:1px rgba(250,249,246,.14);user-select:none}
-.loader-phrase{letter-spacing:.42em;font-size:.75rem;font-weight:700;color:var(--orange)}
-.loader-count{font-family:var(--display);font-weight:700;letter-spacing:-.03em;font-size:clamp(4rem,12vw,8rem);line-height:.95}
-.loader-count small{font-size:.32em;color:var(--orange)}
-.loader-line{width:min(420px,70vw);height:2px;background:rgba(250,249,246,.18);overflow:hidden}
+.loader-curtain{position:absolute;inset:0;background:var(--bg);will-change:transform}
+.loader-curtain::after{content:'';position:absolute;left:-5%;right:-5%;top:100%;
+ height:44px;background:var(--bg);border-radius:0 0 50% 50%/0 0 100% 100%}
+.loader-inner{position:absolute;inset:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:1.1rem;color:var(--ink)}
+.loader-bolt{width:44px;height:44px}
+.loader-word{display:flex;font-family:var(--display);font-weight:700;
+ letter-spacing:.32em;font-size:.8rem;padding-left:.32em}
+.loader-word-pair{color:var(--orange)}
+.loader-line{width:160px;height:1px;background:var(--line);overflow:hidden}
 .loader-line i{display:block;height:100%;background:var(--orange);transform-origin:left}
-.loader-brand{letter-spacing:.3em;font-size:.72rem;color:rgba(250,249,246,.6)}
-.loader-brand em{font-style:normal;color:var(--orange)}
+.loader-pct{position:absolute;right:var(--gutter);bottom:1.5rem;
+ font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;color:var(--grey)}
 /* nav: identity left, action + menu pills right, ellipse-reveal panel */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .nav{position:fixed;top:0;left:0;right:0;z-index:170;display:flex;align-items:center;

@@ -33,8 +33,8 @@ export function FillButton({children,href,variant='dark',size,onClick,type,ariaL
 export function Split({text,className='',ready=true,delay=0}){
  return <span className={'split '+className} aria-label={text}>{text.split(' ').map((w,i)=>(
   <span className="split-mask" key={i} aria-hidden="true"><motion.span className="split-word"
-   initial={reduced()?false:{y:'115%',rotate:6}} animate={ready?{y:'0%',rotate:0}:{}}
-   transition={{duration:.95,delay:delay+i*.07,ease:[.22,1,.36,1]}}>{w}{i<text.split(' ').length-1?'\u00A0':''}</motion.span></span>))}</span>}
+   initial={reduced()?false:{y:'112%'}} animate={ready?{y:'0%'}:{}}
+   transition={{duration:.9,delay:delay+i*.06,ease:[.22,1,.36,1]}}>{w}{i<text.split(' ').length-1?'\u00A0':''}</motion.span></span>))}</span>}
 export function CountUp({to,suffix='',duration=1.6}){
  const ref=useRef(null),[v,setV]=useState(reduced()?to:0)
  useEffect(()=>{if(reduced())return;const obj={n:0};let tween
@@ -51,9 +51,17 @@ export function CountUp({to,suffix='',duration=1.6}){
 export function useReveal(root,deps=[]){
  useEffect(()=>{if(!root.current||reduced())return
   const ctx=gsap.context(()=>{
+   // One calm reveal language site-wide: gentle fade-up, headlines mask up.
+   // fromTo with immediateRender:false keeps content visible if GSAP fails.
    gsap.utils.toArray('[data-reveal]').forEach(el=>{
-    gsap.from(el,{y:56,opacity:0,rotate:1.2,duration:1,ease:'power3.out',immediateRender:false,
-     scrollTrigger:{trigger:el,start:'top 86%',once:true}})})
+    if(el.tagName==='H2'){
+     gsap.fromTo(el,{y:26,clipPath:'inset(-12% 0 112% 0)'},
+      {y:0,clipPath:'inset(-12% 0 -12% 0)',duration:1,ease:'power3.out',
+       immediateRender:false,
+       scrollTrigger:{trigger:el,start:'top 88%',once:true}})
+    }else{
+     gsap.from(el,{y:28,opacity:0,duration:.9,ease:'power3.out',immediateRender:false,
+      scrollTrigger:{trigger:el,start:'top 88%',once:true}})}})
    gsap.utils.toArray('[data-ghost]').forEach(el=>{
     gsap.fromTo(el,{xPercent:4},{xPercent:-6,ease:'none',
      scrollTrigger:{trigger:el.parentElement,start:'top bottom',end:'bottom top',scrub:.8}})})
