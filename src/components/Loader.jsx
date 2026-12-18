@@ -60,8 +60,16 @@ export default function Loader({onDone}){
        initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}
        transition={{duration:.5,delay:.15+i*.045,ease:[.22,1,.36,1]}}>{c}</motion.span>))}
     </span>
+    <span className="loader-progress">
+     <span className="loader-line"><i style={{transform:`scaleX(${n/100})`}}/></span>
+     <span className="loader-pct">{n}%</span>
+    </span>
    </motion.div>
-   <span className="loader-line"><i style={{transform:`scaleX(${n/100})`}}/></span>
-   <span className="loader-pct">{n}%</span>
+   <motion.div className="loader-meta"
+    initial={{opacity:0}} animate={{opacity:leaving?0:1}}
+    transition={{duration:.5,delay:leaving?0:.35}}>
+    <span>Software studio — Karachi</span>
+    <span>Loading experience</span>
+   </motion.div>
   </motion.div>
  </div>}
