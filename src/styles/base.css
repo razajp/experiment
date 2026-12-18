@@ -53,26 +53,27 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.025em}
 .ticks li{padding-left:1.5rem;position:relative}
 .ticks li::before{content:'✓';position:absolute;left:0;color:var(--orange);font-weight:700}
 .ticks.light{color:rgba(250,249,246,.85)}
-/* loader: clean paper curtain, bolt draws, wordmark letters, thin line.
-   Single panel lifts with a soft curved trailing edge — no bands. */
+/* loader: original black bands staircase, ghost S, phrases, big counter.
+   Layout: phrase top-left, brand bottom-left, counter bottom-right,
+   progress line full-width along the bottom edge. */
 .loader{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden}
-.loader-curtain{position:absolute;inset:0;background:var(--bg);will-change:transform}
-.loader-curtain::after{content:'';position:absolute;left:-5%;right:-5%;top:100%;
- height:44px;background:var(--bg);border-radius:0 0 50% 50%/0 0 100% 100%}
-.loader-inner{position:absolute;inset:0;display:flex;flex-direction:column;
- align-items:center;justify-content:center;gap:1.6rem;color:var(--ink);padding-bottom:4vh}
-.loader-bolt{width:52px;height:52px}
-.loader-word{display:flex;font-family:var(--display);font-weight:700;
- letter-spacing:.42em;font-size:.85rem;padding-left:.42em}
-.loader-word-pair{color:var(--orange)}
-.loader-progress{display:flex;align-items:center;gap:.9rem;margin-top:.4rem}
-.loader-line{width:min(240px,52vw);height:1px;background:var(--line);overflow:hidden}
+.loader-band{position:absolute;left:0;width:100%;height:20.5%;background:var(--ink);transform-origin:top}
+.loader-inner{position:absolute;inset:0;color:var(--bg)}
+.loader-ghost{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ font-family:var(--display);font-weight:800;font-size:56vmin;line-height:1;
+ color:transparent;-webkit-text-stroke:1px rgba(250,249,246,.12);user-select:none}
+.loader-phrase{position:absolute;left:var(--gutter);top:1.75rem;font-family:var(--mono);
+ letter-spacing:.42em;font-size:.72rem;font-weight:700;color:var(--orange)}
+.loader-brand{position:absolute;left:var(--gutter);bottom:2.25rem;
+ letter-spacing:.3em;font-size:.72rem;color:rgba(250,249,246,.6)}
+.loader-brand em{font-style:normal;color:var(--orange)}
+.loader-count{position:absolute;right:var(--gutter);bottom:1.5rem;font-family:var(--display);
+ font-weight:700;letter-spacing:-.03em;font-size:clamp(4rem,12vw,8rem);line-height:.95;
+ font-variant-numeric:tabular-nums}
+.loader-count small{font-size:.32em;color:var(--orange)}
+.loader-line{position:absolute;left:0;right:0;bottom:0;height:3px;
+ background:rgba(250,249,246,.18);overflow:hidden}
 .loader-line i{display:block;height:100%;background:var(--orange);transform-origin:left}
-.loader-pct{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;
- color:var(--grey);font-variant-numeric:tabular-nums;min-width:3.2ch}
-.loader-meta{position:absolute;left:var(--gutter);right:var(--gutter);bottom:1.6rem;
- display:flex;justify-content:space-between;gap:1rem;font-family:var(--mono);
- font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--grey)}
 /* nav: identity left, action + menu pills right, ellipse-reveal panel */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .nav{position:fixed;top:0;left:0;right:0;z-index:170;display:flex;align-items:center;
