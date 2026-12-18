@@ -60,8 +60,8 @@ export default function Loader({onDone}){
        initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}
        transition={{duration:.5,delay:.15+i*.045,ease:[.22,1,.36,1]}}>{c}</motion.span>))}
     </span>
-    <span className="loader-line"><i style={{transform:`scaleX(${n/100})`}}/></span>
    </motion.div>
+   <span className="loader-line"><i style={{transform:`scaleX(${n/100})`}}/></span>
    <span className="loader-pct">{n}%</span>
   </motion.div>
  </div>}
