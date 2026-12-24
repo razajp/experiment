@@ -3,9 +3,9 @@ import Lenis from 'lenis'
 import gsap from 'gsap'; import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import Loader from './components/Loader.jsx'
 import Nav from './components/Nav.jsx'; import Hero from './components/Hero.jsx'
-import {Manifesto,Showreel,Services,Process} from './components/Sections.jsx'
+import {InfoProof,Services,Process} from './components/Sections.jsx'
 import Work from './components/Work.jsx'
-import {Story,Stats,Testimonials,Clients,Team,Contact,Footer}
+import {Story,Stats,Team,Contact,Footer}
  from './components/TeamContact.jsx'
 import {useReveal,reduced} from './components/widgets.jsx'
 gsap.registerPlugin(ScrollTrigger)
@@ -29,9 +29,9 @@ export default function App(){
  return <div ref={root} className="app">
   <Loader onDone={()=>setLoaded(true)}/><Nav/>
   <main>
-   <Hero ready={loaded}/><Manifesto/><Showreel/><Services/><Work/>
+   <Hero ready={loaded}/><InfoProof/><Services/><Work/>
    <div className="sheet">
-    <Process/><Story/><Team/><Stats/><Testimonials/><Clients/><Contact/>
+    <Process/><Story/><Team/><Stats/><Contact/>
    </div>
   </main>
   <Footer/></div>}
