@@ -10,27 +10,50 @@ function Clock(){const [t,setT]=useState('')
  useEffect(()=>{const f=()=>setT(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()))
   f();const i=setInterval(f,1000);return ()=>clearInterval(i)},[])
  return <span className="clock">KHI {t} PKT</span>}
-/* kal-wala loader: black bands, phrases, big counter, staircase exit */
-const phrases=['ALIGNING VISION','DESIGNING SYSTEMS','WIRING AUTOMATION','SPARKING GROWTH']
+/* Surya-style loader: centre line fills on black, swells into the logo,
+   wordmark expands, bending strip of project covers, curtain lifts */
 function Loader({onDone}){
- const skip=reduced();const [n,setN]=useState(skip?100:0),[gone,setGone]=useState(skip)
+ const skip=reduced()
+ const [stage,setStage]=useState(skip?4:0),[gone,setGone]=useState(skip)
  useEffect(()=>{if(skip){onDone();return}
-  const t0=performance.now();let raf,timer
-  const tick=t=>{const p=Math.min(1,(t-t0)/1600);setN(Math.round(100*(1-Math.pow(1-p,3))))
-   if(p<1)raf=requestAnimationFrame(tick);else{onDone();timer=setTimeout(()=>setGone(true),900)}}
-  raf=requestAnimationFrame(tick);return ()=>{cancelAnimationFrame(raf);clearTimeout(timer)}},[])
+  const timers=[setTimeout(()=>setStage(1),1150),setTimeout(()=>setStage(2),1850),
+   setTimeout(()=>{setStage(3);onDone()},2950),setTimeout(()=>setGone(true),3850)]
+  return ()=>timers.forEach(clearTimeout)},[])
  if(gone)return null
- const done=n>=100
- return <div className="loader3" aria-hidden="true">
-  {[0,1,2,3,4].map(i=><motion.i key={i} className="band" initial={{scaleY:1}} animate={{scaleY:done?0:1}}
-    transition={{duration:.7,delay:done?i*.07:0,ease:[.76,0,.24,1]}}/>)}
-  <motion.div className="loader3-in" animate={{opacity:done?0:1}} transition={{duration:.3}}>
-   <span className="loader3-phrase">{phrases[Math.min(3,Math.floor(n/28))]}</span>
-   <span className="loader3-brand">SPARKPAIR — KARACHI</span>
-   <span className="loader3-count">{n}</span>
-   <i className="loader3-line" style={{transform:`scaleX(${n/100})`}}/>
+ const covers=projects.slice(0,7)
+ return <motion.div className="loader4" aria-hidden="true"
+   animate={{y:stage>=3?'-100%':0}} transition={{duration:.85,ease:[.76,0,.24,1]}}>
+  <div className="loader4-centre">
+   <motion.div className="loader4-mark"
+     animate={stage===0?{width:'min(26rem,64vw)',height:2,borderRadius:2,backgroundColor:'rgba(250,249,246,.16)'}
+       :stage===1?{width:92,height:92,borderRadius:26,backgroundColor:'#FAF9F6'}
+       :{width:64,height:64,borderRadius:18,backgroundColor:'#FAF9F6',y:-14}}
+     transition={{duration:stage===1?.65:.55,ease:[.76,0,.24,1]}}>
+    {stage===0&&<motion.i className="loader4-fill"
+      initial={{scaleX:0}} animate={{scaleX:1}}
+      transition={{duration:1.12,ease:[.65,0,.35,1]}}/>}
+    <motion.img src="/images/spark-pair.png" alt=""
+      initial={{opacity:0,scale:.4}} animate={{opacity:stage>=1?1:0,scale:stage>=1?1:.4}}
+      transition={{duration:.5,delay:stage===1?.28:0,ease:EASE}}/>
+   </motion.div>
+   <div className="loader4-word" aria-hidden="true">
+    {'SPARKPAIR'.split('').map((c,i)=><span key={i} className="lw4-mask">
+     <motion.span initial={{y:'115%'}} animate={{y:stage>=2?0:'115%'}}
+       transition={{duration:.75,delay:stage>=2?i*.045:0,ease:[.22,1,.36,1]}}>{c}</motion.span>
+    </span>)}
+   </div>
+   <motion.p className="loader4-sub" initial={{opacity:0,y:10}}
+     animate={{opacity:stage>=2?1:0,y:stage>=2?0:10}}
+     transition={{duration:.6,delay:.45,ease:EASE}}>SOFTWARE THAT RUNS THE FLOOR — KARACHI</motion.p>
+  </div>
+  <motion.div className="loader4-strip"
+    initial={{opacity:0,x:'14vw',y:60}} animate={stage>=2?{opacity:1,x:'-10vw',y:0}:{opacity:0,x:'14vw',y:60}}
+    transition={{duration:1.5,ease:[.22,1,.36,1]}}>
+   {covers.map((p,i)=>{const d=i-3;return <figure key={p.slug}
+     style={{transform:`translateY(${Math.abs(d)*Math.abs(d)*9}px) rotate(${d*3.2}deg) rotateY(${d*-11}deg)`}}>
+     <img src={p.cover} alt=""/></figure>})}
   </motion.div>
- </div>}
+ </motion.div>}
 /* BytesPlatform mechanics: pill pair, dots morph to X, ellipse reveal, letter-roll, sub-lists */
 function Roll({text}){return <span className="roll" aria-label={text}>{text.split('').map((c,i)=>
  <span className="roll-c" key={i} style={{'--d':(i*16)+'ms'}}><span>{c===' '?'\u00a0':c}</span><span>{c===' '?'\u00a0':c}</span></span>)}</span>}
