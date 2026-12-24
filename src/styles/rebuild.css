@@ -64,3 +64,6 @@ section.services,section.work,section.process{padding:7rem 0 2rem}
 @media(max-width:900px){.process-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.process-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.avail-dot{animation:none}.work-preview{display:none}}
+
+.process-grid .step-end{background:var(--orange);color:#fff}
+.process-grid .step-end:hover{background:var(--orange)}
