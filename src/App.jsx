@@ -17,7 +17,8 @@ function Loader({onDone}){
  const [stage,setStage]=useState(skip?4:0),[gone,setGone]=useState(skip)
  useEffect(()=>{if(skip){onDone();return}
   const timers=[setTimeout(()=>setStage(1),1150),setTimeout(()=>setStage(2),1850),
-   setTimeout(()=>{setStage(3);onDone()},2950),setTimeout(()=>setGone(true),3850)]
+   setTimeout(onDone,2350),
+   setTimeout(()=>setStage(3),2950),setTimeout(()=>setGone(true),3850)]
   return ()=>timers.forEach(clearTimeout)},[])
  if(gone)return null
  const covers=projects.slice(0,7)
