@@ -56,8 +56,8 @@ function Loader({onDone}){
    gsap.to('.lw4-in',{y:-5,duration:.3,stagger:{each:.045,from:'center'},
     yoyo:true,repeat:1,ease:'sine.inOut',delay:2.62})
   },root)
-  const layers=[['.loader4-centre',10,7],['.loader4-strip',-18,-9],
-   ['.loader4-flywrap',14,9]].map(([sel,fx,fy])=>({
+  /* flywrap excluded: vacuum covers must stay on the bar's exact line */
+  const layers=[['.loader4-centre',10,7],['.loader4-strip',-18,-9]].map(([sel,fx,fy])=>({
     x:gsap.quickTo(root.querySelector(sel),'x',{duration:.9,ease:'power3'}),
     y:gsap.quickTo(root.querySelector(sel),'y',{duration:.9,ease:'power3'}),fx,fy}))
   const fine=matchMedia('(hover:hover) and (pointer:fine)').matches
@@ -89,15 +89,22 @@ function Loader({onDone}){
   <motion.div className="loader4-seam" initial={{scaleX:0,opacity:0}}
    animate={stage>=3?{scaleX:1,opacity:[0,1,0]}:{scaleX:0,opacity:0}}
    transition={stage>=3?{duration:1.15,delay:.32,times:[0,.35,1],ease:MORPH}:{duration:0}}/>
+  {/* vacuum pull: every cover on the bar's one straight line (y=0, no
+      rotation), single accelerating tween — the bar drags it in faster
+      and faster, stretching it toward the bar (scaleX up, scaleY down,
+      skew into the pull) until it collapses into the line. No keyframed
+      x stops, so nothing atakti. Landings stay 1.02s..1.93s. */}
   <div className="loader4-flywrap">{fly.map((p,i)=>{
-   const fromLeft=i%2===0
+   const fromLeft=i%2===0,s=fromLeft?-1:1
    return <motion.figure key={p.slug} className="loader4-fly"
-    initial={{x:fromLeft?'-52vw':'52vw',y:(i%3-1)*16+'vh',scale:1,rotate:fromLeft?-6:6,opacity:0}}
-    animate={{x:[fromLeft?'-52vw':'52vw',fromLeft?'-17vw':'17vw',fromLeft?'-5vw':'5vw','0vw'],
-      y:[(i%3-1)*16+'vh',(i%3-1)*6+'vh','-1.6vh','0vh'],scale:[1,.84,.34,.06],
-      rotate:[fromLeft?-6:6,fromLeft?-2:2,fromLeft?2.5:-2.5,0],opacity:[0,1,1,0]}}
-    transition={{duration:.9,delay:.12+i*.13,times:[0,.52,.82,1],ease:[.22,1,.36,1],
-      opacity:{duration:.9,delay:.12+i*.13,times:[0,.16,.86,1],ease:'linear'}}}>
+    initial={{x:s*56+'vw',y:0,scaleX:1,scaleY:1,skewX:0,opacity:0}}
+    animate={{x:'0vw',scaleX:[1,1.12,1.65,.05],scaleY:[1,.96,.62,.04],
+      skewX:[0,s*-4,s*-11,0],opacity:[0,1,1,0]}}
+    transition={{duration:.95,delay:.07+i*.13,ease:[.58,.02,.88,.42],
+      scaleX:{duration:.95,delay:.07+i*.13,times:[0,.55,.86,1],ease:'linear'},
+      scaleY:{duration:.95,delay:.07+i*.13,times:[0,.55,.86,1],ease:'linear'},
+      skewX:{duration:.95,delay:.07+i*.13,times:[0,.55,.86,1],ease:'linear'},
+      opacity:{duration:.95,delay:.07+i*.13,times:[0,.14,.9,1],ease:'linear'}}}>
     <img src={p.cover} alt=""/></motion.figure>})}</div>
   <div className="loader4-centre">
    <motion.div className="loader4-mark"
