@@ -10,71 +10,64 @@ function Clock(){const [t,setT]=useState('')
  useEffect(()=>{const f=()=>setT(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()))
   f();const i=setInterval(f,1000);return ()=>clearInterval(i)},[])
  return <span className="clock">KHI {t} PKT</span>}
-/* Loader v5: line -> mark swell (overshoot) -> giant wordmark expands ->
-   bending covers strip with velocity skew -> curtain lift. Original code,
-   mechanics studied from reference descriptions; no assets/code copied. */
+/* Loader (previous good version, not v5): webp project covers fly in from
+   left/right into the centre bar, each landing steps the progress fill;
+   bar then swells into the logo with the wordmark appearing together;
+   bending covers strip; curtain lifts and the hero reveal starts in the
+   same beat with the same ease, so page and loader move as one. */
 function Loader({onDone}){
  const skip=reduced()
- const [stage,setStage]=useState(skip?4:0),[gone,setGone]=useState(skip),[count,setCount]=useState(0)
+ const [stage,setStage]=useState(skip?4:0),[gone,setGone]=useState(skip)
  useEffect(()=>{if(skip){onDone();return}
-  const t0=performance.now();let raf
-  const tick=t=>{const k=Math.min(1,(t-t0)/2100);setCount(Math.round(100*(1-Math.pow(1-k,3))));if(k<1)raf=requestAnimationFrame(tick)}
-  raf=requestAnimationFrame(tick)
-  const timers=[setTimeout(()=>setStage(1),1050),setTimeout(()=>setStage(2),1650),
-   setTimeout(onDone,2250),setTimeout(()=>setStage(3),2900),setTimeout(()=>setGone(true),3850)]
-  return ()=>{timers.forEach(clearTimeout);cancelAnimationFrame(raf)}},[])
+  const timers=[setTimeout(()=>setStage(1),1500),setTimeout(()=>setStage(2),2300),
+   setTimeout(()=>{setStage(3);onDone()},3000),setTimeout(()=>setGone(true),3920)]
+  return ()=>timers.forEach(clearTimeout)},[])
  if(gone)return null
- const covers=projects.slice(0,7)
+ const covers=projects.slice(0,7),fly=projects.slice(0,8)
  return <motion.div className="loader4" aria-hidden="true"
-   animate={{y:stage>=3?'-100%':0}} transition={{duration:.9,ease:[.76,0,.24,1]}}>
-  <motion.span className="loader4-ghost" initial={{x:'4vw',opacity:0}}
-    animate={{x:stage>=2?'-6vw':'4vw',opacity:stage>=1?.07:0}}
-    transition={{duration:2.2,ease:[.22,1,.36,1]}}>SPARK</motion.span>
-  <div className="loader4-meta tl">SPARKPAIR — STUDIO</div>
-  <div className="loader4-meta tr">KARACHI, PK</div>
-  <div className="loader4-meta bl">ERP · APPS · AUTOMATION</div>
-  <div className="loader4-count">{String(count).padStart(3,'0')}<i>%</i></div>
-  <div className="loader4-centre">
+   animate={{y:stage>=3?'-100%':0}} transition={{duration:.85,ease:[.76,0,.24,1]}}>
+  {stage===0&&<div className="loader4-flywrap">{fly.map((p,i)=>{
+   const fromLeft=i%2===0
+   return <motion.figure key={p.slug} className="loader4-fly"
+    initial={{x:fromLeft?'-46vw':'46vw',y:(i%3-1)*13+'vh',scale:1,rotate:fromLeft?-6:6,opacity:0}}
+    animate={{x:[fromLeft?'-46vw':'46vw',fromLeft?'-14vw':'14vw','0vw'],
+      y:[(i%3-1)*13+'vh',(i%3-1)*4+'vh','0vh'],scale:[1,.72,.1],
+      rotate:[fromLeft?-6:6,fromLeft?-2:2,0],opacity:[0,1,0]}}
+    transition={{duration:.62,delay:.12+i*.15,times:[0,.72,1],ease:[.65,0,.35,1]}}>
+    <img src={p.cover} alt=""/></motion.figure>})}</div>}
+  <motion.div className="loader4-centre"
+    animate={{y:stage>=3?110:0}} transition={{duration:.85,ease:[.76,0,.24,1]}}>
    <motion.div className="loader4-mark"
-     animate={stage===0?{width:'min(34rem,78vw)',height:3,borderRadius:3,backgroundColor:'rgba(250,249,246,.14)',scale:1}
-       :stage===1?{width:128,height:128,borderRadius:34,backgroundColor:'#FAF9F6',scale:[1,1.14,.97,1]}
-       :{width:76,height:76,borderRadius:20,backgroundColor:'#FAF9F6',y:-10,scale:1}}
-     transition={{duration:stage===1?.8:.6,ease:[.76,0,.24,1]}}>
+     animate={stage===0?{width:'min(26rem,64vw)',height:2,borderRadius:2,backgroundColor:'rgba(250,249,246,.16)'}
+       :stage===1?{width:92,height:92,borderRadius:26,backgroundColor:'#FAF9F6'}
+       :{width:64,height:64,borderRadius:18,backgroundColor:'#FAF9F6',y:-14}}
+     transition={{duration:stage===1?.65:.55,ease:[.76,0,.24,1]}}>
     {stage===0&&<motion.i className="loader4-fill"
-      initial={{scaleX:0}} animate={{scaleX:1}}
-      transition={{duration:1.02,ease:[.65,0,.35,1]}}/>}
+      initial={{scaleX:0}}
+      animate={{scaleX:[0,.125,.25,.375,.5,.625,.75,.875,1]}}
+      transition={{duration:1.32,delay:.12,times:[0,.14,.27,.4,.53,.66,.79,.9,1],ease:'easeOut'}}/>}
     <motion.img src={`${import.meta.env.BASE_URL}images/spark-pair.png`} alt=""
-      initial={{opacity:0,scale:.3,rotate:-14}}
-      animate={{opacity:stage>=1?1:0,scale:stage>=1?1:.3,rotate:stage>=1?0:-14}}
-      transition={{type:'spring',stiffness:210,damping:17,delay:stage===1?.22:0}}/>
+      initial={{opacity:0,scale:.4}} animate={{opacity:stage>=1?1:0,scale:stage>=1?1:.4}}
+      transition={{duration:.5,delay:stage===1?.18:0,ease:EASE}}/>
    </motion.div>
-   <motion.div className="loader4-word"
-     animate={{letterSpacing:stage>=2?'-0.045em':'0.22em',scale:stage>=2?1:.86}}
-     transition={{duration:1.05,ease:[.22,1,.36,1]}}>
+   <div className="loader4-word" aria-hidden="true">
     {'SPARKPAIR'.split('').map((c,i)=><span key={i} className="lw4-mask">
-     <motion.span className={i>=5?'lw4-orange':''} initial={{y:'118%',rotate:7}}
-       animate={{y:stage>=2?0:'118%',rotate:stage>=2?0:7}}
-       transition={{duration:.85,delay:stage>=2?i*.05:0,ease:[.22,1,.36,1]}}>{c}</motion.span>
+     <motion.span initial={{y:'115%'}} animate={{y:stage>=1?0:'115%'}}
+       transition={{duration:.75,delay:stage===1?.18+i*.04:0,ease:[.22,1,.36,1]}}>{c}</motion.span>
     </span>)}
-   </motion.div>
-   <motion.p className="loader4-sub" initial={{opacity:0,y:12}}
-     animate={{opacity:stage>=2?1:0,y:stage>=2?0:12}}
-     transition={{duration:.6,delay:.5,ease:EASE}}>SOFTWARE THAT RUNS THE FLOOR</motion.p>
-  </div>
-  <motion.div className="loader4-strip"
-    initial={{opacity:0,x:'16vw',y:90,skewX:-7}}
-    animate={stage>=2?{opacity:1,x:'-12vw',y:0,skewX:0}:{opacity:0,x:'16vw',y:90,skewX:-7}}
-    transition={{duration:1.65,ease:[.22,1,.36,1]}}>
-   {covers.map((p,i)=>{const d=i-3;return <motion.figure key={p.slug}
-     initial={{y:130,rotate:d*7,opacity:0}}
-     animate={stage>=2?{y:Math.abs(d)*Math.abs(d)*11,rotate:d*3.4,opacity:1}:{y:130,rotate:d*7,opacity:0}}
-     transition={{duration:1.05,delay:stage>=2?Math.abs(d)*.07:0,ease:[.22,1,.36,1]}}
-     style={{transformOrigin:'50% 120%'}}>
-     <img src={p.cover} alt=""/><figcaption>P.{String(i+1).padStart(2,'0')} — {p.name}</figcaption>
-    </motion.figure>})}
+   </div>
+   <motion.p className="loader4-sub" initial={{opacity:0,y:10}}
+     animate={{opacity:stage>=1?1:0,y:stage>=1?0:10}}
+     transition={{duration:.6,delay:stage===1?.55:0,ease:EASE}}>SOFTWARE THAT RUNS THE FLOOR — KARACHI</motion.p>
   </motion.div>
-  <motion.i className="loader4-edge" animate={{scaleX:stage>=3?1:0}}
-    transition={{duration:.9,ease:[.76,0,.24,1]}}/>
+  <motion.div className="loader4-strip"
+    initial={{opacity:0,x:'14vw',y:60}}
+    animate={stage>=3?{opacity:1,x:'-10vw',y:70}:stage>=2?{opacity:1,x:'-10vw',y:0}:{opacity:0,x:'14vw',y:60}}
+    transition={{duration:stage>=3?.85:1.5,ease:stage>=3?[.76,0,.24,1]:[.22,1,.36,1]}}>
+   {covers.map((p,i)=>{const d=i-3;return <figure key={p.slug}
+     style={{transform:`translateY(${Math.abs(d)*Math.abs(d)*9}px) rotate(${d*3.2}deg) rotateY(${d*-11}deg)`}}>
+     <img src={p.cover} alt=""/></figure>})}
+  </motion.div>
  </motion.div>}
 /* BytesPlatform mechanics: pill pair, dots morph to X, ellipse reveal, letter-roll, sub-lists */
 function Roll({text}){return <span className="roll" aria-label={text}>{text.split('').map((c,i)=>
@@ -133,14 +126,14 @@ function Hero({ready}){
  useEffect(()=>{if(reduced())return;const i=setInterval(()=>setIdx(v=>(v+1)%heroShots.length),3400);return ()=>clearInterval(i)},[])
  const p=heroShots[idx]
  const line=(text,i,cls)=><span className="h-mask" key={i}><motion.span className={cls}
-  initial={{y:'112%'}} animate={ready?{y:0}:{}} transition={{delay:.06+i*.11,duration:.95,ease:EASE}}>{text}</motion.span></span>
+  initial={{y:'112%'}} animate={ready?{y:0}:{}} transition={{delay:.1+i*.09,duration:.9,ease:[.76,0,.24,1]}}>{text}</motion.span></span>
  return <section className="hero hero3" id="top" ref={ref}>
   <div className="hero-top">
    <p className="kicker"><i/>Available for new projects — Karachi, Pakistan</p>
    <span className="hero-index">Info — ERP · Apps · Automation</span>
   </div>
   <h1 className="hero-type">{line('SOFTWARE',0)}{line('THAT RUNS',1,'outline')}
-   <span className="h-mask"><motion.span initial={{y:'112%'}} animate={ready?{y:0}:{}} transition={{delay:.28,duration:.95,ease:EASE}}>
+   <span className="h-mask"><motion.span initial={{y:'112%'}} animate={ready?{y:0}:{}} transition={{delay:.28,duration:.9,ease:[.76,0,.24,1]}}>
     THE <em className="floor-word" style={{backgroundImage:`url(${projects[0].cover})`}}>FLOOR.</em></motion.span></span></h1>
   <div className="hero-grid hero-grid3">
    <motion.div className="hero-copy" initial={{opacity:0,y:26}} animate={ready?{opacity:1,y:0}:{}} transition={{delay:.5,duration:.8,ease:EASE}}>
