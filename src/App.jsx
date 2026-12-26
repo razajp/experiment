@@ -11,30 +11,39 @@ function Clock(){const [t,setT]=useState('')
   f();const i=setInterval(f,1000);return ()=>clearInterval(i)},[])
  return <span className="clock">KHI {t} PKT</span>}
 /* Loader (previous good version, not v5): webp project covers fly in from
-   left/right into the centre bar, each landing steps the progress fill;
-   bar then swells into the logo with the wordmark appearing together;
-   bending covers strip.
-   Page reveal = the loader played through, not a separate effect:
-   wordmark letters sink back into their masks (reverse stagger), strip
-   keeps sliding left out of frame, logo box morphs back into the bar
-   on the same [.65,0,.35,1] morph ease — then the bar stretches to
-   full width and the black screen parts along that line, top half up,
-   bottom half down. Hero enters in the loader's own grammar: type
-   lines rise out of masks like the SPARKPAIR letters, stage slides in
-   like the covers strip, kicker/copy like the loader sub-line. */
+   left/right into the centre bar, each landing steps the progress fill.
+   The moment loading completes, the bottom covers strip EMERGES FROM
+   THE BAR ITSELF: every cover starts as a sliver stacked on the bar
+   line, then spills downward and fans out into the bending strip
+   (centre cover first), while the bar swells into the logo with the
+   wordmark appearing together.
+   Page reveal = that same motion played through (Surya-style): the
+   strip covers fold back up into the bar (outer covers first),
+   wordmark letters sink back into their masks, logo box morphs back
+   into the bar on the same [.65,0,.35,1] morph ease — then the bar
+   stretches to full width and the black screen parts along that
+   line, top half up, bottom half down. Hero enters in the loader's
+   own grammar: type lines rise out of masks like the SPARKPAIR
+   letters, stage drops in and settles like a strip cover landing,
+   kicker/copy like the loader sub-line. */
 const MORPH=[.65,0,.35,1]
 function Loader({onDone}){
  const skip=reduced()
  const [stage,setStage]=useState(skip?3:0),[gone,setGone]=useState(skip)
  useEffect(()=>{if(skip){onDone();return}
   /* one timeline: covers land 1.02s..1.93s (fill steps on each landing),
-     logo+word together at 2.0s, rewind into the bar at 3.05s,
-     bar stretches + screen parts + hero at 3.43s */
-  const timers=[setTimeout(()=>setStage(1),2000),setTimeout(()=>setStage(2),3050),
-   setTimeout(()=>{setStage(3);onDone()},3430),setTimeout(()=>setGone(true),4780)]
+     just before completion (1.85s) logo+word together AND strip spills out of
+     the bar, folding back into the bar at 3.3s,
+     bar stretches + screen parts + hero at 3.95s */
+  const timers=[setTimeout(()=>setStage(1),1850),setTimeout(()=>setStage(2),3300),
+   setTimeout(()=>{setStage(3);onDone()},3950),setTimeout(()=>setGone(true),5300)]
   return ()=>timers.forEach(clearTimeout)},[])
  if(gone)return null
  const covers=projects.slice(0,7),fly=projects.slice(0,8)
+ /* strip geometry: how far each cover must travel to sit ON the bar.
+    step = one cover + gap; rise = strip centre up to screen centre */
+ const narrow=typeof innerWidth!=='undefined'&&innerWidth<680
+ const step=narrow?44:19.5,rise=narrow?36:41
  const part={duration:.95,ease:MORPH,delay:.18}
  return <div className="loader4" aria-hidden="true">
   <motion.div className="loader4-half top"
@@ -78,14 +87,24 @@ function Loader({onDone}){
      animate={{opacity:stage===1?1:0,y:stage===1?0:10}}
      transition={{duration:stage===1?.7:.4,delay:stage===1?.5:0,ease:EASE}}>SOFTWARE THAT RUNS THE FLOOR — KARACHI</motion.p>
   </div>
-  <motion.div className="loader4-strip"
-    initial={{opacity:0,x:'10vw',y:80}}
-    animate={stage>=2?{opacity:0,x:'-48vw',y:0}:stage>=1?{opacity:1,x:'-8vw',y:0}:{opacity:0,x:'10vw',y:80}}
-    transition={stage>=2?{duration:.8,ease:EASE}:{duration:1.15,delay:stage===1?.25:0,ease:EASE}}>
-   {covers.map((p,i)=>{const d=i-3;return <figure key={p.slug}
-     style={{transform:`translateY(${Math.abs(d)*Math.abs(d)*9}px) rotate(${d*3.2}deg) rotateY(${d*-11}deg)`}}>
-     <img src={p.cover} alt=""/></figure>})}
-  </motion.div>
+  <div className="loader4-strip">
+   {covers.map((p,i)=>{const d=i-3,bendY=(Math.abs(d)*Math.abs(d))+'vh'
+    /* stacked on the bar: same centre point, sliver scale, flat */
+    const onBar={x:(-d*step)+'vw',y:'-'+rise+'vh',scale:.045,rotate:0,rotateY:0,opacity:0}
+    return <motion.figure key={p.slug} style={{transformOrigin:'50% 0%'}}
+     initial={onBar}
+     animate={stage===1
+       ?{x:'0vw',y:bendY,scale:1,rotate:d*3.2,rotateY:d*-11,opacity:1}
+       :onBar}
+     transition={stage===1
+       ?{duration:.95,delay:.08+Math.abs(d)*.07,ease:EASE,
+         opacity:{duration:.35,delay:.08+Math.abs(d)*.07,ease:'linear'}}
+       :stage>=2
+       ?{duration:.62,delay:(3-Math.abs(d))*.045,ease:MORPH,
+         opacity:{duration:.3,delay:(3-Math.abs(d))*.045+.32,ease:'linear'}}
+       :{duration:0}}>
+     <img src={p.cover} alt=""/></motion.figure>})}
+  </div>
  </div>}
 /* BytesPlatform mechanics: pill pair, dots morph to X, ellipse reveal, letter-roll, sub-lists */
 function Roll({text}){return <span className="roll" aria-label={text}>{text.split('').map((c,i)=>
@@ -178,7 +197,7 @@ function Hero({ready}){
       <div key={l}><strong><CountUp to={n} suffix={s}/></strong><span>{l}</span></div>)}
     </div>
    </motion.div>
-   <motion.div className="hero-stage" style={{y:reduced()?0:yImg}} initial={reduced()?false:{opacity:0,x:'10vw',rotate:2.5}} animate={ready?{opacity:1,x:0,rotate:0}:{}} transition={{delay:.5,duration:1.15,ease:EASE}}>
+   <motion.div className="hero-stage" style={{y:reduced()?0:yImg}} initial={reduced()?false:{opacity:0,x:'5vw',scale:.92,rotate:2}} animate={ready?{opacity:1,x:0,scale:1,rotate:0}:{}} transition={{delay:.5,duration:1.15,ease:EASE}}>
     <AnimatePresence mode="wait">
      <motion.figure key={p.slug} initial={{clipPath:'inset(0 0 100% 0)'}} animate={{clipPath:'inset(0 0 0% 0)'}} exit={{clipPath:'inset(100% 0 0 0)'}} transition={{duration:.65,ease:EASE}}>
       <img src={p.shots[0]||p.cover} alt={p.name+' interface'}/>

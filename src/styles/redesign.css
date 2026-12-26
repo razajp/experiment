@@ -363,3 +363,9 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 
 /* page reveal continues loader: logo morphs back into the bar, bar
    stretches full width, black halves part along that line (see App.jsx) */
+
+/* strip covers spill out of the loading bar, fold back into it on reveal:
+   centre (logo/word) stays above the covers while they pass it */
+.loader4-strip{z-index:1}
+.loader4-centre{z-index:2}
+.loader4-strip figure{margin:0;will-change:transform,opacity}
