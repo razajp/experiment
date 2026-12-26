@@ -415,9 +415,8 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 .acc-t{transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .acc-head:hover .acc-t{transform:translateX(10px)}
 .member-photo:hover img{transform:none}
-/* loader v6: simple bar with height, accent fill, burst, tube pull */
+/* loader bar + logo (v7 sizing below) */
 .loader5{background:#0A0A09}
-.loader5-shake{position:absolute;inset:0;will-change:transform}
 .loader5-bar{position:absolute;left:50%;top:50%;translate:-50% -50%;
  width:min(30rem,72vw);height:12px;border-radius:999px;overflow:hidden;
  background:rgba(250,249,246,.16);transform-origin:center;will-change:transform}
@@ -425,8 +424,26 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}
  transform-origin:left;border-radius:999px}
 .loader5-logo{position:absolute;left:50%;top:calc(50% - 7.2rem);translate:-50% 0;
  width:84px;height:84px;object-fit:contain}
-.loader5-shards{position:absolute;left:50%;top:50%;pointer-events:none}
-.loader5-shards i{position:absolute;width:26px;height:5px;border-radius:3px;
- background:var(--orange);translate:-50% -50%}
 .loader5 .loader4-fly{transform-style:preserve-3d;backface-visibility:hidden}
 @media(max-width:680px){.loader5-logo{top:calc(50% - 6.4rem);width:68px;height:68px}}
+
+/* loader v7: simple, clean, aesthetic — thin accent bar, subtle
+   tube pull, quiet strip. No shake/burst/shards/grain/glow. */
+.loader5-bar{width:min(20rem,62vw);height:5px;background:rgba(250,249,246,.14)}
+.loader5-logo{width:64px;height:64px;top:calc(50% - 6.4rem)}
+.loader4-word{font-size:clamp(2.3rem,6vw,4.8rem);top:calc(50% + 2.7rem);letter-spacing:-.02em}
+.loader4-sub{top:calc(50% + 6.4rem);animation:none;letter-spacing:.28em}
+.loader4-strip{bottom:-3vh;gap:.8rem}
+.loader4-strip figure{width:clamp(8rem,15vw,13rem);border-radius:.7rem;
+ box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 0 0 1px rgba(250,249,246,.1)}
+.loader4-strip img{transform:none}
+.loader4-fly{width:clamp(6.5rem,12vw,10rem);border-radius:.7rem;
+ box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.loader4-half.top{border-bottom:none}
+@media(max-width:680px){
+ .loader5-logo{width:54px;height:54px;top:calc(50% - 5.6rem)}
+ .loader4-word{top:calc(50% + 2.3rem)}
+ .loader4-sub{top:calc(50% + 5.4rem);letter-spacing:.2em}
+ .loader4-strip figure{width:38vw}
+ .loader4-fly{width:36vw}
+}
