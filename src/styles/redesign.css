@@ -67,52 +67,31 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .btn-light{background:var(--bg);color:var(--ink);--fill:var(--ink)}
 .btn-light:hover{color:var(--bg)}
 
-/* loader — The Pair: two dots meet, spark, sheet lifts */
-.loader{position:fixed;inset:0;z-index:200;background:var(--bg);color:#141414;overflow:hidden}
+/* loader — centre progress line, big counter bottom-right, nothing over */
+.loader{position:fixed;inset:0;z-index:200;background:var(--bg);color:#141414;overflow:hidden;cursor:pointer}
 .loader-in{height:100%;display:flex;flex-direction:column;justify-content:space-between;
- padding:28px clamp(20px,4vw,56px) 32px}
+ padding:28px clamp(20px,4vw,56px) 28px}
 .loader-top{display:flex;justify-content:space-between;gap:16px;font-family:var(--mono);
- font-size:11px;letter-spacing:.18em;color:var(--grey);
- padding-bottom:16px;border-bottom:1px solid var(--line)}
+ font-size:11px;letter-spacing:.18em;color:var(--grey)}
 .loader-top span:first-child{color:#141414;font-weight:600}
 .loader-top sup{color:var(--orange)}
-.pair-stage{width:min(88vw,62rem);margin-inline:auto;text-align:center;will-change:transform}
-.pair-track{position:relative;height:2px;background:var(--line)}
-.pair-line{position:absolute;top:0;height:2px}
-.pair-line.left{left:0;background:#141414}
-.pair-line.right{right:0;background:var(--orange)}
-.pair-dot{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;
- transform:translate(-50%,-50%)}
-.pair-dot.ink{background:#141414}
-.pair-dot.orange{background:var(--orange)}
-.pair-spark{position:absolute;left:50%;top:50%;width:0;height:0}
-.pair-spark b{position:absolute;left:-1px;top:-1px;width:2px;height:14px;
- background:var(--orange);transform-origin:50% 0;opacity:0;
- transition:transform .45s var(--ease),opacity .3s}
-.pair-spark.on b{opacity:1}
-.pair-spark.on b:nth-child(1){transform:rotate(0deg) translateY(-26px)}
-.pair-spark.on b:nth-child(2){transform:rotate(90deg) translateY(-26px)}
-.pair-spark.on b:nth-child(3){transform:rotate(180deg) translateY(-26px)}
-.pair-spark.on b:nth-child(4){transform:rotate(270deg) translateY(-26px)}
-.pair-word{margin-top:44px;font-weight:800;font-size:clamp(28px,4.5vw,44px);
- letter-spacing:.28em;text-indent:.28em;line-height:1;color:#141414;
- opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
-.pair-word.on{opacity:1;transform:none}
-.pair-word em{font-style:normal;color:var(--orange)}
-.pair-word sup{color:var(--orange);font-size:.4em}
-.pair-note{margin-top:16px;font-family:var(--mono);font-size:10.5px;
- letter-spacing:.24em;color:var(--grey)}
-.loader-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
- padding-top:16px;border-top:1px solid var(--line)}
-.loader-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--grey)}
-.loader-count{font-family:var(--mono);font-size:15px;font-weight:600;
- letter-spacing:.08em;font-variant-numeric:tabular-nums}
-.loader-count i{font-style:normal;color:var(--orange)}
+.loader-centre{width:min(84vw,46rem);margin-inline:auto;will-change:transform}
+.loader-line-meta{display:flex;justify-content:space-between;gap:16px;margin-bottom:14px;
+ font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--grey)}
+.loader-line-meta span:first-child{color:#141414}
+.loader-line{position:relative;height:2px;background:var(--line)}
+.loader-line i{position:absolute;left:0;top:0;height:2px;background:var(--orange)}
+.loader-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.loader-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--grey);
+ padding-bottom:18px}
+.loader-count{font-weight:700;font-size:clamp(88px,15vw,168px);line-height:.82;
+ letter-spacing:-.045em;font-variant-numeric:tabular-nums;will-change:transform}
+.loader-count i{font-style:normal;color:var(--orange);font-size:.34em;letter-spacing:0;
+ margin-left:.08em}
 @media(max-width:680px){
- .pair-stage{width:92vw}
- .pair-dot{width:13px;height:13px}
- .loader-top span:nth-child(2){display:none}
- .loader-label{font-size:9.5px}
+ .loader-centre{width:88vw}
+ .loader-label{font-size:9.5px;padding-bottom:12px}
+ .loader-count{font-size:clamp(76px,24vw,112px)}
 }
 
 /* topbar — solid paper once scrolled, hairline under */

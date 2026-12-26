@@ -20,10 +20,10 @@ function Clock(){
  return <span className="clock">KHI {t} PKT</span>
 }
 
-/* Loader — "The Pair". Two dots, ink and orange, travel a hairline
-   toward each other as progress fills; when they meet at centre a
-   small spark ticks out, SPARKPAIR settles under it, and the sheet
-   lifts in the same beat. One gesture, named after the brand. */
+/* Loader — professional, restrained: one centre progress line,
+   one big counter bottom-right. Subtle pointer parallax and
+   click-to-skip are the only interaction; the sheet lift is the
+   reveal, same beat and easing as the hero entrance. */
 function Loader({onDone}){
  const skip=reduced()
  const [count,setCount]=useState(skip?100:0)
@@ -34,52 +34,46 @@ function Loader({onDone}){
   if(doneRef.current)return
   doneRef.current=true
   setCount(100);setLift(true);onDone()
-  setTimeout(()=>setGone(true),1100)
+  setTimeout(()=>setGone(true),1050)
  }
  const mx=useMotionValue(0),my=useMotionValue(0)
- const tx=useSpring(mx,{stiffness:55,damping:16})
- const ty=useSpring(my,{stiffness:55,damping:16})
+ const lx=useSpring(mx,{stiffness:50,damping:18})
+ const ly=useSpring(my,{stiffness:50,damping:18})
+ const cx=useTransform(lx,v=>v*-.55)
+ const cy=useTransform(ly,v=>v*-.55)
  const onMove=e=>{
   if(lift)return
-  mx.set((e.clientX/innerWidth-.5)*12)
-  my.set((e.clientY/innerHeight-.5)*8)
+  mx.set((e.clientX/innerWidth-.5)*10)
+  my.set((e.clientY/innerHeight-.5)*6)
  }
  useEffect(()=>{
   if(skip){onDone();return}
   let raf
-  const t0=performance.now(),DUR=1300
+  const t0=performance.now(),DUR=1350
   const tick=t=>{
    const k=Math.max(0,Math.min(1,(t-t0)/DUR))
    setCount(Math.round(100*(1-Math.pow(1-k,3))))
    if(k<1)raf=requestAnimationFrame(tick)
   }
   raf=requestAnimationFrame(tick)
-  const timer=setTimeout(finish,1750)
+  const timer=setTimeout(finish,1650)
   return ()=>{cancelAnimationFrame(raf);clearTimeout(timer)}
  },[])
  if(gone)return null
- const half=count/2,met=count>=100
  return <motion.div className="loader" aria-hidden="true" onMouseMove={onMove} onClick={finish}
    animate={{y:lift?'-100%':'0%'}}
-   transition={lift?{duration:.9,delay:.18,ease:[.76,0,.24,1]}:{duration:0}}>
+   transition={lift?{duration:.9,ease:[.76,0,.24,1]}:{duration:0}}>
   <div className="loader-in">
    <header className="loader-top">
-    <span>SPARKPAIR<sup>®</sup></span><span>SOFTWARE STUDIO</span><span>KARACHI, PK</span>
+    <span>SPARKPAIR<sup>®</sup></span><span>KARACHI, PK</span>
    </header>
-   <motion.div className="pair-stage" style={{x:tx,y:ty}}>
-    <div className="pair-track">
-     <i className="pair-line left" style={{width:half+'%'}}/>
-     <i className="pair-line right" style={{width:half+'%'}}/>
-     <i className="pair-dot ink" style={{left:half+'%'}}/>
-     <i className="pair-dot orange" style={{left:(100-half)+'%'}}/>
-     <span className={'pair-spark'+(met?' on':'')}><b/><b/><b/><b/></span>
-    </div>
-    <p className={'pair-word'+(met?' on':'')}>SPARK<em>PAIR</em><sup>®</sup></p>
-    <p className="pair-note">ERP · APPS · AUTOMATION</p>
+   <motion.div className="loader-centre" style={{x:lx,y:ly}}>
+    <div className="loader-line-meta"><span>LOADING</span><span>SOFTWARE STUDIO</span></div>
+    <div className="loader-line"><i style={{width:count+'%'}}/></div>
    </motion.div>
    <footer className="loader-bottom">
-    <span className="loader-label">LOADING THE FLOOR</span>
-    <span className="loader-count">{pad(count)}<i>%</i></span>
+    <span className="loader-label">ERP · APPS · AUTOMATION</span>
+    <motion.span className="loader-count" style={{x:cx,y:cy}}>{count}<i>%</i></motion.span>
    </footer>
   </div>
  </motion.div>
