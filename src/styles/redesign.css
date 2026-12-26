@@ -1,4 +1,4 @@
-/* SparkPair studio rebuild — flat editorial system.
+/* SparkPair studio rebuild, flat editorial system.
    Warm paper, near-black ink, one orange. No gradients, no glow,
    no glass: depth comes from type scale, hairlines and motion. */
 :root{
@@ -42,7 +42,7 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .ticks li::before{content:'✓';position:absolute;left:0;color:var(--orange);font-weight:700}
 .gl-img{display:block;width:100%}
 
-/* buttons — magnetic lean + Ramos cursor-origin liquid fill */
+/* buttons, magnetic lean + Ramos cursor-origin liquid fill */
 .magnetic{display:inline-block}
 .liquid{position:relative;isolation:isolate;overflow:hidden;
  --fill:var(--orange);--fx:50%;--fy:50%;--fd:320px}
@@ -69,7 +69,7 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .btn-light{background:var(--bg);color:var(--ink);--fill:var(--ink)}
 .btn-light:hover{color:var(--bg)}
 
-/* loader — centre progress line, big counter bottom-right, nothing over */
+/* loader, centre progress line, big counter bottom-right, nothing over */
 .loader{position:fixed;inset:0;z-index:200;color:var(--bg);overflow:hidden;cursor:pointer}
 .loader-cols{position:absolute;inset:0;display:flex}
 .loader-col{flex:1;background:var(--loader-menu-bg);will-change:transform}
@@ -94,7 +94,7 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
  .loader-count{font-size:clamp(76px,24vw,112px)}
 }
 
-/* topbar — logo left, links truly centred, actions right.
+/* topbar, logo left, links truly centred, actions right.
    Transparent over the hero; once scrolled, flat paper blur
    with a single hairline. No clock, nothing else competing. */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:170;display:grid;
@@ -152,7 +152,7 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .pill-menu.open .dots b:first-child{transform:translateY(-50%) rotate(45deg)}
 .pill-menu.open .dots b:last-child{transform:translateY(-50%) rotate(-45deg)}
 
-/* menu — full page, ellipse from the corner */
+/* menu, full page, ellipse from the corner */
 .menu{position:fixed;inset:0;z-index:160;background:var(--loader-menu-bg);color:var(--bg);overflow-y:auto}
 .menu-in{width:100%;padding:7rem var(--gutter) 3rem;
  display:grid;grid-template-columns:minmax(0,2fr) minmax(16rem,1fr);
@@ -188,7 +188,7 @@ button:hover .roll-c>span{transform:translateY(-1.08em)}
 .menu-meta a:hover{color:var(--orange)}
 .menu-meta span{color:rgba(250,249,246,.55)}
 
-/* hero — digital agency, services first: whitespace, one big
+/* hero, digital agency, services first: whitespace, one big
    positioning line, quiet service index. Nothing else competes. */
 .hero{background:var(--hero-bg);position:relative;overflow-x:clip;
  min-height:100svh;display:flex;align-items:center;
@@ -244,7 +244,7 @@ button:hover .roll-c>span{transform:translateY(-1.08em)}
 .m-word.hot{color:var(--orange);font-family:var(--serif);font-style:italic;font-weight:300}
 @media(prefers-reduced-motion:reduce){.m-word{opacity:1}}
 
-/* floor signature — drawn line + live record readout */
+/* floor signature, drawn line + live record readout */
 .floor-board{display:grid;grid-template-columns:1.55fr .75fr;margin-top:3.2rem;
  border:1px solid var(--line);border-radius:1.6rem;background:#fff;overflow:hidden}
 .floor-main{position:relative;padding:2.4rem clamp(1.2rem,3.5vw,3rem) 2.4rem}
@@ -284,7 +284,7 @@ button:hover .roll-c>span{transform:translateY(-1.08em)}
 .floor-readout dd{font-weight:700;letter-spacing:.02em;font-size:.95rem}
 .readout-foot{margin-top:auto;padding-top:1.4rem;color:rgba(250,249,246,.6);font-size:.92rem}
 
-/* services — dark accordion, orange sweep on hover */
+/* services, dark accordion, orange sweep on hover */
 .acc{border-top:1px solid var(--line-l)}
 .acc-row{position:relative;border-bottom:1px solid var(--line-l);isolation:isolate}
 .acc-row::before{content:'';position:absolute;inset:0;background:var(--orange);z-index:-1;
@@ -311,7 +311,7 @@ button:hover .roll-c>span{transform:translateY(-1.08em)}
 .acc-link{display:inline-flex;gap:.5rem;align-items:center;font-weight:600;
  color:var(--orange);margin-bottom:2.1rem}
 
-/* work index — Surya rows + pointer preview */
+/* work index, Surya rows + pointer preview */
 .index{position:relative;border-top:1px solid var(--line)}
 .index-preview{position:absolute;top:0;left:0;width:21rem;aspect-ratio:16/10.5;
  border-radius:1rem;overflow:hidden;pointer-events:none;z-index:5;
@@ -351,7 +351,7 @@ button:hover .roll-c>span{transform:translateY(-1.08em)}
 .detail-copy p{color:var(--grey);max-width:34rem}
 .detail-copy .ticks{grid-template-columns:1fr 1fr}
 
-/* download — flat orange chapter */
+/* download, flat orange chapter */
 .download-wrap{padding:0 var(--gutter)}
 .download{max-width:84rem;margin:0 auto;background:var(--orange);color:#fff;
  border-radius:2rem;padding:4.5rem clamp(1.5rem,5vw,4.5rem) 0;overflow:hidden;text-align:center}
@@ -365,7 +365,7 @@ button:hover .roll-c>span{transform:translateY(-1.08em)}
  overflow:hidden;box-shadow:0 -18px 60px rgba(17,17,16,.25)}
 .download-gl{aspect-ratio:16/8;cursor:crosshair}
 
-/* studio — pinned process + founders */
+/* studio, pinned process + founders */
 .process-pin{overflow:hidden;margin-bottom:5rem;padding-left:var(--gutter)}
 .process-track{display:flex;gap:1rem;width:max-content;max-width:none;padding-right:var(--gutter)}
 .process-track article{flex:0 0 min(24rem,82vw);border:1px solid var(--line);
@@ -424,7 +424,7 @@ button:hover .roll-c>span{transform:translateY(-1.08em)}
 .contact-meta p{font-size:.95rem;font-weight:400;color:rgba(250,249,246,.6);
  max-width:22rem;margin-top:1rem}
 
-/* footer — giant word, letters lift on hover */
+/* footer, giant word, letters lift on hover */
 .footer{padding-top:3rem;overflow:hidden}
 .footer-row{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
  font-size:.88rem;color:var(--grey);padding-bottom:2rem}
@@ -482,3 +482,15 @@ button:hover .roll-c>span{transform:translateY(-1.08em)}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition-duration:.01ms!important}
 }
+
+/* faq + simple headings */
+.acc-h{font-size:1rem;margin-bottom:.5rem;color:#fff}
+.faq-list{border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.4rem .6rem}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item h3{font-size:clamp(1.15rem,2.4vw,1.7rem);letter-spacing:-.02em}
+.faq-item summary span{font-size:1.5rem;color:var(--orange);transition:transform .3s}
+.faq-item[open] summary span{transform:rotate(45deg)}
+.faq-item p{color:var(--grey);max-width:44rem;padding:0 .6rem 1.6rem}
+.footer-links{display:flex;gap:1.2rem;flex-wrap:wrap}

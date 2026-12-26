@@ -20,7 +20,7 @@ function Clock(){
  return <span className="clock">KHI {t} PKT</span>
 }
 
-/* Loader — professional, restrained: one centre progress line
+/* Loader, professional, restrained: one centre progress line
    spanning the shared grid, one big counter on the grid's
    bottom-right. Click-to-skip is the only interaction; the
    columns are the reveal, same beat as the hero entrance. */
@@ -67,7 +67,7 @@ function Loader({onDone}){
    animate={{opacity:lift?0:1,y:lift?-14:0}}
    transition={lift?{duration:.4,ease:[.76,0,.24,1]}:{duration:0}}>
    <header className="loader-top">
-    <img className="loader-logo" src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt=""/>
+    <img className="loader-logo" src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair logo"/>
    </header>
    <div className="loader-centre">
     <div className="loader-line-meta"><span>LOADING</span><span>DIGITAL AGENCY</span></div>
@@ -112,7 +112,7 @@ function Menu({open,setOpen}){
    exit={{clipPath:'ellipse(0% 0% at 100% 0%)'}}
    transition={{duration:.6,ease:[.65,0,.35,1]}}>
   <div className="menu-in">
-   <p className="menu-label">{view==='main'?'Navigation':view==='services'?'Services — 01 to 08':'Work — P.01 to P.10'}</p>
+   <p className="menu-label">{view==='main'?'Navigation':view==='services'?'Services 01 to 08':'Work P.01 to P.10'}</p>
    <AnimatePresence mode="wait">
     {view==='main'&&<motion.nav key="m" className="menu-links"
       initial={{opacity:0,x:40}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-60}}
@@ -134,7 +134,7 @@ function Menu({open,setOpen}){
     </motion.nav>}
    </AnimatePresence>
    <aside className="menu-meta">
-    <p className="menu-tag">Complex engineering, <em>made simple.</em></p>
+    <p className="menu-tag">Hard work behind the screen, <em>easy for users.</em></p>
     <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a>
     <a href="tel:+923165825495">+92 316 5825495</a>
     <span>Working worldwide</span>
@@ -161,7 +161,7 @@ function TopBar({ready}){
    animate={ready?{y:0,opacity:1}:{}}
    transition={{delay:.35,duration:.95,ease:EASE}}>
    <a href="#top" className="brand" aria-label="SparkPair home" onClick={()=>setOpen(false)}>
-    <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair"/>
+    <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair logo"/>
    </a>
    <nav className="topbar-nav" aria-label="Sections">
     {[['Services','#services'],['Work','#work'],['Studio','#studio'],['Contact','#contact']].map(([l,h])=>
@@ -181,7 +181,7 @@ function TopBar({ready}){
  </>
 }
 
-/* Hero — digital agency, services first. One positioning line,
+/* Hero, digital agency, services first. One positioning line,
    one short pitch, two clear actions, and a quiet 01-04 service
    index. No product screenshots, tabs or stats competing here;
    work lives in its own section below. */
@@ -192,7 +192,7 @@ const heroServices=[
  ['04','AI & Automation'],
 ]
 function Hero({ready}){
- /* very subtle pointer depth on the headline only — a few px,
+ /* very subtle pointer depth on the headline only, a few px,
     springed, so the type feels alive without ever confusing */
  const mx=useMotionValue(0),my=useMotionValue(0)
  const hx=useSpring(mx,{stiffness:45,damping:16})
@@ -226,9 +226,9 @@ function Hero({ready}){
    </motion.h1>
    <div className="hero-row">
     <motion.p className="hero-sub" {...fade(.58)}>
-     SparkPair is a digital agency building websites, web apps,
-     mobile apps, ecommerce and intelligent business systems.
-     The engineering can be complex — using it never should be.
+     SparkPair is a digital agency. We build websites, web apps,
+     mobile apps, online stores and smart business systems.
+     The work behind the screen can be hard. Using it should feel easy.
     </motion.p>
     <motion.div className="hero-cta" {...fade(.68)}>
      <FillButton href="#contact" variant="orange">Start a project <Arrow/></FillButton>
@@ -248,7 +248,7 @@ function Hero({ready}){
 }
 
 function Manifesto(){
- const text='Behind every simple product is serious engineering. We absorb the complexity — data, workflows, integrations and automation — so your users get one clear, modern experience.'
+ const text='A simple product still needs strong work behind it. We handle the data, steps, connections and automation, so your users get one clear and modern experience.'
  const hot=new Set(['simple','experience'])
  return <section className="manifesto">
   <div className="wrap">
@@ -272,21 +272,21 @@ function SectionHead({no,title,note,light}){
    card travels a drawn production line; the readout beside it is
    the record the system keeps at that stage. */
 const stages=[
- {name:'Understand',status:'Complexity mapped',
-  d:'We map users, workflows, data and integrations first — so nothing important is hidden or improvised later.',
-  fields:[['USERS','MAPPED'],['WORKFLOWS','DOCUMENTED'],['RISKS','VISIBLE']]},
- {name:'Design',status:'Experience simplified',
-  d:'We turn dense requirements into clear journeys and a modern interface that needs no manual to understand.',
-  fields:[['UX','CLEAR JOURNEYS'],['UI','MODERN SYSTEM'],['LEARNING CURVE','MINIMAL']]},
- {name:'Build',status:'Engineering in progress',
-  d:'Web, mobile, backend and integrations are built as one product — fast, secure and ready to scale.',
-  fields:[['FRONTEND','RESPONSIVE'],['BACKEND','SCALABLE'],['INTEGRATIONS','CONNECTED']]},
- {name:'Automate',status:'Workflows connected',
-  d:'Rules, notifications, AI and third-party tools handle repetitive work quietly in the background.',
-  fields:[['AUTOMATION','ACTIVE'],['AI','WHERE IT HELPS'],['MANUAL WORK','REDUCED']]},
- {name:'Launch',status:'Ready to grow',
-  d:'Analytics, support and continuous improvement keep the product fast, useful and ready for what is next.',
-  fields:[['ANALYTICS','TRACKED'],['SUPPORT','ONGOING'],['GROWTH','PLANNED']]},
+ {name:'Understand',status:'Needs are clear',
+  d:'We first learn who will use the product, how they work, what data they need and which tools must connect.',
+  fields:[['USERS','UNDERSTOOD'],['WORK STEPS','WRITTEN DOWN'],['RISKS','CLEAR']]},
+ {name:'Design',status:'Easy to use',
+  d:'We turn hard needs into clear steps and modern screens. People should understand it without a manual.',
+  fields:[['USER FLOW','CLEAR STEPS'],['SCREENS','MODERN DESIGN'],['LEARNING TIME','VERY LOW']]},
+ {name:'Build',status:'Building now',
+  d:'We build the website, app, server and connections as one product. It stays fast, safe and ready to grow.',
+  fields:[['SCREENS','ALL DEVICES'],['SERVER','READY TO GROW'],['TOOLS','CONNECTED']]},
+ {name:'Automate',status:'Tools connected',
+  d:'Smart rules, alerts, AI and other tools do repeated work in the background, so your team saves time.',
+  fields:[['AUTOMATION','ON'],['AI','USED WHERE HELPFUL'],['MANUAL WORK','LESS']]},
+ {name:'Launch',status:'Ready to use',
+  d:'We track results, support your team and keep making the product faster and more useful.',
+  fields:[['RESULTS','TRACKED'],['SUPPORT','ONGOING'],['NEXT STEPS','PLANNED']]},
 ]
 function Floor(){
  const [active,setActive]=useState(0)
@@ -299,8 +299,8 @@ function Floor(){
  const s=stages[active]
  return <section className="chapter floor" id="approach">
   <div className="wrap">
-   <SectionHead no="01" note="How we work — tap a stage"
-    title={<>Complexity, <em>handled.</em></>}/>
+   <SectionHead no="01" note="How we work. Tap a step"
+    title={<>Hard work, <em>made easy.</em></>}/>
    <div className="floor-board" data-reveal
     onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}>
     <div className="floor-main">
@@ -330,14 +330,14 @@ function Floor(){
      </AnimatePresence>
     </div>
     <aside className="floor-readout" aria-live="polite">
-     <p className="readout-head"><span>Behind the interface</span><b>{pad(active+1)} / {pad(stages.length)}</b></p>
+     <p className="readout-head"><span>Behind the screen</span><b>{pad(active+1)} / {pad(stages.length)}</b></p>
      <AnimatePresence mode="wait">
       <motion.dl key={active} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}}
        exit={{opacity:0,y:-8}} transition={{duration:.35,ease:EASE}}>
        {s.fields.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </motion.dl>
      </AnimatePresence>
-     <p className="readout-foot">One connected product. Complex underneath, effortless on screen.</p>
+     <p className="readout-foot">One connected product. Strong inside, easy on screen.</p>
     </aside>
    </div>
   </div>
@@ -348,9 +348,9 @@ function Services(){
  const [open,setOpen]=useState(2)
  return <section className="chapter dark" id="services">
   <div className="wrap">
-   <SectionHead no="02" note="Eight practices, one team" light
-    title={<>What we <em>build</em></>}/>
-   <p className="chapter-lede light" data-reveal>Everything a modern digital agency should handle — strategy, design, engineering, automation and growth. Open a row.</p>
+   <SectionHead no="02" note="Eight services, one team" light
+    title={<>Our <em>services</em></>}/>
+   <p className="chapter-lede light" data-reveal>We plan, design, build, automate and support digital products. Open a service to learn more.</p>
    <div className="acc">
     {services.map((s,i)=>{
      const on=open===i
@@ -365,9 +365,9 @@ function Services(){
        {on&&<motion.div className="acc-body"
          initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}}
          exit={{height:0,opacity:0}} transition={{duration:.5,ease:EASE}}>
-        <p>{s.d}</p>
+        <h3 className="acc-h">{s.t} services</h3><p>{s.d}</p>
         <ul className="chips dark-chips">{s.tags.map(t=><li key={t}>{t}</li>)}</ul>
-        <a className="acc-link" href="#contact">Start with {s.t.toLowerCase()} <Arrow/></a>
+        <a className="acc-link" href="#contact">Ask about {s.t.toLowerCase()} <Arrow/></a>
        </motion.div>}
       </AnimatePresence>
      </div>
@@ -378,21 +378,21 @@ function Services(){
 }
 
 /* Surya index: P.01 rows, a GLSL preview rides the pointer,
-   a tap opens the proof — gallery, deliverables, stack. */
+   a tap opens the work details, screens and features. */
 function ProjectDetail({p}){
  const [shot,setShot]=useState(0)
  const gallery=[p.cover,...p.shots]
  return <div className="index-detail">
   <div className="detail-stage">
-   <GlImage src={gallery[shot]} alt={p.name+' screenshot'} className="detail-gl"/>
+   <GlImage src={gallery[shot]} alt={p.name+', '+p.cat+' screenshot'} className="detail-gl"/>
    <div className="detail-thumbs">
-    {gallery.map((g,i)=><button key={g} aria-label={'Screenshot '+(i+1)}
+    {gallery.map((g,i)=><button key={g} aria-label={'Show '+p.name+' screenshot '+(i+1)}
       aria-pressed={i===shot} className={i===shot?'on':''} onClick={()=>setShot(i)}>
-     <img src={g} alt=""/></button>)}
+     <img src={g} alt={p.name+' screen preview '+(i+1)}/></button>)}
    </div>
   </div>
   <div className="detail-copy">
-   <p className="detail-cat">{p.cat} — {p.metric}</p>
+   <h3 className="detail-cat">{p.name}: {p.cat}</h3>
    <p>{p.about}</p>
    <ul className="ticks">{p.deliver.map(d=><li key={d}>{d}</li>)}</ul>
    <ul className="chips">{p.stack.map(t=><li key={t}>{t}</li>)}</ul>
@@ -413,16 +413,16 @@ function Work(){
  }
  return <section className="chapter" id="work">
   <div className="wrap">
-   <SectionHead no="03" note="P.01 to P.10 — selected proof"
-    title={<>Work, <em>indexed.</em></>}/>
-   <p className="chapter-lede" data-reveal>Selected products and platforms. Hover to preview; tap a row for screenshots, deliverables and stack.</p>
+   <SectionHead no="03" note="Selected work P.01 to P.10"
+    title={<>Selected <em>work</em></>}/>
+   <p className="chapter-lede" data-reveal>See some products we have built. Hover to preview. Tap a row to see screens, features and tools used.</p>
    <div className="index" ref={box} onMouseMove={move} onMouseLeave={()=>setHover(null)}>
     <motion.div className="index-preview" style={{x:sx,y:sy}} aria-hidden="true"
      animate={{opacity:hover===null?0:1,scale:hover===null?.9:1,
       rotate:hover===null?0:(hover%2?2.5:-2.5)}}
      transition={{duration:.35,ease:EASE}}>
      <GlImage src={projects[hover??last].cover} alt="" className="preview-gl" strength={1.1}/>
-     <span>P.{pad((hover??last)+1)} — {projects[hover??last].name}</span>
+     <span>P.{pad((hover??last)+1)}: {projects[hover??last].name}</span>
     </motion.div>
     {projects.map((p,i)=><div className={'index-row'+(open===i?' on':'')} key={p.slug}>
      <button className="index-head" aria-expanded={open===i}
@@ -451,19 +451,19 @@ function Studio(){
  const [open,setOpen]=useState(null)
  return <section className="chapter" id="studio">
   <div className="wrap">
-   <SectionHead no="04" note="Two founders, no account managers"
-    title={<>The <em>studio</em></>}/>
-   <p className="chapter-lede" data-reveal>The people you meet are the people who build. This is how a project moves:</p>
+   <SectionHead no="04" note="Meet the founders"
+    title={<>Meet our <em>team</em></>}/>
+   <p className="chapter-lede" data-reveal>You talk to the same people who build your product. Here is how we work:</p>
   </div>
   <div className="process-pin">
    <div className="process-track">
     {processSteps.map(s=><article key={s.n}>
      <span className="process-n">{s.n}</span>
-     <h3>{s.t}</h3><p>{s.d}</p>
+     <h3>{s.t}</h3><h3 className="acc-h">{s.t} services</h3><p>{s.d}</p>
     </article>)}
     <article className="process-end">
      <span className="process-n">06</span>
-     <h3>Your product, next.</h3>
+     <h3>Your product could be next.</h3>
      <a href="#contact">Start a project <Arrow/></a>
     </article>
    </div>
@@ -473,7 +473,7 @@ function Studio(){
     {team.map((m,i)=><article className="member" key={m.name} data-reveal>
      <button className="member-photo" aria-expanded={open===i}
       onClick={()=>setOpen(open===i?null:i)}>
-      <img src={m.photo} alt={m.name}/>
+      <img src={m.photo} alt={m.name+', '+m.role+' at SparkPair'}/>
       <span>{open===i?'Close bio':'Read bio'} <Arrow/></span>
      </button>
      <div className="member-head">
@@ -496,16 +496,38 @@ function Studio(){
  </section>
 }
 
+const faqs=[
+ ['What does SparkPair build?','We build websites, web apps, mobile apps, online stores, business systems and AI automation. We also design clear screens that are easy to use.'],
+ ['Can you make a complex system easy to use?','Yes. That is our main work. We handle the hard parts behind the screen, such as data, user roles, reports and tool connections. Your team gets clear steps and simple screens.'],
+ ['Do you work with clients in other countries?','Yes. We work with clients around the world. We use clear online meetings, weekly updates and simple words, so you always know what is happening.'],
+ ['Can you improve our current website or software?','Yes. We can review your current product, fix slow or confusing parts, add new features and connect it with other tools.'],
+ ['Do you help after launch?','Yes. We provide support, speed and SEO help, analytics and new features after launch, so your product keeps getting better.'],
+]
+function Faq(){
+ return <section className="chapter faq" id="faq">
+  <div className="wrap">
+   <SectionHead no="05" note="Common questions"
+    title={<>Questions, <em>answered.</em></>}/>
+   <div className="faq-list">
+    {faqs.map(([q,a])=><details key={q} className="faq-item">
+     <summary><h3>{q}</h3><span aria-hidden="true">+</span></summary>
+     <p>{a}</p>
+    </details>)}
+   </div>
+  </div>
+ </section>
+}
+
 function Contact(){
  const [need,setNeed]=useState('Websites')
  const [name,setName]=useState('')
  const [msg,setMsg]=useState('')
- const href='mailto:hello@sparkpair.dev?subject='+encodeURIComponent('New project — '+need)+
+ const href='mailto:hello@sparkpair.dev?subject='+encodeURIComponent('New project: '+need)+
   '&body='+encodeURIComponent('Hello SparkPair,\n\nI need: '+need+'\n'+
-   (name?'Name / business: '+name+'\n':'')+(msg?'\n'+msg+'\n':'')+'\n— sent from sparkpair.dev')
+   (name?'Name / business: '+name+'\n':'')+(msg?'\n'+msg+'\n':'')+'\nSent from sparkpair.dev')
  return <section className="chapter dark contact" id="contact">
   <div className="wrap">
-   <p className="sec-tag light" data-reveal><span>05</span><em>Next project — yours</em></p>
+   <p className="sec-tag light" data-reveal><span>06</span><em>Start your project</em></p>
    <h2 className="contact-title" data-mask>
     <span>LET'S <em>talk</em><span className="contact-arrow">↗</span></span>
    </h2>
@@ -519,7 +541,7 @@ function Contact(){
      <input value={name} onChange={e=>setName(e.target.value)}
       placeholder="Your name / business" aria-label="Your name or business"/>
      <textarea value={msg} onChange={e=>setMsg(e.target.value)} rows="3"
-      placeholder="Tell us about your project, product or idea…"
+      placeholder="Tell us about your project or idea"
       aria-label="About your project"/>
      <FillButton href={href} variant="orange">Send to hello@sparkpair.dev <Arrow/></FillButton>
     </div>
@@ -528,7 +550,7 @@ function Contact(){
      <a href="tel:+923165825495">+92 316 5825495</a>
      <span>Working worldwide</span>
      <Clock/>
-     <p>Prefer a direct conversation? Message us and a founder will reply personally.</p>
+     <p>Want to talk first? Send us a message. A founder will reply to you.</p>
     </div>
    </div>
   </div>
@@ -539,8 +561,8 @@ function Footer(){
  return <footer className="footer">
   <div className="wrap footer-row">
    <span>© {new Date().getFullYear()} SparkPair</span>
-   <span>Complex engineering, <em>made simple.</em></span>
-   <a href="#top">Back to top ↑</a>
+   <span>Hard work behind the screen, <em>easy for users.</em></span>
+   <nav className="footer-links" aria-label="Footer"><a href="#services">Services</a><a href="#work">Work</a><a href="#faq">Questions</a><a href="#contact">Contact</a><a href="#top">Back to top</a></nav>
   </div>
   <div className="footer-word" aria-hidden="true">
    {'SPARKPAIR'.split('').map((c,i)=><span key={i} style={{'--d':(i*28)+'ms'}}>{c}</span>)}
@@ -641,6 +663,7 @@ export default function App(){
    <Services/>
    <Work/>
    <Studio/>
+   <Faq/>
    <Contact/>
   </main>
   <Footer/>
