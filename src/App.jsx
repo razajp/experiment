@@ -13,8 +13,10 @@ function Clock(){const [t,setT]=useState('')
 /* Loader (previous good version, not v5): webp project covers fly in from
    left/right into the centre bar, each landing steps the progress fill;
    bar then swells into the logo with the wordmark appearing together;
-   bending covers strip; curtain lifts and the hero reveal starts in the
-   same beat with the same ease, so page and loader move as one. */
+   bending covers strip. Page reveal (changed): the black loader does not
+   slide away — it collapses back into the centre bar it came from, an
+   orange seam, while the page opens from the top and bottom edges inward
+   and the hero settles from a slight scale/blur. One ease throughout. */
 function Loader({onDone}){
  const skip=reduced()
  const [stage,setStage]=useState(skip?2:0),[gone,setGone]=useState(skip)
@@ -22,13 +24,15 @@ function Loader({onDone}){
   /* one timeline: covers land 1.02s..1.93s (fill steps on each landing),
      logo+word together at 2.0s, curtain+hero together at 3.05s */
   const timers=[setTimeout(()=>setStage(1),2000),
-   setTimeout(()=>{setStage(2);onDone()},3050),setTimeout(()=>setGone(true),4180)]
+   setTimeout(()=>{setStage(2);onDone()},3050),setTimeout(()=>setGone(true),4320)]
   return ()=>timers.forEach(clearTimeout)},[])
  if(gone)return null
  const covers=projects.slice(0,7),fly=projects.slice(0,8)
- const CURTAIN={duration:1.05,ease:[.76,0,.24,1]}
- return <motion.div className="loader4" aria-hidden="true"
-   animate={{y:stage>=2?'-100%':0}} transition={CURTAIN}>
+ const CURTAIN={duration:1.15,ease:[.76,0,.24,1]}
+ return <><motion.div className="loader4" aria-hidden="true"
+   initial={{clipPath:'inset(0% 0% 0% 0%)'}}
+   animate={{clipPath:stage>=2?'inset(50% 0% 50% 0%)':'inset(0% 0% 0% 0%)'}}
+   transition={CURTAIN}>
   <div className="loader4-flywrap">{fly.map((p,i)=>{
    const fromLeft=i%2===0
    return <motion.figure key={p.slug} className="loader4-fly"
@@ -40,7 +44,8 @@ function Loader({onDone}){
       opacity:{duration:.9,delay:.12+i*.13,times:[0,.16,.86,1],ease:'linear'}}}>
     <img src={p.cover} alt=""/></motion.figure>})}</div>
   <motion.div className="loader4-centre"
-    animate={{y:stage>=2?150:0,opacity:stage>=2?.35:1}} transition={CURTAIN}>
+    animate={{scale:stage>=2?.94:1,opacity:stage>=2?0:1}}
+    transition={stage>=2?{duration:.5,ease:EASE}:CURTAIN}>
    <motion.div className="loader4-mark"
      animate={stage===0?{width:'min(26rem,64vw)',height:2,borderRadius:2}
        :{width:92,height:92,borderRadius:26}}
@@ -65,13 +70,18 @@ function Loader({onDone}){
   </motion.div>
   <motion.div className="loader4-strip"
     initial={{opacity:0,x:'10vw',y:80}}
-    animate={stage>=2?{opacity:1,x:'-14vw',y:90}:stage>=1?{opacity:1,x:'-8vw',y:0}:{opacity:0,x:'10vw',y:80}}
-    transition={stage>=2?CURTAIN:{duration:1.15,delay:stage===1?.25:0,ease:EASE}}>
+    animate={stage>=2?{opacity:0,x:'-12vw',y:70}:stage>=1?{opacity:1,x:'-8vw',y:0}:{opacity:0,x:'10vw',y:80}}
+    transition={stage>=2?{duration:.6,ease:EASE}:{duration:1.15,delay:stage===1?.25:0,ease:EASE}}>
    {covers.map((p,i)=>{const d=i-3;return <figure key={p.slug}
      style={{transform:`translateY(${Math.abs(d)*Math.abs(d)*9}px) rotate(${d*3.2}deg) rotateY(${d*-11}deg)`}}>
      <img src={p.cover} alt=""/></figure>})}
   </motion.div>
- </motion.div>}
+ </motion.div>
+ <motion.i className="loader4-seam" aria-hidden="true"
+   initial={{scaleX:0,opacity:0}}
+   animate={stage>=2?{scaleX:[0,1,1],opacity:[0,1,0]}:{scaleX:0,opacity:0}}
+   transition={stage>=2?{duration:1.15,times:[0,.72,1],ease:[.76,0,.24,1]}:{duration:.2}}/>
+ </>}
 /* BytesPlatform mechanics: pill pair, dots morph to X, ellipse reveal, letter-roll, sub-lists */
 function Roll({text}){return <span className="roll" aria-label={text}>{text.split('').map((c,i)=>
  <span className="roll-c" key={i} style={{'--d':(i*16)+'ms'}}><span>{c===' '?'\u00a0':c}</span><span>{c===' '?'\u00a0':c}</span></span>)}</span>}
@@ -108,11 +118,13 @@ function Menu({open,setOpen}){
    </aside>
   </div>
  </motion.div>}</AnimatePresence>}
-function TopBar(){
+function TopBar({ready}){
  const [scrolled,setScrolled]=useState(false),[open,setOpen]=useState(false)
  useEffect(()=>{const f=()=>setScrolled(scrollY>40);f();addEventListener('scroll',f,{passive:true});return ()=>removeEventListener('scroll',f)},[])
  useEffect(()=>{document.body.style.overflow=open?'hidden':'';if(window.__sparkLenis){open?window.__sparkLenis.stop():window.__sparkLenis.start()}},[open])
- return <><header className={'topbar'+(scrolled&&!open?' scrolled':'')+(open?' menu-open':'')}>
+ return <><motion.header className={'topbar'+(scrolled&&!open?' scrolled':'')+(open?' menu-open':'')}
+  initial={reduced()?false:{y:-28,opacity:0}} animate={ready?{y:0,opacity:1}:{}}
+  transition={{delay:.5,duration:.9,ease:EASE}}>
   <a href="#top" className="brand" onClick={()=>setOpen(false)}><img src={`${import.meta.env.BASE_URL}images/spark-pair.png`} alt=""/><span>SPARK<em>PAIR</em></span></a>
   <div className="topbar-right">
    <span className="topbar-clock"><Clock/></span>
@@ -120,7 +132,7 @@ function TopBar(){
    <button className={'pill pill-menu'+(open?' open':'')} aria-expanded={open} aria-label={open?'Close menu':'Open menu'} onClick={()=>setOpen(!open)}>
     <span>{open?'Close':'Menu'}</span><i className="dots"><b/><b/></i></button>
   </div>
- </header><Menu open={open} setOpen={setOpen}/></>}
+ </motion.header><Menu open={open} setOpen={setOpen}/></>}
 const heroShots=[projects[0],projects[1],projects[5],projects[2]]
 function Hero({ready}){
  const [idx,setIdx]=useState(0),ref=useRef(null)
@@ -128,18 +140,21 @@ function Hero({ready}){
  const yImg=useTransform(scrollYProgress,[0,1],[0,80])
  useEffect(()=>{if(reduced())return;const i=setInterval(()=>setIdx(v=>(v+1)%heroShots.length),3400);return ()=>clearInterval(i)},[])
  const p=heroShots[idx]
- const line=(text,i,cls)=><span className="h-mask" key={i}><motion.span className={cls}
-  initial={{y:'112%'}} animate={ready?{y:0}:{}} transition={{delay:.12+i*.08,duration:1.05,ease:[.76,0,.24,1]}}>{text}</motion.span></span>
+ const line=(text,i,cls)=><span className="h-mask" key={i}><span className={cls}>{text}</span></span>
  return <section className="hero hero3" id="top" ref={ref}>
+  <motion.div className="hero-reveal"
+   initial={reduced()?false:{scale:1.045,y:26,filter:'blur(7px)'}}
+   animate={ready?{scale:1,y:0,filter:'blur(0px)'}:{}}
+   transition={{duration:1.35,ease:EASE}}>
   <div className="hero-top">
    <p className="kicker"><i/>Available for new projects — Karachi, Pakistan</p>
    <span className="hero-index">Info — ERP · Apps · Automation</span>
   </div>
   <h1 className="hero-type">{line('SOFTWARE',0)}{line('THAT RUNS',1,'outline')}
-   <span className="h-mask"><motion.span initial={{y:'112%'}} animate={ready?{y:0}:{}} transition={{delay:.28,duration:1.05,ease:[.76,0,.24,1]}}>
-    THE <em className="floor-word" style={{backgroundImage:`url(${projects[0].cover})`}}>FLOOR.</em></motion.span></span></h1>
+   <span className="h-mask"><span>
+    THE <em className="floor-word" style={{backgroundImage:`url(${projects[0].cover})`}}>FLOOR.</em></span></span></h1>
   <div className="hero-grid hero-grid3">
-   <motion.div className="hero-copy" initial={{opacity:0,y:26}} animate={ready?{opacity:1,y:0}:{}} transition={{delay:.55,duration:.9,ease:EASE}}>
+   <motion.div className="hero-copy" initial={{opacity:0,y:26}} animate={ready?{opacity:1,y:0}:{}} transition={{delay:.4,duration:.9,ease:EASE}}>
     <p className="hero-sub">SparkPair builds ERP, garment systems, apps and automation around how your business actually works — registers out, one system in.</p>
     <div className="hero-cta">
      <FillButton href="#work">See the work <Arrow/></FillButton>
@@ -150,7 +165,7 @@ function Hero({ready}){
       <div key={l}><strong><CountUp to={n} suffix={s}/></strong><span>{l}</span></div>)}
     </div>
    </motion.div>
-   <motion.div className="hero-stage" style={{y:reduced()?0:yImg}} initial={{opacity:0,scale:.96}} animate={ready?{opacity:1,scale:1}:{}} transition={{delay:.45,duration:1.05,ease:EASE}}>
+   <motion.div className="hero-stage" style={{y:reduced()?0:yImg}} initial={{opacity:0,scale:.985}} animate={ready?{opacity:1,scale:1}:{}} transition={{delay:.3,duration:1.1,ease:EASE}}>
     <AnimatePresence mode="wait">
      <motion.figure key={p.slug} initial={{clipPath:'inset(0 0 100% 0)'}} animate={{clipPath:'inset(0 0 0% 0)'}} exit={{clipPath:'inset(100% 0 0 0)'}} transition={{duration:.65,ease:EASE}}>
       <img src={p.shots[0]||p.cover} alt={p.name+' interface'}/>
@@ -160,6 +175,7 @@ function Hero({ready}){
     <div className="hero-thumbs">{heroShots.map((s,i)=><button key={s.slug} aria-label={'Show '+s.name} aria-pressed={i===idx} className={i===idx?'on':''} onClick={()=>setIdx(i)}><img src={s.cover} alt=""/></button>)}</div>
    </motion.div>
   </div>
+  </motion.div>
   <div className="ticker" aria-hidden="true"><div className="ticker-track">{[0,1].map(k=><span key={k}>{['Garment ERP','Inventory','Production','POS','eCommerce','AI Automation','Web Apps','Mobile Apps'].map(w=><b key={w}>{w}<i>✦</i></b>)}</span>)}</div></div>
  </section>}
 /* Signature: the floor, drawn — a lot travelling the production line */
@@ -336,6 +352,6 @@ export default function App(){
   },root)
   ScrollTrigger.refresh();return ()=>{ctx.revert();mm.revert()}},[loaded])
  return <div ref={root} className="app2">
-  <Loader onDone={()=>setLoaded(true)}/><TopBar/>
+  <Loader onDone={()=>setLoaded(true)}/><TopBar ready={loaded}/>
   <main><Hero ready={loaded}/><Floor/><Services/><Work/><Download/><Studio/><Contact/></main>
   <Footer/></div>}

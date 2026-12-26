@@ -358,3 +358,9 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 /* loader smoothness: compositor-only motion, no paint during reveal */
 .loader4,.loader4-centre,.loader4-strip,.loader4-fly,.loader4-mark{will-change:transform}
 .loader4-mark{background:rgba(250,249,246,.16)}
+
+/* page reveal: loader collapses into a centre seam, page opens inward */
+.loader4{will-change:clip-path}
+.loader4-seam{position:fixed;left:0;right:0;top:50%;height:2px;margin-top:-1px;z-index:301;
+ background:var(--orange,#E8481F);transform-origin:center;pointer-events:none}
+.hero-reveal{transform-origin:50% 38%;will-change:transform,filter}
