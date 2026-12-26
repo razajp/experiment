@@ -4,6 +4,7 @@ import gsap from 'gsap'; import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {motion,AnimatePresence,useScroll,useTransform,useMotionValue,useSpring} from 'framer-motion'
 import {services,projects,team,processSteps} from './data.js'
 import {FillButton,Arrow,CountUp,reduced} from './components/widgets.jsx'
+import {GlImage} from './components/gl.jsx'
 gsap.registerPlugin(ScrollTrigger)
 const EASE=[.22,1,.36,1]
 function Clock(){const [t,setT]=useState('')
@@ -214,7 +215,16 @@ function TopBar({ready}){
  </motion.header><Menu open={open} setOpen={setOpen}/></>}
 const heroShots=[projects[0],projects[1],projects[5],projects[2]]
 function Hero({ready}){
- const [idx,setIdx]=useState(0),ref=useRef(null)
+ const [idx,setIdx]=useState(0),ref=useRef(null),typeRef=useRef(null),tiltRef=useRef(null),parRef=useRef(null)
+ /* cursor parallax: type drifts against the cursor, stage tilts toward it (depth, no follower) */
+ const onParallax=e=>{if(reduced()||!matchMedia('(hover:hover) and (pointer:fine)').matches)return
+  if(!parRef.current)parRef.current={
+   tx:gsap.quickTo(typeRef.current,'x',{duration:.9,ease:'power3'}),ty:gsap.quickTo(typeRef.current,'y',{duration:.9,ease:'power3'}),
+   ry:gsap.quickTo(tiltRef.current,'rotationY',{duration:.8,ease:'power3'}),rx:gsap.quickTo(tiltRef.current,'rotationX',{duration:.8,ease:'power3'}),
+   sx:gsap.quickTo(tiltRef.current,'x',{duration:.9,ease:'power3'})}
+  const nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1,q=parRef.current
+  q.tx(nx*-14);q.ty(ny*-7);q.ry(nx*5);q.rx(ny*-4);q.sx(nx*10)}
+ const offParallax=()=>{const q=parRef.current;if(!q)return;q.tx(0);q.ty(0);q.ry(0);q.rx(0);q.sx(0)}
  const {scrollYProgress}=useScroll({target:ref,offset:['start start','end start']})
  const yImg=useTransform(scrollYProgress,[0,1],[0,80])
  useEffect(()=>{if(reduced())return;const i=setInterval(()=>setIdx(v=>(v+1)%heroShots.length),3400);return ()=>clearInterval(i)},[])
@@ -227,7 +237,7 @@ function Hero({ready}){
    initial={reduced()?false:{y:'115%',rotate:1.4}}
    animate={ready?{y:0,rotate:0}:{}}
    transition={{duration:.85,delay:.12+i*.09,ease:EASE}}>{text}</motion.span></span>
- return <section className="hero hero3" id="top" ref={ref}>
+ return <section className="hero hero3" id="top" ref={ref} onPointerMove={onParallax} onPointerLeave={offParallax}>
   <div className="hero-reveal">
   <motion.div className="hero-top"
    initial={reduced()?false:{opacity:0,y:10}} animate={ready?{opacity:1,y:0}:{}}
@@ -235,7 +245,7 @@ function Hero({ready}){
    <p className="kicker"><i/>Available for new projects — Karachi, Pakistan</p>
    <span className="hero-index">Info — ERP · Apps · Automation</span>
   </motion.div>
-  <h1 className="hero-type">{line('SOFTWARE',0)}{line('THAT RUNS',1,'outline')}
+  <h1 className="hero-type" ref={typeRef}>{line('SOFTWARE',0)}{line('THAT RUNS',1,'outline')}
    <span className="h-mask"><motion.span style={{transformOrigin:'0% 100%'}}
     initial={reduced()?false:{y:'115%',rotate:1.4}} animate={ready?{y:0,rotate:0}:{}}
     transition={{duration:.85,delay:.3,ease:EASE}}>
@@ -253,12 +263,12 @@ function Hero({ready}){
     </div>
    </motion.div>
    <motion.div className="hero-stage" style={{y:reduced()?0:yImg}} initial={reduced()?false:{opacity:0,x:'5vw',scale:.92,rotate:2}} animate={ready?{opacity:1,x:0,scale:1,rotate:0}:{}} transition={{delay:.5,duration:1.15,ease:EASE}}>
-    <AnimatePresence mode="wait">
-     <motion.figure key={p.slug} initial={{clipPath:'inset(0 0 100% 0)'}} animate={{clipPath:'inset(0 0 0% 0)'}} exit={{clipPath:'inset(100% 0 0 0)'}} transition={{duration:.65,ease:EASE}}>
-      <img src={p.shots[0]||p.cover} alt={p.name+' interface'}/>
+    <div className="hero-tilt" ref={tiltRef}>
+     <figure>
+      <GlImage src={p.shots[0]||p.cover} alt={p.name+' interface'} className="hero-gl"/>
       <figcaption><span>P.{String(projects.indexOf(p)+1).padStart(2,'0')} — {p.name}</span><span>{p.metric}</span></figcaption>
-     </motion.figure>
-    </AnimatePresence>
+     </figure>
+    </div>
     <div className="hero-thumbs">{heroShots.map((s,i)=><button key={s.slug} aria-label={'Show '+s.name} aria-pressed={i===idx} className={i===idx?'on':''} onClick={()=>setIdx(i)}><img src={s.cover} alt=""/></button>)}</div>
    </motion.div>
   </div>
@@ -321,7 +331,7 @@ function Services(){
  </section>}
 /* Surya index: P.01 rows, preview follows pointer, click expands proof */
 function Work(){
- const [hover,setHover]=useState(null),[open,setOpen]=useState(0),box=useRef(null)
+ const [hover,setHover]=useState(null),[last,setLast]=useState(0),[open,setOpen]=useState(0),box=useRef(null)
  const mx=useMotionValue(0),my=useMotionValue(0)
  const sx=useSpring(mx,{stiffness:220,damping:26,mass:.5}),sy=useSpring(my,{stiffness:220,damping:26,mass:.5})
  const move=e=>{const r=box.current.getBoundingClientRect();mx.set(e.clientX-r.left);my.set(e.clientY-r.top)}
@@ -329,11 +339,11 @@ function Work(){
   <SectionHead no="03" title={<>Work, <em>indexed.</em></>} note="P.01 to P.10 — real systems running real operations. Hover to preview, tap a row for the proof."/>
   <div className="index" ref={box} onMouseMove={move} onMouseLeave={()=>setHover(null)}>
    <motion.div className="index-preview" style={{x:sx,y:sy}} animate={{opacity:hover===null?0:1,scale:hover===null?.9:1,rotate:hover===null?0:(hover%2?2.5:-2.5)}} transition={{duration:.35,ease:EASE}} aria-hidden="true">
-    {hover!==null&&<img src={projects[hover].cover} alt=""/>}
+    <GlImage src={projects[hover??last].cover} alt="" className="preview-gl" strength={1.5}/>
    </motion.div>
    {projects.map((p,i)=><div className={'index-row'+(open===i?' on':'')} key={p.slug}>
     <button className="index-head" aria-expanded={open===i}
-     onMouseEnter={()=>{if(matchMedia('(hover:hover)').matches)setHover(i)}}
+     onMouseEnter={()=>{if(matchMedia('(hover:hover)').matches){setHover(i);setLast(i)}}}
      onClick={()=>setOpen(open===i?-1:i)}>
      <span className="index-code">P.{String(i+1).padStart(2,'0')}</span>
      <span className="index-name">{p.name}</span>
@@ -344,7 +354,7 @@ function Work(){
     <AnimatePresence initial={false}>{open===i&&<motion.div className="index-body"
       initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} transition={{duration:.55,ease:EASE}}>
      <div className="index-detail">
-      <img src={p.shots[0]||p.cover} alt={p.name+' screenshot'}/>
+      <GlImage src={p.shots[0]||p.cover} alt={p.name+' screenshot'} className="detail-gl"/>
       <div><p>{p.about}</p>
        <ul className="ticks">{p.deliver.map(d=><li key={d}>{d}</li>)}</ul>
        <ul className="chips">{p.stack.map(t=><li key={t}>{t}</li>)}</ul>
@@ -360,7 +370,7 @@ function Download(){
   <h2>GarmentsOS PRO <em>v1.0.1</em></h2>
   <p>Our local-first garment ERP, ready to run on your factory PC. Production, inventory, orders and accounts — no cloud dependency on the floor.</p>
   <FillButton href="#contact" variant="light">Get the download <Arrow/></FillButton>
-  <img src={projects[0].shots[1]||projects[0].cover} alt="GarmentsOS PRO interface"/>
+  <GlImage src={projects[0].shots[1]||projects[0].cover} alt="GarmentsOS PRO interface" className="download-gl"/>
  </section>}
 function Studio(){
  const [open,setOpen]=useState(null)
@@ -440,6 +450,12 @@ export default function App(){
     gsap.from(row,{y:28,opacity:0,duration:.8,ease:'power3.out',stagger:.055,
      immediateRender:false,
      scrollTrigger:{trigger:box,start:'top 84%',once:true}})})
+   /* scroll parallax: download shot and team photos drift inside their frames */
+   gsap.fromTo('.download-gl',{y:-26},{y:26,ease:'none',
+    scrollTrigger:{trigger:'.download',start:'top bottom',end:'bottom top',scrub:.6}})
+   gsap.utils.toArray('.member-photo img').forEach(img=>{
+    gsap.fromTo(img,{yPercent:-6,scale:1.14},{yPercent:6,scale:1.14,ease:'none',
+     scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:.6}})})
    gsap.to('.contact-arrow',{x:6,y:-6,duration:1.6,yoyo:true,repeat:-1,
     ease:'sine.inOut',display:'inline-block'})
    /* process: pinned horizontal story on desktop */
