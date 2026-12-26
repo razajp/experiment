@@ -26,18 +26,28 @@ function Loader({onDone}){
  const skip=reduced()
  const [count,setCount]=useState(skip?100:0),[word,setWord]=useState(0)
  const [lift,setLift]=useState(skip),[gone,setGone]=useState(skip)
+ const doneRef=useRef(false)
+ const finish=()=>{if(doneRef.current)return;doneRef.current=true
+  setCount(100);setWord(INDEX_WORDS.length-1);setLift(true);onDone()
+  setTimeout(()=>setGone(true),1000)}
+ /* pointer parallax — word drifts a few px with the cursor, meta rows
+    counter-drift; springs keep it calm, never decorative */
+ const mx=useMotionValue(0),my=useMotionValue(0)
+ const wx=useSpring(mx,{stiffness:60,damping:18}),wy=useSpring(my,{stiffness:60,damping:18})
+ const onMove=e=>{if(lift)return
+  mx.set((e.clientX/innerWidth-.5)*18);my.set((e.clientY/innerHeight-.5)*10)}
  useEffect(()=>{if(skip){onDone();return}
-  let raf;const t0=performance.now(),DUR=1400
+  let raf;const t0=performance.now(),DUR=1600
   const tick=t=>{const k=Math.min(1,(t-t0)/DUR)
    setCount(Math.round(100*(1-Math.pow(1-k,3))))
    setWord(Math.min(INDEX_WORDS.length-1,Math.floor(k*INDEX_WORDS.length)))
    if(k<1)raf=requestAnimationFrame(tick)}
   raf=requestAnimationFrame(tick)
-  const timers=[setTimeout(()=>{setLift(true);onDone()},1550),
-   setTimeout(()=>setGone(true),2550)]
-  return ()=>{cancelAnimationFrame(raf);timers.forEach(clearTimeout)}},[])
+  const timer=setTimeout(finish,1950)
+  return ()=>{cancelAnimationFrame(raf);clearTimeout(timer)}},[])
  if(gone)return null
- return <motion.div className="loader8" aria-hidden="true"
+ return <motion.div className="loader8" aria-hidden="true" onMouseMove={onMove}
+   onClick={finish} title="Click to skip"
    animate={{y:lift?'-100%':'0%'}}
    transition={lift?{duration:.95,ease:MORPH}:{duration:0}}>
   <motion.div className="loader8-in"
@@ -46,16 +56,20 @@ function Loader({onDone}){
    <header className="loader8-top">
     <span>SPARKPAIR<sup>®</sup></span><span>SOFTWARE STUDIO</span><span>KARACHI, PK</span>
    </header>
-   <div className="loader8-word" aria-hidden="true">
-    <AnimatePresence mode="popLayout">
+   {/* one word at a time in a fixed-height masked stack: entering and
+       exiting words are absolutely positioned in the same slot, so
+       they can never stack up or overlap (the old popLayout bug) */}
+   <motion.div className="loader8-word" aria-hidden="true" style={{x:wx,y:wy}}>
+    <AnimatePresence initial={false}>
      <motion.h2 key={word}
-      initial={{y:'110%'}} animate={{y:0}} exit={{y:'-110%'}}
-      transition={{duration:.5,ease:EASE}}>
+      initial={{y:'112%'}} animate={{y:'0%'}} exit={{y:'-112%'}}
+      transition={{duration:.42,ease:EASE}}>
       {INDEX_WORDS[word]}<i>.</i></motion.h2>
     </AnimatePresence>
-   </div>
+   </motion.div>
    <footer className="loader8-bottom">
-    <span className="loader8-label">LOADING THE FLOOR</span>
+    <span className="loader8-label">LOADING THE FLOOR
+     <b>0{word+1} / 0{INDEX_WORDS.length}</b></span>
     <span className="loader8-count">{count}<i>%</i></span>
    </footer>
   </motion.div>
