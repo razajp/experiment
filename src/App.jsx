@@ -20,69 +20,76 @@ function Clock(){
  return <span className="clock">KHI {t} PKT</span>
 }
 
-/* Loader — "The Index". Paper sheet, one huge word at a time in a
-   fixed masked slot (ERP. APPS. AUTOMATION. SPARKPAIR.), mono meta,
-   tabular counter, hairline progress on the bottom edge. At 100 the
-   sheet lifts and the hero rises underneath in the same gesture. */
-const INDEX_WORDS=['ERP','APPS','AUTOMATION','SPARKPAIR']
+/* Loader — "The Measure". A tailor's tape unrolls left to right
+   across flat paper: orange band, black ticks, SPARKPAIR printed on
+   it, flat metal end-tab leading. At 100 the tape snaps off to the
+   right and the sheet lifts in the same beat, hero rising under it. */
+const TICKS=Array.from({length:51},(_,i)=>i*2)
 function Loader({onDone}){
  const skip=reduced()
  const [count,setCount]=useState(skip?100:0)
- const [word,setWord]=useState(0)
  const [lift,setLift]=useState(skip)
  const [gone,setGone]=useState(skip)
  const doneRef=useRef(false)
  const finish=()=>{
   if(doneRef.current)return
   doneRef.current=true
-  setCount(100);setWord(INDEX_WORDS.length-1);setLift(true);onDone()
-  setTimeout(()=>setGone(true),1000)
+  setCount(100);setLift(true);onDone()
+  setTimeout(()=>setGone(true),1050)
  }
  const mx=useMotionValue(0),my=useMotionValue(0)
- const wx=useSpring(mx,{stiffness:60,damping:18})
- const wy=useSpring(my,{stiffness:60,damping:18})
+ const tx=useSpring(mx,{stiffness:55,damping:16})
+ const ty=useSpring(my,{stiffness:55,damping:16})
+ const rot=useSpring(useTransform(mx,v=>v*.045),{stiffness:55,damping:16})
  const onMove=e=>{
   if(lift)return
-  mx.set((e.clientX/innerWidth-.5)*18)
-  my.set((e.clientY/innerHeight-.5)*10)
+  mx.set((e.clientX/innerWidth-.5)*14)
+  my.set((e.clientY/innerHeight-.5)*9)
  }
  useEffect(()=>{
   if(skip){onDone();return}
   let raf
-  const t0=performance.now(),DUR=1600
+  const t0=performance.now(),DUR=1450
   const tick=t=>{
    const k=Math.max(0,Math.min(1,(t-t0)/DUR))
    setCount(Math.round(100*(1-Math.pow(1-k,3))))
-   setWord(Math.min(INDEX_WORDS.length-1,Math.floor(k*INDEX_WORDS.length)))
    if(k<1)raf=requestAnimationFrame(tick)
   }
   raf=requestAnimationFrame(tick)
-  const timer=setTimeout(finish,1950)
+  const timer=setTimeout(finish,1750)
   return ()=>{cancelAnimationFrame(raf);clearTimeout(timer)}
  },[])
  if(gone)return null
  return <motion.div className="loader" aria-hidden="true" onMouseMove={onMove} onClick={finish}
-   animate={{y:lift?'-100%':'0%'}} transition={lift?{duration:.95,ease:[.76,0,.24,1]}:{duration:0}}>
-  <motion.div className="loader-in"
-   animate={{y:lift?'16vh':'0vh',opacity:lift?.3:1}}
-   transition={lift?{duration:.95,ease:[.76,0,.24,1]}:{duration:0}}>
+   animate={{y:lift?'-100%':'0%'}}
+   transition={lift?{duration:.9,delay:.08,ease:[.76,0,.24,1]}:{duration:0}}>
+  <div className="loader-in">
    <header className="loader-top">
-    <span>SPARKPAIR<sup>®</sup></span><span>SOFTWARE STUDIO</span><span>KARACHI, PK</span>
+    <span>SPARKPAIR<sup>®</sup></span><span>KARACHI, PK</span>
    </header>
-   <motion.div className="loader-word" style={{x:wx,y:wy}}>
-    <AnimatePresence initial={false}>
-     <motion.h2 key={word} initial={{y:'112%'}} animate={{y:'0%'}} exit={{y:'-112%'}}
-      transition={{duration:.42,ease:EASE}}>
-      {INDEX_WORDS[word]}<i>.</i>
-     </motion.h2>
-    </AnimatePresence>
+   <motion.div className="tape-snap"
+    animate={lift?{x:'108vw'}:{x:0}}
+    transition={lift?{duration:.55,ease:[.76,0,.24,1]}:{duration:0}}>
+   <motion.div className="tape-row" style={{x:tx,y:ty,rotate:rot}}>
+    <div className="tape-track">
+     <div className="tape-clip" style={{width:count+'%'}}>
+      <div className="tape">
+       {TICKS.map(v=><i key={v} className={v%10===0?'tick long':'tick'}
+         style={{left:v+'%'}}>{v%10===0&&v>0&&v<100?<b>{v}</b>:null}</i>)}
+       <span className="tape-brand">SPARKPAIR</span>
+      </div>
+     </div>
+     <i className="tape-case"/>
+     <i className="tape-tab" style={{left:count+'%'}}><b/><b/></i>
+    </div>
+    <p className="tape-note">MEASURED TO FIT — ERP · APPS · AUTOMATION</p>
+   </motion.div>
    </motion.div>
    <footer className="loader-bottom">
-    <span className="loader-label">LOADING THE FLOOR<b>{pad(word+1)} / {pad(INDEX_WORDS.length)}</b></span>
-    <span className="loader-count">{count}<i>%</i></span>
+    <span className="loader-label">MEASURING THE FLOOR</span>
+    <span className="loader-count">{pad(count)}<i>%</i></span>
    </footer>
-  </motion.div>
-  <i className="loader-line" style={{transform:`scaleX(${count/100})`}}/>
+  </div>
  </motion.div>
 }
 

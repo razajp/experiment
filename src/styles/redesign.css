@@ -67,32 +67,51 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .btn-light{background:var(--bg);color:var(--ink);--fill:var(--ink)}
 .btn-light:hover{color:var(--bg)}
 
-/* loader — The Index */
+/* loader — The Measure: tailor tape on flat paper */
 .loader{position:fixed;inset:0;z-index:200;background:var(--bg);color:#141414;overflow:hidden}
 .loader-in{height:100%;display:flex;flex-direction:column;justify-content:space-between;
- padding:28px clamp(20px,4vw,56px) 36px}
+ padding:28px clamp(20px,4vw,56px) 32px}
 .loader-top{display:flex;justify-content:space-between;gap:16px;font-family:var(--mono);
- font-size:11px;letter-spacing:.18em;color:var(--grey)}
+ font-size:11px;letter-spacing:.18em;color:var(--grey);
+ padding-bottom:16px;border-bottom:1px solid var(--line)}
 .loader-top span:first-child{color:#141414;font-weight:600}
 .loader-top sup{color:var(--orange)}
-.loader-word{position:relative;overflow:hidden;
- height:calc(clamp(3.2rem,11.5vw,10.5rem)*1.02)}
-.loader-word h2{position:absolute;left:0;bottom:0;font-size:clamp(3.2rem,11.5vw,10.5rem);
- line-height:.95;font-weight:600;letter-spacing:-.035em;white-space:nowrap;will-change:transform}
-.loader-word h2 i{font-style:normal;color:var(--orange)}
-.loader-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
-.loader-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--grey);
- padding-bottom:14px;display:flex;gap:18px}
-.loader-label b{font-weight:500;color:#141414;font-variant-numeric:tabular-nums}
-.loader-count{font-size:clamp(3rem,7vw,5.5rem);line-height:.9;font-weight:500;
- letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.loader-count i{font-style:normal;color:var(--orange);font-size:.45em}
-.loader-line{position:absolute;left:0;bottom:0;width:100%;height:3px;
- background:var(--orange);transform-origin:0 50%}
+.tape-snap{width:min(88vw,68rem);margin-inline:auto}
+.tape-row{will-change:transform}
+.tape-track{position:relative;height:72px}
+.tape-clip{position:absolute;left:0;top:0;height:100%;overflow:hidden}
+.tape{position:relative;width:min(88vw,68rem);height:100%;background:var(--orange);
+ box-shadow:inset 0 0 0 1px rgba(17,17,16,.35)}
+.tape .tick{position:absolute;top:0;width:1.5px;height:11px;background:#141414}
+.tape .tick.long{height:19px;width:2px}
+.tape .tick b{position:absolute;top:21px;left:50%;transform:translateX(-50%);
+ font-family:var(--mono);font-size:10px;font-weight:500;color:#141414;
+ font-variant-numeric:tabular-nums}
+.tape-brand{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
+ font-weight:800;font-size:19px;letter-spacing:.42em;text-indent:.42em;
+ color:#141414;white-space:nowrap;line-height:1}
+.tape-case{position:absolute;left:-7px;top:-5px;width:9px;height:82px;background:#141414}
+.tape-tab{position:absolute;top:-5px;width:15px;height:82px;background:#2A2A28;
+ transform:translateX(-2px);display:flex;flex-direction:column;
+ align-items:center;justify-content:space-evenly}
+.tape-tab b{width:5px;height:5px;border-radius:50%;background:#FAF9F6}
+.tape-note{margin-top:20px;text-align:center;font-family:var(--mono);
+ font-size:10.5px;letter-spacing:.24em;color:var(--grey)}
+.loader-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+ padding-top:16px;border-top:1px solid var(--line)}
+.loader-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--grey)}
+.loader-count{font-family:var(--mono);font-size:15px;font-weight:600;
+ letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.loader-count i{font-style:normal;color:var(--orange)}
 @media(max-width:680px){
- .loader-top span:nth-child(2){display:none}
- .loader-word{height:calc(13.5vw*1.02)}
- .loader-word h2{font-size:13.5vw}
+ .tape-snap{width:92vw}
+ .tape{width:92vw}
+ .tape-track{height:58px}
+ .tape-case,.tape-tab{height:68px}
+ .tape-brand{font-size:14px;letter-spacing:.3em;text-indent:.3em;bottom:8px}
+ .tape .tick b{font-size:8.5px;top:20px}
+ .tape-note{font-size:9px;letter-spacing:.16em}
+ .loader-label{font-size:9.5px}
 }
 
 /* topbar — solid paper once scrolled, hairline under */
