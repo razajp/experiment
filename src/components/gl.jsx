@@ -27,9 +27,9 @@ void main(){
  float dist=length(d);
  float fall=exp(-dist*dist*5.5);
  /* lens: pull the sample toward the cursor, strongest at its centre */
- uv-=(uv-uMouse)*fall*uHover*.16*uStrength;
+ uv-=(uv-uMouse)*fall*uHover*.12*uStrength;
  /* ripple rings breathing out from the cursor */
- float ripple=sin(dist*30.-uTime*5.2)*exp(-dist*4.2)*uHover*.011*uStrength;
+ float ripple=sin(dist*30.-uTime*5.2)*exp(-dist*4.2)*uHover*.007*uStrength;
  uv+=normalize(d+1e-5)*ripple;
  /* velocity smear: fast cursor drags the image with it */
  uv-=uVel*fall*.55;

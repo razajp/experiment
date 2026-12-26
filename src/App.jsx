@@ -36,16 +36,15 @@ function Loader({onDone}){
   /* settle every alive layer back to dead centre before the fold,
      so covers land exactly on the bar and the parting line is true */
   if(stage>=2&&rootRef.current)gsap.to(rootRef.current.querySelectorAll(
-   '.loader4-centre,.loader4-strip,.loader4-flywrap,.loader4-glow'),
+   '.loader4-centre,.loader4-strip,.loader4-flywrap'),
    {x:0,y:0,rotation:0,duration:.65,ease:'power3.out',overwrite:'auto'})},[stage])
- /* alive layer (GSAP): breathing warm glow, film grain, strip covers
+ /* alive layer (GSAP): film grain, strip covers
     idling like a held hand of cards, a soft letter wave once the
     wordmark lands, and pointer parallax with depth — centre drifts
     least, covers most. All of it settles to centre at the fold. */
  useEffect(()=>{if(skip||gone||!rootRef.current)return
   const root=rootRef.current
   const ctx=gsap.context(()=>{
-   gsap.to('.loader4-glow',{scale:1.14,duration:2.3,yoyo:true,repeat:-1,ease:'sine.inOut'})
    const grain=gsap.timeline({repeat:-1})
    for(let i=0;i<6;i++)grain.set('.loader4-grain',
     {x:gsap.utils.random(-36,36),y:gsap.utils.random(-24,24)},i*.13)
@@ -58,7 +57,7 @@ function Loader({onDone}){
     yoyo:true,repeat:1,ease:'sine.inOut',delay:2.62})
   },root)
   const layers=[['.loader4-centre',10,7],['.loader4-strip',-18,-9],
-   ['.loader4-flywrap',14,9],['.loader4-glow',-24,-16]].map(([sel,fx,fy])=>({
+   ['.loader4-flywrap',14,9]].map(([sel,fx,fy])=>({
     x:gsap.quickTo(root.querySelector(sel),'x',{duration:.9,ease:'power3'}),
     y:gsap.quickTo(root.querySelector(sel),'y',{duration:.9,ease:'power3'}),fx,fy}))
   const fine=matchMedia('(hover:hover) and (pointer:fine)').matches
@@ -87,9 +86,6 @@ function Loader({onDone}){
    animate={{y:stage>=3?'-100%':'0%'}} transition={stage>=3?part:{duration:0}}/>
   <motion.div className="loader4-half bottom"
    animate={{y:stage>=3?'100%':'0%'}} transition={stage>=3?part:{duration:0}}/>
-  <motion.div className="loader4-glow" initial={{opacity:0}}
-   animate={{opacity:stage>=3?0:stage===2?.32:.55}}
-   transition={{duration:stage>=3?.7:1.1,ease:EASE}}/>
   <motion.div className="loader4-seam" initial={{scaleX:0,opacity:0}}
    animate={stage>=3?{scaleX:1,opacity:[0,1,0]}:{scaleX:0,opacity:0}}
    transition={stage>=3?{duration:1.15,delay:.32,times:[0,.35,1],ease:MORPH}:{duration:0}}/>
@@ -120,7 +116,7 @@ function Loader({onDone}){
       transition={{duration:stage===1?.7:.4,delay:stage===1?.1:0,ease:EASE}}/>
    </motion.div>
    {/* spark rides the fill tip, stepping on each cover landing —
-       sibling of the mark so its glow is not clipped by the 2px bar */}
+       sibling of the mark so it is not clipped by the 2px bar */}
    <motion.i className="loader4-spark"
      initial={{left:'calc(50% - min(13rem,32vw))',opacity:0}}
      animate={stage===0?{opacity:1,left:[0,1,2,3,4,5,6,7,8].map(i=>
@@ -249,7 +245,7 @@ function Hero({ready}){
    <span className="h-mask"><motion.span style={{transformOrigin:'0% 100%'}}
     initial={reduced()?false:{y:'115%',rotate:1.4}} animate={ready?{y:0,rotate:0}:{}}
     transition={{duration:.85,delay:.3,ease:EASE}}>
-    THE <em className="floor-word" style={{'--floor-img':`url(${projects[0].cover})`}}>FLOOR.</em></motion.span></span></h1>
+    THE <em className="floor-word">FLOOR.</em></motion.span></span></h1>
   <div className="hero-grid hero-grid3">
    <motion.div className="hero-copy" initial={reduced()?false:{opacity:0,y:28}} animate={ready?{opacity:1,y:0}:{}} transition={{delay:.68,duration:.85,ease:EASE}}>
     <p className="hero-sub">SparkPair builds ERP, garment systems, apps and automation around how your business actually works — registers out, one system in.</p>
@@ -339,7 +335,7 @@ function Work(){
   <SectionHead no="03" title={<>Work, <em>indexed.</em></>} note="P.01 to P.10 — real systems running real operations. Hover to preview, tap a row for the proof."/>
   <div className="index" ref={box} onMouseMove={move} onMouseLeave={()=>setHover(null)}>
    <motion.div className="index-preview" style={{x:sx,y:sy}} animate={{opacity:hover===null?0:1,scale:hover===null?.9:1,rotate:hover===null?0:(hover%2?2.5:-2.5)}} transition={{duration:.35,ease:EASE}} aria-hidden="true">
-    <GlImage src={projects[hover??last].cover} alt="" className="preview-gl" strength={1.5}/>
+    <GlImage src={projects[hover??last].cover} alt="" className="preview-gl" strength={1.1}/>
    </motion.div>
    {projects.map((p,i)=><div className={'index-row'+(open===i?' on':'')} key={p.slug}>
     <button className="index-head" aria-expanded={open===i}
@@ -442,10 +438,7 @@ export default function App(){
    /* ticker leans with scroll velocity */
    const skew=gsap.quickTo('.ticker-track','skewX',{duration:.4,ease:'power3'})
    ScrollTrigger.create({onUpdate:self=>skew(gsap.utils.clamp(-7,7,self.getVelocity()/-260))})
-   /* alive, not loud: FLOOR. image slowly pans inside the letters,
-      index/service rows ripple in, contact arrow idles */
-   gsap.to('.floor-word',{backgroundPosition:'50% 62%',duration:7,
-    yoyo:true,repeat:-1,ease:'sine.inOut'})
+   /* alive, not loud: index/service rows ripple in, contact arrow idles */
    ;[['.index','.index-row'],['.acc','.acc-row']].forEach(([box,row])=>{
     gsap.from(row,{y:28,opacity:0,duration:.8,ease:'power3.out',stagger:.055,
      immediateRender:false,

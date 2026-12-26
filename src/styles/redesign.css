@@ -370,52 +370,35 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 .loader4-centre{z-index:2}
 .loader4-strip figure{margin:0;will-change:transform,opacity}
 
-/* ---- alive pass: warm depth, grain, spark, sheen — same approved
-   loader/reveal, just breathing. Nothing new shouts. ---- */
-.loader4-half.top{background:radial-gradient(125% 95% at 50% 108%,#1A1712 0%,#0A0A09 60%)}
-.loader4-half.bottom{background:radial-gradient(125% 95% at 50% -8%,#1A1712 0%,#0A0A09 60%)}
-.loader4-glow{position:absolute;left:50%;top:50%;width:64vmin;height:64vmin;
- translate:-50% -50%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
- background:radial-gradient(circle,rgba(232,72,31,.34) 0%,rgba(232,72,31,.13) 42%,transparent 68%);
- will-change:transform,opacity}
+/* ---- flat editorial loader: solid black, hairlines, grain, type.
+   No gradients, no glow — depth comes from motion and parallax. ---- */
+.loader4-half{background:#0A0A09}
+.loader4-half.top{border-bottom:1px solid rgba(250,249,246,.07)}
+.loader4-half.bottom{border-top:1px solid rgba(250,249,246,.07)}
+.loader4-mark{background:var(--bg)}
 .loader4-grain{position:absolute;inset:-70px;z-index:4;pointer-events:none;will-change:transform;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 .loader4-seam{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;
- background:linear-gradient(90deg,transparent,var(--orange) 18%,#FFC4AC 50%,var(--orange) 82%,transparent);
- box-shadow:0 0 22px rgba(232,72,31,.85);transform-origin:center;pointer-events:none}
-.loader4-fill{background:linear-gradient(90deg,var(--bg) 80%,#FFB59D 94%,var(--orange))}
+ background:var(--orange);transform-origin:center;pointer-events:none}
+.loader4-fill{background:var(--bg)}
 .loader4-spark{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;
- translate:-50% -50%;background:#FFD9C9;pointer-events:none;
- box-shadow:0 0 0 3px rgba(232,72,31,.55),0 0 18px 6px rgba(232,72,31,.75)}
+ translate:-50% -50%;background:var(--orange);pointer-events:none;
+ box-shadow:0 0 0 3px #0A0A09}
 .lw4-in{display:inline-block;will-change:transform}
 .loader4-sub{animation:subBreathe 3.2s ease-in-out infinite alternate}
 @keyframes subBreathe{from{letter-spacing:.32em}to{letter-spacing:.37em}}
 @media(max-width:680px){@keyframes subBreathe{from{letter-spacing:.2em}to{letter-spacing:.23em}}}
 .loader4-strip figure,.loader4-fly{position:relative}
-.loader4-strip figure::after,.loader4-fly::after{content:'';position:absolute;inset:0;
- border-radius:inherit;pointer-events:none;
- background:linear-gradient(112deg,transparent 32%,rgba(255,255,255,.16) 48%,transparent 64%);
- background-size:260% 100%;background-position:120% 0;
- animation:coverSheen 3.4s ease-in-out infinite alternate}
-@keyframes coverSheen{from{background-position:120% 0}to{background-position:-60% 0}}
-.loader4-strip figure:nth-child(2)::after{animation-delay:-.7s}
-.loader4-strip figure:nth-child(3)::after{animation-delay:-1.4s}
-.loader4-strip figure:nth-child(4)::after{animation-delay:-2.1s}
-.loader4-strip figure:nth-child(5)::after{animation-delay:-1.1s}
-.loader4-strip figure:nth-child(6)::after{animation-delay:-2.8s}
-.loader4-strip figure:nth-child(7)::after{animation-delay:-.4s}
 .loader4-strip figure{box-shadow:0 34px 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(250,249,246,.14)}
 .loader4-strip img{transform:scale(1.07);will-change:transform}
-/* FLOOR. fill reads deliberate: orange wash over the cover texture,
-   whole word filled, GSAP pans the texture inside the letters */
-.floor-word{background-image:linear-gradient(100deg,rgba(232,72,31,.94),rgba(185,58,20,.9)),var(--floor-img);
- background-blend-mode:normal;-webkit-text-stroke:0}
+/* FLOOR. flat orange type — no wash, no gradient */
+.floor-word{background-image:none;background-color:var(--orange);-webkit-text-stroke:0}
 /* hero keeps breathing after the reveal: each stage shot slowly
    pushes in for exactly its 3.4s on screen, then the next wipes in */
 .hero-stage figure img{animation:stageDrift 3.6s ease-out forwards}
 @keyframes stageDrift{from{transform:scale(1.02)}to{transform:scale(1.1) translateY(-1.4%)}}
 @media(prefers-reduced-motion:reduce){
- .loader4-sub,.loader4-strip figure::after,.loader4-fly::after,
+ .loader4-sub,
  .hero-stage figure img{animation:none}
 }
 /* ---- GLSL cursor images + parallax depth ---- */
