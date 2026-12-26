@@ -67,7 +67,7 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .btn-light{background:var(--bg);color:var(--ink);--fill:var(--ink)}
 .btn-light:hover{color:var(--bg)}
 
-/* loader — The Measure: tailor tape on flat paper */
+/* loader — The Pair: two dots meet, spark, sheet lifts */
 .loader{position:fixed;inset:0;z-index:200;background:var(--bg);color:#141414;overflow:hidden}
 .loader-in{height:100%;display:flex;flex-direction:column;justify-content:space-between;
  padding:28px clamp(20px,4vw,56px) 32px}
@@ -76,27 +76,32 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
  padding-bottom:16px;border-bottom:1px solid var(--line)}
 .loader-top span:first-child{color:#141414;font-weight:600}
 .loader-top sup{color:var(--orange)}
-.tape-snap{width:min(88vw,68rem);margin-inline:auto}
-.tape-row{will-change:transform}
-.tape-track{position:relative;height:72px}
-.tape-clip{position:absolute;left:0;top:0;height:100%;overflow:hidden}
-.tape{position:relative;width:min(88vw,68rem);height:100%;background:var(--orange);
- box-shadow:inset 0 0 0 1px rgba(17,17,16,.35)}
-.tape .tick{position:absolute;top:0;width:1.5px;height:11px;background:#141414}
-.tape .tick.long{height:19px;width:2px}
-.tape .tick b{position:absolute;top:21px;left:50%;transform:translateX(-50%);
- font-family:var(--mono);font-size:10px;font-weight:500;color:#141414;
- font-variant-numeric:tabular-nums}
-.tape-brand{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
- font-weight:800;font-size:19px;letter-spacing:.42em;text-indent:.42em;
- color:#141414;white-space:nowrap;line-height:1}
-.tape-case{position:absolute;left:-7px;top:-5px;width:9px;height:82px;background:#141414}
-.tape-tab{position:absolute;top:-5px;width:15px;height:82px;background:#2A2A28;
- transform:translateX(-2px);display:flex;flex-direction:column;
- align-items:center;justify-content:space-evenly}
-.tape-tab b{width:5px;height:5px;border-radius:50%;background:#FAF9F6}
-.tape-note{margin-top:20px;text-align:center;font-family:var(--mono);
- font-size:10.5px;letter-spacing:.24em;color:var(--grey)}
+.pair-stage{width:min(88vw,62rem);margin-inline:auto;text-align:center;will-change:transform}
+.pair-track{position:relative;height:2px;background:var(--line)}
+.pair-line{position:absolute;top:0;height:2px}
+.pair-line.left{left:0;background:#141414}
+.pair-line.right{right:0;background:var(--orange)}
+.pair-dot{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;
+ transform:translate(-50%,-50%)}
+.pair-dot.ink{background:#141414}
+.pair-dot.orange{background:var(--orange)}
+.pair-spark{position:absolute;left:50%;top:50%;width:0;height:0}
+.pair-spark b{position:absolute;left:-1px;top:-1px;width:2px;height:14px;
+ background:var(--orange);transform-origin:50% 0;opacity:0;
+ transition:transform .45s var(--ease),opacity .3s}
+.pair-spark.on b{opacity:1}
+.pair-spark.on b:nth-child(1){transform:rotate(0deg) translateY(-26px)}
+.pair-spark.on b:nth-child(2){transform:rotate(90deg) translateY(-26px)}
+.pair-spark.on b:nth-child(3){transform:rotate(180deg) translateY(-26px)}
+.pair-spark.on b:nth-child(4){transform:rotate(270deg) translateY(-26px)}
+.pair-word{margin-top:44px;font-weight:800;font-size:clamp(28px,4.5vw,44px);
+ letter-spacing:.28em;text-indent:.28em;line-height:1;color:#141414;
+ opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.pair-word.on{opacity:1;transform:none}
+.pair-word em{font-style:normal;color:var(--orange)}
+.pair-word sup{color:var(--orange);font-size:.4em}
+.pair-note{margin-top:16px;font-family:var(--mono);font-size:10.5px;
+ letter-spacing:.24em;color:var(--grey)}
 .loader-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
  padding-top:16px;border-top:1px solid var(--line)}
 .loader-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--grey)}
@@ -104,13 +109,9 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
  letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .loader-count i{font-style:normal;color:var(--orange)}
 @media(max-width:680px){
- .tape-snap{width:92vw}
- .tape{width:92vw}
- .tape-track{height:58px}
- .tape-case,.tape-tab{height:68px}
- .tape-brand{font-size:14px;letter-spacing:.3em;text-indent:.3em;bottom:8px}
- .tape .tick b{font-size:8.5px;top:20px}
- .tape-note{font-size:9px;letter-spacing:.16em}
+ .pair-stage{width:92vw}
+ .pair-dot{width:13px;height:13px}
+ .loader-top span:nth-child(2){display:none}
  .loader-label{font-size:9.5px}
 }
 

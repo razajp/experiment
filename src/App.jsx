@@ -20,11 +20,10 @@ function Clock(){
  return <span className="clock">KHI {t} PKT</span>
 }
 
-/* Loader — "The Measure". A tailor's tape unrolls left to right
-   across flat paper: orange band, black ticks, SPARKPAIR printed on
-   it, flat metal end-tab leading. At 100 the tape snaps off to the
-   right and the sheet lifts in the same beat, hero rising under it. */
-const TICKS=Array.from({length:51},(_,i)=>i*2)
+/* Loader — "The Pair". Two dots, ink and orange, travel a hairline
+   toward each other as progress fills; when they meet at centre a
+   small spark ticks out, SPARKPAIR settles under it, and the sheet
+   lifts in the same beat. One gesture, named after the brand. */
 function Loader({onDone}){
  const skip=reduced()
  const [count,setCount]=useState(skip?100:0)
@@ -35,21 +34,20 @@ function Loader({onDone}){
   if(doneRef.current)return
   doneRef.current=true
   setCount(100);setLift(true);onDone()
-  setTimeout(()=>setGone(true),1050)
+  setTimeout(()=>setGone(true),1100)
  }
  const mx=useMotionValue(0),my=useMotionValue(0)
  const tx=useSpring(mx,{stiffness:55,damping:16})
  const ty=useSpring(my,{stiffness:55,damping:16})
- const rot=useSpring(useTransform(mx,v=>v*.045),{stiffness:55,damping:16})
  const onMove=e=>{
   if(lift)return
-  mx.set((e.clientX/innerWidth-.5)*14)
-  my.set((e.clientY/innerHeight-.5)*9)
+  mx.set((e.clientX/innerWidth-.5)*12)
+  my.set((e.clientY/innerHeight-.5)*8)
  }
  useEffect(()=>{
   if(skip){onDone();return}
   let raf
-  const t0=performance.now(),DUR=1450
+  const t0=performance.now(),DUR=1300
   const tick=t=>{
    const k=Math.max(0,Math.min(1,(t-t0)/DUR))
    setCount(Math.round(100*(1-Math.pow(1-k,3))))
@@ -60,33 +58,27 @@ function Loader({onDone}){
   return ()=>{cancelAnimationFrame(raf);clearTimeout(timer)}
  },[])
  if(gone)return null
+ const half=count/2,met=count>=100
  return <motion.div className="loader" aria-hidden="true" onMouseMove={onMove} onClick={finish}
    animate={{y:lift?'-100%':'0%'}}
-   transition={lift?{duration:.9,delay:.08,ease:[.76,0,.24,1]}:{duration:0}}>
+   transition={lift?{duration:.9,delay:.18,ease:[.76,0,.24,1]}:{duration:0}}>
   <div className="loader-in">
    <header className="loader-top">
-    <span>SPARKPAIR<sup>®</sup></span><span>KARACHI, PK</span>
+    <span>SPARKPAIR<sup>®</sup></span><span>SOFTWARE STUDIO</span><span>KARACHI, PK</span>
    </header>
-   <motion.div className="tape-snap"
-    animate={lift?{x:'108vw'}:{x:0}}
-    transition={lift?{duration:.55,ease:[.76,0,.24,1]}:{duration:0}}>
-   <motion.div className="tape-row" style={{x:tx,y:ty,rotate:rot}}>
-    <div className="tape-track">
-     <div className="tape-clip" style={{width:count+'%'}}>
-      <div className="tape">
-       {TICKS.map(v=><i key={v} className={v%10===0?'tick long':'tick'}
-         style={{left:v+'%'}}>{v%10===0&&v>0&&v<100?<b>{v}</b>:null}</i>)}
-       <span className="tape-brand">SPARKPAIR</span>
-      </div>
-     </div>
-     <i className="tape-case"/>
-     <i className="tape-tab" style={{left:count+'%'}}><b/><b/></i>
+   <motion.div className="pair-stage" style={{x:tx,y:ty}}>
+    <div className="pair-track">
+     <i className="pair-line left" style={{width:half+'%'}}/>
+     <i className="pair-line right" style={{width:half+'%'}}/>
+     <i className="pair-dot ink" style={{left:half+'%'}}/>
+     <i className="pair-dot orange" style={{left:(100-half)+'%'}}/>
+     <span className={'pair-spark'+(met?' on':'')}><b/><b/><b/><b/></span>
     </div>
-    <p className="tape-note">MEASURED TO FIT — ERP · APPS · AUTOMATION</p>
-   </motion.div>
+    <p className={'pair-word'+(met?' on':'')}>SPARK<em>PAIR</em><sup>®</sup></p>
+    <p className="pair-note">ERP · APPS · AUTOMATION</p>
    </motion.div>
    <footer className="loader-bottom">
-    <span className="loader-label">MEASURING THE FLOOR</span>
+    <span className="loader-label">LOADING THE FLOOR</span>
     <span className="loader-count">{pad(count)}<i>%</i></span>
    </footer>
   </div>
