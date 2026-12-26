@@ -3,6 +3,7 @@
    no glass: depth comes from type scale, hairlines and motion. */
 :root{
  --bg:#FAF9F6;--paper:#FCFBF8;--ink:#111110;--orange:#E8481F;
+ --loader-menu-bg:#FAF9F6;--hero-bg:#EFE6DC;--hero-grey:#5F5F5A;
  --grey:#6B6B66;--line:rgba(17,17,16,.14);--line-l:rgba(250,249,246,.18);
  --gutter:max(1.25rem,calc((100vw - 84rem)/2 + 1.25rem));
  --mono:'Geist Mono',ui-monospace,monospace;--serif:Georgia,serif;
@@ -70,7 +71,7 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 /* loader — centre progress line, big counter bottom-right, nothing over */
 .loader{position:fixed;inset:0;z-index:200;color:#141414;overflow:hidden;cursor:pointer}
 .loader-cols{position:absolute;inset:0;display:flex}
-.loader-col{flex:1;background:var(--bg);will-change:transform}
+.loader-col{flex:1;background:var(--loader-menu-bg);will-change:transform}
 .loader-logo{height:44px;width:auto;display:block}
 .loader-in{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;
  padding:28px clamp(20px,4vw,56px) 28px}
@@ -131,7 +132,7 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .pill-menu.open .dots b:last-child{transform:translateY(-50%) rotate(-45deg)}
 
 /* menu — full page, ellipse from the corner */
-.menu{position:fixed;inset:0;z-index:160;background:var(--paper);overflow-y:auto}
+.menu{position:fixed;inset:0;z-index:160;background:var(--loader-menu-bg);overflow-y:auto}
 .menu-in{max-width:84rem;margin:0 auto;padding:7.5rem var(--gutter) 3rem;
  display:grid;grid-template-columns:1.4fr .6fr;gap:3rem;min-height:100%}
 .menu-label{grid-column:1/-1;font-family:var(--mono);font-size:.72rem;
@@ -160,25 +161,25 @@ button:hover .roll-c>span{transform:translateY(-1.14em)}
 .menu-meta span{color:var(--grey)}
 
 /* hero — clear first look: message left, product switcher right */
-.hero{padding-top:8.5rem;position:relative;overflow-x:clip}
+.hero{background:var(--hero-bg);padding-top:8.5rem;padding-bottom:2.5rem;position:relative;overflow-x:clip}
 .hero-grid{display:grid;grid-template-columns:1fr 1.05fr;
  gap:clamp(2.5rem,5vw,5rem);align-items:center}
 .hero-eyebrow{display:inline-flex;align-items:center;gap:.55rem;
  border:1px solid var(--line);border-radius:999px;padding:.42rem .95rem;
  font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;
- text-transform:uppercase;color:var(--grey)}
+ text-transform:uppercase;color:var(--hero-grey)}
 .hero-eyebrow i{width:8px;height:8px;border-radius:50%;background:#1FA85C;flex:none}
 .hero-title{margin-top:1.6rem;font-size:clamp(2.7rem,5.2vw,4.6rem);
  line-height:1.04;letter-spacing:-.035em;font-weight:750;max-width:11ch}
 .hero-sub{margin-top:1.4rem;font-size:1.13rem;line-height:1.65;
- color:var(--grey);max-width:32rem}
+ color:var(--hero-grey);max-width:32rem}
 .hero-cta{display:flex;flex-wrap:wrap;gap:.8rem;margin:2.1rem 0 2.6rem}
 .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);
  border-top:1px solid var(--line);max-width:32rem}
 .hero-stats div{padding:1.1rem .8rem 0 0}
 .hero-stats strong{display:block;font-size:clamp(1.55rem,2.6vw,2.2rem);
  letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.hero-stats span{font-size:.72rem;color:var(--grey);text-transform:uppercase;letter-spacing:.12em}
+.hero-stats span{font-size:.72rem;color:var(--hero-grey);text-transform:uppercase;letter-spacing:.12em}
 .hero-card{background:#fff;border:1px solid var(--line);border-radius:1.4rem;
  overflow:hidden;box-shadow:0 30px 70px rgba(17,17,16,.13);will-change:transform}
 .hero-card-bar{display:flex;align-items:center;gap:.9rem;padding:.85rem 1.2rem;
@@ -200,7 +201,7 @@ button:hover .roll-c>span{transform:translateY(-1.14em)}
 .hero-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-top:.9rem}
 .hero-tabs button{position:relative;text-align:left;padding:.8rem .9rem 1rem;
  border:1px solid var(--line);border-radius:.9rem;background:transparent;
- font-weight:600;font-size:.88rem;color:var(--grey);
+ font-weight:600;font-size:.88rem;color:var(--hero-grey);
  transition:color .3s,border-color .3s,background .3s;overflow:hidden}
 .hero-tabs button:hover{color:var(--ink);border-color:rgba(17,17,16,.4)}
 .hero-tabs button.on{color:var(--ink);background:#fff;border-color:var(--ink)}
