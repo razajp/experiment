@@ -116,7 +116,8 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .topbar.menu-open .topbar-nav a{color:rgba(250,249,246,.62)}
 .topbar.menu-open .topbar-nav a:hover{color:var(--bg)}
 .topbar.menu-open .pill-dark{background:var(--bg);color:var(--ink)}
-.topbar.menu-open .pill-dark:hover{color:#fff}
+.topbar.menu-open .pill-dark:hover,
+.topbar.menu-open .pill-dark:focus-visible{color:#fff}
 .brand{display:inline-flex;align-items:center;justify-self:start;flex:none}
 .brand img{height:2.5rem;width:auto;display:block}
 .topbar-nav{display:flex;align-items:center;gap:2rem;justify-self:center}
