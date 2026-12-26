@@ -33,7 +33,7 @@ function Loader({onDone}){
     {stage===0&&<motion.i className="loader4-fill"
       initial={{scaleX:0}} animate={{scaleX:1}}
       transition={{duration:1.12,ease:[.65,0,.35,1]}}/>}
-    <motion.img src="/images/spark-pair.png" alt=""
+    <motion.img src={`${import.meta.env.BASE_URL}images/spark-pair.png`} alt=""
       initial={{opacity:0,scale:.4}} animate={{opacity:stage>=1?1:0,scale:stage>=1?1:.4}}
       transition={{duration:.5,delay:stage===1?.28:0,ease:EASE}}/>
    </motion.div>
@@ -96,7 +96,7 @@ function TopBar(){
  useEffect(()=>{const f=()=>setScrolled(scrollY>40);f();addEventListener('scroll',f,{passive:true});return ()=>removeEventListener('scroll',f)},[])
  useEffect(()=>{document.body.style.overflow=open?'hidden':'';if(window.__sparkLenis){open?window.__sparkLenis.stop():window.__sparkLenis.start()}},[open])
  return <><header className={'topbar'+(scrolled&&!open?' scrolled':'')+(open?' menu-open':'')}>
-  <a href="#top" className="brand" onClick={()=>setOpen(false)}><img src="/images/spark-pair.png" alt=""/><span>SPARK<em>PAIR</em></span></a>
+  <a href="#top" className="brand" onClick={()=>setOpen(false)}><img src={`${import.meta.env.BASE_URL}images/spark-pair.png`} alt=""/><span>SPARK<em>PAIR</em></span></a>
   <div className="topbar-right">
    <span className="topbar-clock"><Clock/></span>
    <a className="pill pill-dark liquid" href="#contact" onClick={()=>setOpen(false)}>Start a project <i className="dot"/></a>

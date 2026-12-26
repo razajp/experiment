@@ -8,8 +8,8 @@ const shotCounts={
  'sidcup-family-golf':3,'equilibrium':3,
 }
 const imagesFor=slug=>({
- cover:`/images/${slug}/${slug}.webp`,
- shots:Array.from({length:shotCounts[slug]||0},(_,i)=>`/images/${slug}/screenshot_${i+1}.webp`),
+ cover:`${import.meta.env.BASE_URL}images/${slug}/${slug}.webp`,
+ shots:Array.from({length:shotCounts[slug]||0},(_,i)=>`${import.meta.env.BASE_URL}images/${slug}/screenshot_${i+1}.webp`),
 })
 export const services=[
  {n:'01',t:'Web & Mobile Apps',d:'Fast, scalable web and mobile products designed around real workflows — from MVP to enterprise platforms.',tags:['React / Next.js','React Native','PWAs']},
@@ -33,8 +33,8 @@ export const projects=[
 ]
 projects.forEach(p=>Object.assign(p,imagesFor(p.slug)))
 export const team=[
- {name:'Hasan Raza',photo:'/hasan.webp',role:'Co-Founder & Lead Software Engineer',initials:'HR',bio:'Leads product engineering at SparkPair, turning messy business operations into clean, fast software. Specialises in ERP systems for garment and textile businesses, full-stack web platforms and automation that teams actually enjoy using.',expertise:['ERP & garment systems','Full-stack engineering','Product strategy','AI automation'],achievements:['150+ projects delivered with the studio','Built GarmentsOS product line','Karachi-based, 3+ years building for industry']},
- {name:'Muhammad Hassan',photo:'/hassan_prof.webp',role:'Co-Founder & Technical Lead',initials:'MH',bio:'Owns architecture and technical direction at SparkPair — databases, integrations and the unglamorous reliability work that keeps client systems running every day. Believes great software is invisible: it just works.',expertise:['System architecture','Databases & APIs','Hardware integration','DevOps & reliability'],achievements:['Technical lead across studio projects','POS & hardware integration specialist','Karachi-based, 3+ years with SparkPair']},
+ {name:'Hasan Raza',photo:`${import.meta.env.BASE_URL}hasan.webp`,role:'Co-Founder & Lead Software Engineer',initials:'HR',bio:'Leads product engineering at SparkPair, turning messy business operations into clean, fast software. Specialises in ERP systems for garment and textile businesses, full-stack web platforms and automation that teams actually enjoy using.',expertise:['ERP & garment systems','Full-stack engineering','Product strategy','AI automation'],achievements:['150+ projects delivered with the studio','Built GarmentsOS product line','Karachi-based, 3+ years building for industry']},
+ {name:'Muhammad Hassan',photo:`${import.meta.env.BASE_URL}hassan_prof.webp`,role:'Co-Founder & Technical Lead',initials:'MH',bio:'Owns architecture and technical direction at SparkPair — databases, integrations and the unglamorous reliability work that keeps client systems running every day. Believes great software is invisible: it just works.',expertise:['System architecture','Databases & APIs','Hardware integration','DevOps & reliability'],achievements:['Technical lead across studio projects','POS & hardware integration specialist','Karachi-based, 3+ years with SparkPair']},
 ]
 export const processSteps=[
  {n:'01',t:'Discover',d:'We map your operation, users and constraints before writing a line of code.'},
