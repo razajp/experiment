@@ -70,7 +70,7 @@ function Loader({onDone}){
     <img className="loader-logo" src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt=""/>
    </header>
    <div className="loader-centre">
-    <div className="loader-line-meta"><span>LOADING</span><span>SOFTWARE STUDIO</span></div>
+    <div className="loader-line-meta"><span>LOADING</span><span>DIGITAL AGENCY</span></div>
     <div className="loader-line"><i style={{width:count+'%'}}/></div>
    </div>
    <footer className="loader-bottom">
@@ -105,21 +105,21 @@ function Menu({open,setOpen}){
    else el.scrollIntoView({behavior:'smooth'})
   })
  }
- const main=[['Home','#top'],['The floor','#floor'],['Services','#services'],['Work','#work'],['Studio','#studio'],['Contact','#contact']]
+ const main=[['Home','#top'],['Approach','#approach'],['Services','#services'],['Work','#work'],['Studio','#studio'],['Contact','#contact']]
  return <AnimatePresence>{open&&<motion.div className="menu" role="dialog" aria-modal="true" aria-label="Menu"
    initial={{clipPath:'ellipse(0% 0% at 100% 0%)'}}
    animate={{clipPath:'ellipse(145% 145% at 100% 0%)'}}
    exit={{clipPath:'ellipse(0% 0% at 100% 0%)'}}
    transition={{duration:.6,ease:[.65,0,.35,1]}}>
   <div className="menu-in">
-   <p className="menu-label">{view==='main'?'Navigation':view==='services'?'Services — 01 to 06':'Work — P.01 to P.10'}</p>
+   <p className="menu-label">{view==='main'?'Navigation':view==='services'?'Services — 01 to 08':'Work — P.01 to P.10'}</p>
    <AnimatePresence mode="wait">
     {view==='main'&&<motion.nav key="m" className="menu-links"
       initial={{opacity:0,x:40}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-60}}
       transition={{duration:.45,ease:EASE}}>
      {main.map(([label,href])=><button key={label} onClick={()=>go(href)}><Roll text={label}/><Arrow/></button>)}
      <div className="menu-subnav">
-      <button onClick={()=>setView('services')}>All services <span>06 →</span></button>
+      <button onClick={()=>setView('services')}>All services <span>08 →</span></button>
       <button onClick={()=>setView('work')}>All work <span>10 →</span></button>
      </div>
     </motion.nav>}
@@ -134,10 +134,10 @@ function Menu({open,setOpen}){
     </motion.nav>}
    </AnimatePresence>
    <aside className="menu-meta">
-    <p className="menu-tag">Digital solutions <em>that spark</em> growth</p>
+    <p className="menu-tag">Complex engineering, <em>made simple.</em></p>
     <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a>
     <a href="tel:+923165825495">+92 316 5825495</a>
-    <span>Karachi, Pakistan</span>
+    <span>Working worldwide</span>
     <Clock/>
    </aside>
   </div>
@@ -186,10 +186,10 @@ function TopBar({ready}){
    index. No product screenshots, tabs or stats competing here;
    work lives in its own section below. */
 const heroServices=[
- ['01','Custom Software'],
- ['02','ERP Systems'],
- ['03','Web & Mobile Apps'],
- ['04','Automation & AI'],
+ ['01','Websites'],
+ ['02','Web & Mobile Apps'],
+ ['03','Ecommerce'],
+ ['04','AI & Automation'],
 ]
 function Hero({ready}){
  /* very subtle pointer depth on the headline only — a few px,
@@ -216,19 +216,19 @@ function Hero({ready}){
   onPointerLeave={()=>{mx.set(0);my.set(0)}}>
   <div className="wrap hero-in">
    <motion.p className="hero-eyebrow" {...fade(.1)}>
-    <i/>Digital agency · Karachi, Pakistan
+    <i/>Digital agency · Working worldwide
    </motion.p>
    <motion.h1 className="hero-title" style={{x:hx,y:hy}}
-    aria-label="We design and build software for growing businesses.">
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.18)}>We design &amp; build</motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.3)}>software for</motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.42)}>growing <span className="hero-accent">businesses.</span></motion.span></span>
+    aria-label="Complex engineering, made simple to use.">
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.18)}>Complex engineering,</motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.3)}>made <span className="hero-accent">simple</span></motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.42)}>to use.</motion.span></span>
    </motion.h1>
    <div className="hero-row">
     <motion.p className="hero-sub" {...fade(.58)}>
-     SparkPair crafts custom software, ERP systems, web &amp; mobile
-     apps and AI automation — built around how your business
-     actually runs, not how a template thinks it should.
+     SparkPair is a digital agency building websites, web apps,
+     mobile apps, ecommerce and intelligent business systems.
+     The engineering can be complex — using it never should be.
     </motion.p>
     <motion.div className="hero-cta" {...fade(.68)}>
      <FillButton href="#contact" variant="orange">Start a project <Arrow/></FillButton>
@@ -248,11 +248,11 @@ function Hero({ready}){
 }
 
 function Manifesto(){
- const text='Most factories still run on registers, WhatsApp threads and memory. We replace the patchwork with one system — orders, stock, production and accounts, live on a single screen.'
- const hot=new Set(['one','system'])
+ const text='Behind every simple product is serious engineering. We absorb the complexity — data, workflows, integrations and automation — so your users get one clear, modern experience.'
+ const hot=new Set(['simple','experience'])
  return <section className="manifesto">
   <div className="wrap">
-   <p className="sec-tag" data-reveal><span>00</span> The problem, plainly</p>
+   <p className="sec-tag" data-reveal><span>00</span> Our approach</p>
    <p className="manifesto-text" aria-label={text}>
     {text.split(' ').map((w,i)=><span key={i} aria-hidden="true"
       className={'m-word'+(hot.has(w.replace(/[^a-z]/gi,''))?' hot':'')}>{w} </span>)}
@@ -272,21 +272,21 @@ function SectionHead({no,title,note,light}){
    card travels a drawn production line; the readout beside it is
    the record the system keeps at that stage. */
 const stages=[
- {name:'Order',status:'Order booked',
-  d:'Style, size ratio and delivery date booked once. The lot card is born here — no register, no re-entry.',
-  fields:[['STYLE','SP-1042'],['SIZE RATIO','S : M : L — 1:2:1'],['DELIVERY','BOOKED']]},
- {name:'Cutting',status:'Fabric issued',
-  d:'Fabric issued against the order, metres deducted from stock the same minute. Wastage visible, not guessed.',
-  fields:[['FABRIC','ISSUED AGAINST LOT'],['STOCK','DEDUCTED LIVE'],['WASTAGE','ON RECORD']]},
- {name:'Stitching',status:'Bundles moving',
-  d:'Line-wise production counts as bundles move. Anyone can answer “lot kahan hai?” without walking the floor.',
-  fields:[['LINE','COUNTED PER BUNDLE'],['STATUS','VISIBLE TO ALL'],['REGISTER','NONE']]},
- {name:'QC',status:'QC passed',
-  d:'Checks recorded against the lot. A fail holds the lot with a reason — it cannot quietly slip to packing.',
-  fields:[['CHECK','AGAINST THE LOT'],['FAIL','HOLDS WITH REASON'],['SLIP-THROUGH','BLOCKED']]},
- {name:'Packing',status:'Ready to dispatch',
-  d:'Cartons, packing list and dispatch from the same record. Invoice raised from what actually shipped.',
-  fields:[['CARTONS','FROM SAME RECORD'],['DISPATCH','TRACKED'],['INVOICE','WHAT SHIPPED']]},
+ {name:'Understand',status:'Complexity mapped',
+  d:'We map users, workflows, data and integrations first — so nothing important is hidden or improvised later.',
+  fields:[['USERS','MAPPED'],['WORKFLOWS','DOCUMENTED'],['RISKS','VISIBLE']]},
+ {name:'Design',status:'Experience simplified',
+  d:'We turn dense requirements into clear journeys and a modern interface that needs no manual to understand.',
+  fields:[['UX','CLEAR JOURNEYS'],['UI','MODERN SYSTEM'],['LEARNING CURVE','MINIMAL']]},
+ {name:'Build',status:'Engineering in progress',
+  d:'Web, mobile, backend and integrations are built as one product — fast, secure and ready to scale.',
+  fields:[['FRONTEND','RESPONSIVE'],['BACKEND','SCALABLE'],['INTEGRATIONS','CONNECTED']]},
+ {name:'Automate',status:'Workflows connected',
+  d:'Rules, notifications, AI and third-party tools handle repetitive work quietly in the background.',
+  fields:[['AUTOMATION','ACTIVE'],['AI','WHERE IT HELPS'],['MANUAL WORK','REDUCED']]},
+ {name:'Launch',status:'Ready to grow',
+  d:'Analytics, support and continuous improvement keep the product fast, useful and ready for what is next.',
+  fields:[['ANALYTICS','TRACKED'],['SUPPORT','ONGOING'],['GROWTH','PLANNED']]},
 ]
 function Floor(){
  const [active,setActive]=useState(0)
@@ -297,10 +297,10 @@ function Floor(){
   return ()=>clearInterval(i)
  },[paused])
  const s=stages[active]
- return <section className="chapter floor" id="floor">
+ return <section className="chapter floor" id="approach">
   <div className="wrap">
-   <SectionHead no="01" note="The signature — tap a stage"
-    title={<>One lot, <em>drawn.</em></>}/>
+   <SectionHead no="01" note="How we work — tap a stage"
+    title={<>Complexity, <em>handled.</em></>}/>
    <div className="floor-board" data-reveal
     onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}>
     <div className="floor-main">
@@ -312,7 +312,7 @@ function Floor(){
      </svg>
      <motion.div className="lot-card" animate={{left:(4+active*23)+'%'}}
       transition={{type:'spring',stiffness:120,damping:18}}>
-      <span>LOT 1042</span><strong>{s.status}</strong>
+      <span>YOUR PRODUCT</span><strong>{s.status}</strong>
      </motion.div>
      <div className="floor-nodes">
       {stages.map((st,i)=><button key={st.name}
@@ -330,14 +330,14 @@ function Floor(){
      </AnimatePresence>
     </div>
     <aside className="floor-readout" aria-live="polite">
-     <p className="readout-head"><span>Record — Lot 1042</span><b>{pad(active+1)} / {pad(stages.length)}</b></p>
+     <p className="readout-head"><span>Behind the interface</span><b>{pad(active+1)} / {pad(stages.length)}</b></p>
      <AnimatePresence mode="wait">
       <motion.dl key={active} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}}
        exit={{opacity:0,y:-8}} transition={{duration:.35,ease:EASE}}>
        {s.fields.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </motion.dl>
      </AnimatePresence>
-     <p className="readout-foot">One record, order to dispatch. Nothing re-typed, nothing lost between departments.</p>
+     <p className="readout-foot">One connected product. Complex underneath, effortless on screen.</p>
     </aside>
    </div>
   </div>
@@ -348,9 +348,9 @@ function Services(){
  const [open,setOpen]=useState(2)
  return <section className="chapter dark" id="services">
   <div className="wrap">
-   <SectionHead no="02" note="Six practices, one team" light
+   <SectionHead no="02" note="Eight practices, one team" light
     title={<>What we <em>build</em></>}/>
-   <p className="chapter-lede light" data-reveal>The whole menu, up front — nothing hidden behind a sales call. Open a row.</p>
+   <p className="chapter-lede light" data-reveal>Everything a modern digital agency should handle — strategy, design, engineering, automation and growth. Open a row.</p>
    <div className="acc">
     {services.map((s,i)=>{
      const on=open===i
@@ -413,9 +413,9 @@ function Work(){
  }
  return <section className="chapter" id="work">
   <div className="wrap">
-   <SectionHead no="03" note="P.01 to P.10 — real systems, real operations"
+   <SectionHead no="03" note="P.01 to P.10 — selected proof"
     title={<>Work, <em>indexed.</em></>}/>
-   <p className="chapter-lede" data-reveal>Hover to preview. Tap a row for the proof — screenshots, deliverables, stack.</p>
+   <p className="chapter-lede" data-reveal>Selected products and platforms. Hover to preview; tap a row for screenshots, deliverables and stack.</p>
    <div className="index" ref={box} onMouseMove={move} onMouseLeave={()=>setHover(null)}>
     <motion.div className="index-preview" style={{x:sx,y:sy}} aria-hidden="true"
      animate={{opacity:hover===null?0:1,scale:hover===null?.9:1,
@@ -447,20 +447,6 @@ function Work(){
  </section>
 }
 
-function Download(){
- return <section className="download-wrap">
-  <div className="download" data-reveal>
-   <span className="dl-tag">Free download — Windows</span>
-   <h2 data-mask><span>GarmentsOS PRO <em>v1.0.1</em></span></h2>
-   <p>Our local-first garment ERP, ready to run on your factory PC. Production, inventory, orders and accounts — no cloud dependency on the floor.</p>
-   <FillButton href="#contact" variant="light">Get the download <Arrow/></FillButton>
-   <div className="download-frame">
-    <GlImage src={projects[0].shots[1]||projects[0].cover} alt="GarmentsOS PRO interface" className="download-gl"/>
-   </div>
-  </div>
- </section>
-}
-
 function Studio(){
  const [open,setOpen]=useState(null)
  return <section className="chapter" id="studio">
@@ -477,7 +463,7 @@ function Studio(){
     </article>)}
     <article className="process-end">
      <span className="process-n">06</span>
-     <h3>Your floor, next.</h3>
+     <h3>Your product, next.</h3>
      <a href="#contact">Start a project <Arrow/></a>
     </article>
    </div>
@@ -494,7 +480,7 @@ function Studio(){
       <h3>{m.name}</h3>
       <span className="member-idx">{pad(i+1)} / {pad(team.length)}</span>
      </div>
-     <p className="member-role">{m.role} — Karachi</p>
+     <p className="member-role">{m.role}</p>
      <AnimatePresence initial={false}>
       {open===i&&<motion.div className="member-bio"
         initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}}
@@ -511,11 +497,11 @@ function Studio(){
 }
 
 function Contact(){
- const [need,setNeed]=useState('ERP / CRM / HRM')
+ const [need,setNeed]=useState('Websites')
  const [name,setName]=useState('')
  const [msg,setMsg]=useState('')
  const href='mailto:hello@sparkpair.dev?subject='+encodeURIComponent('New project — '+need)+
-  '&body='+encodeURIComponent('Assalamualaikum SparkPair,\n\nI need: '+need+'\n'+
+  '&body='+encodeURIComponent('Hello SparkPair,\n\nI need: '+need+'\n'+
    (name?'Name / business: '+name+'\n':'')+(msg?'\n'+msg+'\n':'')+'\n— sent from sparkpair.dev')
  return <section className="chapter dark contact" id="contact">
   <div className="wrap">
@@ -533,16 +519,16 @@ function Contact(){
      <input value={name} onChange={e=>setName(e.target.value)}
       placeholder="Your name / business" aria-label="Your name or business"/>
      <textarea value={msg} onChange={e=>setMsg(e.target.value)} rows="3"
-      placeholder="One line about the problem — registers, stock, orders…"
+      placeholder="Tell us about your project, product or idea…"
       aria-label="About your project"/>
      <FillButton href={href} variant="orange">Send to hello@sparkpair.dev <Arrow/></FillButton>
     </div>
     <div className="contact-meta" data-reveal>
      <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a>
      <a href="tel:+923165825495">+92 316 5825495</a>
-     <span>Karachi, Pakistan</span>
+     <span>Working worldwide</span>
      <Clock/>
-     <p>Prefer WhatsApp? Call or message the number above — a founder replies, not a bot.</p>
+     <p>Prefer a direct conversation? Message us and a founder will reply personally.</p>
     </div>
    </div>
   </div>
@@ -553,7 +539,7 @@ function Footer(){
  return <footer className="footer">
   <div className="wrap footer-row">
    <span>© {new Date().getFullYear()} SparkPair</span>
-   <span>Digital solutions <em>that spark</em> growth</span>
+   <span>Complex engineering, <em>made simple.</em></span>
    <a href="#top">Back to top ↑</a>
   </div>
   <div className="footer-word" aria-hidden="true">
@@ -654,7 +640,6 @@ export default function App(){
    <Floor/>
    <Services/>
    <Work/>
-   <Download/>
    <Studio/>
    <Contact/>
   </main>
