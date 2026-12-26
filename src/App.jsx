@@ -11,79 +11,55 @@ function Clock(){const [t,setT]=useState('')
  useEffect(()=>{const f=()=>setT(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()))
   f();const i=setInterval(f,1000);return ()=>clearInterval(i)},[])
  return <span className="clock">KHI {t} PKT</span>}
-/* Loader v7 — simple, clean, aesthetic (Hasan: v6 was over).
-   One thin accent bar fills calmly. A few covers drift in on the
-   bar's straight line with a subtle tube squeeze (edge toward the
-   bar slightly compressed) and fade into it — no shake, no burst,
-   no shards. Logo + wordmark rise together, the cover strip
-   settles in quietly below, then the whole black screen lifts
-   and the hero reveals on the same ease. */
+/* Loader v8 — "The Index" (studio preloader research: counter in
+   display type + typographic cycle + curtain exit, one timeline).
+   Paper background like the site itself, no black screen, no flying
+   images. Centre-left, one huge word at a time — ERP. APPS.
+   AUTOMATION. — each masked-rising in, the orange full-stop is the
+   only colour. Bottom: mono label left, tabular counter right, a
+   hairline progress line along the very bottom edge. At 100 the
+   whole sheet lifts and the hero is already rising underneath —
+   loader exit and hero intro are one gesture. */
 const MORPH=[.76,0,.24,1]
+const INDEX_WORDS=['ERP','APPS','AUTOMATION','SPARKPAIR']
 function Loader({onDone}){
  const skip=reduced()
- const [stage,setStage]=useState(skip?2:0),[gone,setGone]=useState(skip)
+ const [count,setCount]=useState(skip?100:0),[word,setWord]=useState(0)
+ const [lift,setLift]=useState(skip),[gone,setGone]=useState(skip)
  useEffect(()=>{if(skip){onDone();return}
-  const timers=[setTimeout(()=>setStage(1),1500),
-   setTimeout(()=>{setStage(2);onDone()},2650),
-   setTimeout(()=>setGone(true),3700)]
-  return ()=>timers.forEach(clearTimeout)},[])
+  let raf;const t0=performance.now(),DUR=1400
+  const tick=t=>{const k=Math.min(1,(t-t0)/DUR)
+   setCount(Math.round(100*(1-Math.pow(1-k,3))))
+   setWord(Math.min(INDEX_WORDS.length-1,Math.floor(k*INDEX_WORDS.length)))
+   if(k<1)raf=requestAnimationFrame(tick)}
+  raf=requestAnimationFrame(tick)
+  const timers=[setTimeout(()=>{setLift(true);onDone()},1550),
+   setTimeout(()=>setGone(true),2550)]
+  return ()=>{cancelAnimationFrame(raf);timers.forEach(clearTimeout)}},[])
  if(gone)return null
- const covers=projects.slice(0,7),fly=projects.slice(0,6)
- const narrow=typeof innerWidth!=='undefined'&&innerWidth<680
- const step=narrow?44:19.5,rise=narrow?34:38
- return <motion.div className="loader4 loader5" aria-hidden="true"
-   animate={{y:stage>=2?'-100%':'0%'}}
-   transition={stage>=2?{duration:.95,ease:MORPH}:{duration:0}}>
-  <div className="loader4-half top" style={{height:'100%'}}/>
-  {/* subtle tube pull: one straight line, gentle squeeze toward bar */}
-  <div className="loader4-flywrap" style={{perspective:'900px'}}>{fly.map((p,i)=>{
-   const fromLeft=i%2===0,s=fromLeft?-1:1
-   return <motion.figure key={p.slug} className="loader4-fly"
-    style={{transformOrigin:fromLeft?'100% 50%':'0% 50%'}}
-    initial={{x:s*52+'vw',y:0,rotateY:s*-24,scale:1,opacity:0}}
-    animate={{x:'0vw',rotateY:s*-34,scale:.16,opacity:[0,.9,.9,0]}}
-    transition={{duration:.85,delay:.12+i*.14,ease:[.45,0,.25,1],
-      opacity:{duration:.85,delay:.12+i*.14,times:[0,.18,.82,1],ease:'linear'}}}>
-    <img src={p.cover} alt=""/></motion.figure>})}</div>
-  <div className="loader4-centre">
-   {/* simple thin bar, flat accent fill; quietly fades once full */}
-   <motion.div className="loader5-bar"
-     animate={stage===0?{opacity:1,y:0}:{opacity:0,y:-8}}
-     transition={{duration:.45,ease:EASE}}>
-    <motion.i className="loader5-fill" initial={{scaleX:0}}
-      animate={{scaleX:1}}
-      transition={{duration:1.35,delay:.1,ease:[.45,0,.25,1]}}/>
-   </motion.div>
-   <motion.img className="loader5-logo" src={`${import.meta.env.BASE_URL}images/spark-pair.png`} alt=""
-     initial={{opacity:0,y:12}}
-     animate={stage>=1?{opacity:1,y:0}:{opacity:0,y:12}}
-     transition={{duration:.7,ease:EASE}}/>
-   <div className="loader4-word" aria-hidden="true">
-    {'SPARKPAIR'.split('').map((c,i)=><span key={i} className="lw4-mask">
-     <motion.span style={{transformOrigin:'0% 100%'}}
-       initial={{y:'115%'}} animate={{y:stage>=1?0:'115%'}}
-       transition={{duration:.8,delay:stage>=1?i*.03:0,ease:EASE}}>
-      <span className="lw4-in">{c}</span></motion.span>
-    </span>)}
+ return <motion.div className="loader8" aria-hidden="true"
+   animate={{y:lift?'-100%':'0%'}}
+   transition={lift?{duration:.95,ease:MORPH}:{duration:0}}>
+  <motion.div className="loader8-in"
+   animate={{y:lift?'18vh':'0vh',opacity:lift?.35:1}}
+   transition={lift?{duration:.95,ease:MORPH}:{duration:0}}>
+   <header className="loader8-top">
+    <span>SPARKPAIR<sup>®</sup></span><span>SOFTWARE STUDIO</span><span>KARACHI, PK</span>
+   </header>
+   <div className="loader8-word" aria-hidden="true">
+    <AnimatePresence mode="popLayout">
+     <motion.h2 key={word}
+      initial={{y:'110%'}} animate={{y:0}} exit={{y:'-110%'}}
+      transition={{duration:.5,ease:EASE}}>
+      {INDEX_WORDS[word]}<i>.</i></motion.h2>
+    </AnimatePresence>
    </div>
-   <motion.p className="loader4-sub" initial={{opacity:0}}
-     animate={{opacity:stage>=1?1:0}}
-     transition={{duration:.6,delay:stage>=1?.45:0,ease:EASE}}>SOFTWARE THAT RUNS THE FLOOR — KARACHI</motion.p>
-  </div>
-  {/* cover strip settles in below the wordmark, centre out */}
-  <div className="loader4-strip">
-   {covers.map((p,i)=>{const d=i-3,bendY=(Math.abs(d)*Math.abs(d)*.7)+'vh'
-    return <motion.figure key={p.slug} style={{transformOrigin:'50% 0%'}}
-     initial={{x:(-d*step)+'vw',y:'-'+rise+'vh',scale:.2,opacity:0}}
-     animate={stage>=1
-       ?{x:'0vw',y:bendY,scale:1,rotate:d*2.4,rotateY:d*-8,opacity:1}
-       :{x:(-d*step)+'vw',y:'-'+rise+'vh',scale:.2,opacity:0}}
-     transition={stage>=1
-       ?{duration:.9,delay:.08+Math.abs(d)*.06,ease:EASE,
-         opacity:{duration:.4,delay:.08+Math.abs(d)*.06,ease:'linear'}}
-       :{duration:0}}>
-     <img src={p.cover} alt=""/></motion.figure>})}
-  </div>
+   <footer className="loader8-bottom">
+    <span className="loader8-label">LOADING THE FLOOR</span>
+    <span className="loader8-count">{count}<i>%</i></span>
+   </footer>
+  </motion.div>
+  <i className="loader8-line" style={{transform:`scaleX(${count/100})`}}/>
  </motion.div>}
 /* BytesPlatform mechanics: pill pair, dots morph to X, ellipse reveal, letter-roll, sub-lists */
 function Roll({text}){return <span className="roll" aria-label={text}>{text.split('').map((c,i)=>
