@@ -11,160 +11,118 @@ function Clock(){const [t,setT]=useState('')
  useEffect(()=>{const f=()=>setT(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()))
   f();const i=setInterval(f,1000);return ()=>clearInterval(i)},[])
  return <span className="clock">KHI {t} PKT</span>}
-/* Loader (previous good version, not v5): webp project covers fly in from
-   left/right into the centre bar, each landing steps the progress fill.
-   The moment loading completes, the bottom covers strip EMERGES FROM
-   THE BAR ITSELF: every cover starts as a sliver stacked on the bar
-   line, then spills downward and fans out into the bending strip
-   (centre cover first), while the bar swells into the logo with the
-   wordmark appearing together.
-   Page reveal = that same motion played through (Surya-style): the
-   strip covers fold back up into the bar (outer covers first),
-   wordmark letters sink back into their masks, logo box morphs back
-   into the bar on the same [.65,0,.35,1] morph ease — then the bar
-   stretches to full width and the black screen parts along that
-   line, top half up, bottom half down. Hero enters in the loader's
-   own grammar: type lines rise out of masks like the SPARKPAIR
-   letters, stage drops in and settles like a strip cover landing,
-   kicker/copy like the loader sub-line. */
+/* Loader v6 (Hasan): simple bar with real height, accent-orange fill.
+   Covers slide in on the bar's one straight line like through a tube:
+   the edge facing the bar is compressed/small, far edge big
+   (perspective rotateY toward the bar), then swallowed.
+   While filling, the whole screen shakes, harder as it fills.
+   At 100% the bar BURSTS — covers drop out below it into the strip,
+   logo+wordmark appear together. Reveal: covers fly UP in a random
+   order (reshuffled every load), then the black screen lifts up. */
 const MORPH=[.65,0,.35,1]
 function Loader({onDone}){
  const skip=reduced()
  const [stage,setStage]=useState(skip?3:0),[gone,setGone]=useState(skip)
- const rootRef=useRef(null),stageRef=useRef(0)
- useEffect(()=>{stageRef.current=stage
-  /* settle every alive layer back to dead centre before the fold,
-     so covers land exactly on the bar and the parting line is true */
-  if(stage>=2&&rootRef.current)gsap.to(rootRef.current.querySelectorAll(
-   '.loader4-centre,.loader4-strip,.loader4-flywrap'),
-   {x:0,y:0,rotation:0,duration:.65,ease:'power3.out',overwrite:'auto'})},[stage])
- /* alive layer (GSAP): film grain, strip covers
-    idling like a held hand of cards, a soft letter wave once the
-    wordmark lands, and pointer parallax with depth — centre drifts
-    least, covers most. All of it settles to centre at the fold. */
+ const rootRef=useRef(null)
+ /* random reveal order, fresh every mount */
+ const order=useRef(null)
+ if(!order.current){const a=[0,1,2,3,4,5,6]
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  order.current=a}
  useEffect(()=>{if(skip||gone||!rootRef.current)return
-  const root=rootRef.current
-  const ctx=gsap.context(()=>{
-   const grain=gsap.timeline({repeat:-1})
-   for(let i=0;i<6;i++)grain.set('.loader4-grain',
-    {x:gsap.utils.random(-36,36),y:gsap.utils.random(-24,24)},i*.13)
-   grain.to({},{duration:.13})
-   gsap.to('.loader4-strip figure img',{scale:1.13,yPercent:-2.5,duration:2.5,
-    stagger:.16,yoyo:true,repeat:-1,ease:'sine.inOut',delay:1.95})
-   gsap.fromTo('.loader4-strip',{rotation:-.35},{rotation:.35,transformOrigin:'50% 100%',
-    duration:2.7,yoyo:true,repeat:-1,ease:'sine.inOut',delay:2.35})
-   gsap.to('.lw4-in',{y:-5,duration:.3,stagger:{each:.045,from:'center'},
-    yoyo:true,repeat:1,ease:'sine.inOut',delay:2.62})
-  },root)
-  /* flywrap excluded: vacuum covers must stay on the bar's exact line */
-  const layers=[['.loader4-centre',10,7],['.loader4-strip',-18,-9]].map(([sel,fx,fy])=>({
-    x:gsap.quickTo(root.querySelector(sel),'x',{duration:.9,ease:'power3'}),
-    y:gsap.quickTo(root.querySelector(sel),'y',{duration:.9,ease:'power3'}),fx,fy}))
-  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches
-  const move=e=>{if(!fine||stageRef.current>=2)return
-   const nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1
-   layers.forEach(l=>{l.x(nx*l.fx);l.y(ny*l.fy)})}
-  addEventListener('pointermove',move,{passive:true})
-  return ()=>{removeEventListener('pointermove',move);ctx.revert()}},[skip,gone])
+  /* screen shake while filling: amplitude grows with the fill */
+  const el=rootRef.current.querySelector('.loader5-shake')
+  const tl=gsap.timeline()
+  ;[[.5,1],[.5,2],[.45,3.2],[.4,5]].forEach(([d,amp])=>{
+   tl.to(el,{x:amp,duration:.045,ease:'none',repeat:Math.round(d/.09),yoyo:true},'>')
+     .to(el,{y:-amp*.6,duration:.06,ease:'none',repeat:Math.round(d/.12),yoyo:true},'<')})
+  tl.to(el,{x:0,y:0,duration:.08})
+  return ()=>tl.kill()},[skip,gone])
  useEffect(()=>{if(skip){onDone();return}
-  /* one timeline: covers land 1.02s..1.93s (fill steps on each landing),
-     just before completion (1.85s) logo+word together AND strip spills out of
-     the bar, folding back into the bar at 3.3s,
-     bar stretches + screen parts + hero at 3.95s */
-  const timers=[setTimeout(()=>setStage(1),1850),setTimeout(()=>setStage(2),3300),
-   setTimeout(()=>{setStage(3);onDone()},3950),setTimeout(()=>setGone(true),5300)]
+  const timers=[setTimeout(()=>setStage(1),2000),setTimeout(()=>setStage(2),3400),
+   setTimeout(()=>{setStage(3);onDone()},4050),setTimeout(()=>setGone(true),5200)]
   return ()=>timers.forEach(clearTimeout)},[])
  if(gone)return null
  const covers=projects.slice(0,7),fly=projects.slice(0,8)
- /* strip geometry: how far each cover must travel to sit ON the bar.
-    step = one cover + gap; rise = strip centre up to screen centre */
  const narrow=typeof innerWidth!=='undefined'&&innerWidth<680
  const step=narrow?44:19.5,rise=narrow?36:41
- const part={duration:.95,ease:MORPH,delay:.18}
- return <div className="loader4" aria-hidden="true" ref={rootRef}>
-  <motion.div className="loader4-half top"
-   animate={{y:stage>=3?'-100%':'0%'}} transition={stage>=3?part:{duration:0}}/>
-  <motion.div className="loader4-half bottom"
-   animate={{y:stage>=3?'100%':'0%'}} transition={stage>=3?part:{duration:0}}/>
-  <motion.div className="loader4-seam" initial={{scaleX:0,opacity:0}}
-   animate={stage>=3?{scaleX:1,opacity:[0,1,0]}:{scaleX:0,opacity:0}}
-   transition={stage>=3?{duration:1.15,delay:.32,times:[0,.35,1],ease:MORPH}:{duration:0}}/>
-  {/* vacuum pull: every cover on the bar's one straight line (y=0, no
-      rotation), single accelerating tween — the bar drags it in faster
-      and faster, stretching it toward the bar (scaleX up, scaleY down,
-      skew into the pull) until it collapses into the line. No keyframed
-      x stops, so nothing atakti. Landings stay 1.02s..1.93s. */}
-  <div className="loader4-flywrap">{fly.map((p,i)=>{
+ return <motion.div className="loader4 loader5" aria-hidden="true" ref={rootRef}
+   animate={{y:stage>=3?'-100%':'0%'}}
+   transition={stage>=3?{duration:.95,ease:MORPH,delay:.25}:{duration:0}}>
+  <div className="loader4-half top" style={{height:'100%'}}/>
+  <div className="loader5-shake">
+  {/* tube pull: one straight line, edge toward bar small, far edge big */}
+  <div className="loader4-flywrap" style={{perspective:'700px'}}>{fly.map((p,i)=>{
    const fromLeft=i%2===0,s=fromLeft?-1:1
    return <motion.figure key={p.slug} className="loader4-fly"
-    initial={{x:s*56+'vw',y:0,scaleX:1,scaleY:1,skewX:0,opacity:0}}
-    animate={{x:'0vw',scaleX:[1,1.12,1.65,.05],scaleY:[1,.96,.62,.04],
-      skewX:[0,s*-4,s*-11,0],opacity:[0,1,1,0]}}
+    style={{transformOrigin:fromLeft?'100% 50%':'0% 50%'}}
+    initial={{x:s*58+'vw',y:0,rotateY:s*-52,scaleX:1,scaleY:1,opacity:0}}
+    animate={{x:'0vw',rotateY:[s*-52,s*-58,s*-72,0],
+      scaleX:[1,1.05,1.3,.04],scaleY:[1,.94,.7,.05],opacity:[0,1,1,0]}}
     transition={{duration:.95,delay:.07+i*.13,ease:[.58,.02,.88,.42],
-      scaleX:{duration:.95,delay:.07+i*.13,times:[0,.55,.86,1],ease:'linear'},
-      scaleY:{duration:.95,delay:.07+i*.13,times:[0,.55,.86,1],ease:'linear'},
-      skewX:{duration:.95,delay:.07+i*.13,times:[0,.55,.86,1],ease:'linear'},
-      opacity:{duration:.95,delay:.07+i*.13,times:[0,.14,.9,1],ease:'linear'}}}>
+      rotateY:{duration:.95,delay:.07+i*.13,times:[0,.5,.88,1],ease:'linear'},
+      scaleX:{duration:.95,delay:.07+i*.13,times:[0,.55,.88,1],ease:'linear'},
+      scaleY:{duration:.95,delay:.07+i*.13,times:[0,.55,.88,1],ease:'linear'},
+      opacity:{duration:.95,delay:.07+i*.13,times:[0,.12,.92,1],ease:'linear'}}}>
     <img src={p.cover} alt=""/></motion.figure>})}</div>
   <div className="loader4-centre">
-   <motion.div className="loader4-mark"
-     animate={stage===1?{width:92,height:92,borderRadius:26,opacity:1}
-       :stage>=3?{width:'100vw',height:2,borderRadius:0,opacity:0}
-       :{width:'min(26rem,64vw)',height:2,borderRadius:2,opacity:1}}
-     transition={stage>=3?{width:{duration:.55,ease:MORPH},height:{duration:.3},
-        borderRadius:{duration:.3},opacity:{duration:.45,delay:.55,ease:EASE}}
-       :{duration:stage===2?.6:.75,ease:MORPH}}>
-    <motion.i className="loader4-fill"
-      initial={{scaleX:0}}
-      animate={stage===0?{scaleX:[0,.125,.25,.375,.5,.625,.75,.875,1]}:{scaleX:1}}
-      transition={stage===0?{duration:1.81,delay:.12,times:[0,.497,.569,.641,.713,.785,.856,.928,1],ease:MORPH}:{duration:.3}}/>
-    <motion.img src={`${import.meta.env.BASE_URL}images/spark-pair.png`} alt=""
-      initial={{opacity:0,scale:.55}} animate={{opacity:stage===1?1:0,scale:stage===1?1:.55}}
-      transition={{duration:stage===1?.7:.4,delay:stage===1?.1:0,ease:EASE}}/>
+   {/* simple bar, real height, accent fill; bursts at stage 1 */}
+   <motion.div className="loader5-bar"
+     animate={stage===0?{scaleX:1,scaleY:1,opacity:1}
+       :stage===1?{scaleX:[1,1.04,.2],scaleY:[1,2.6,0],opacity:[1,1,0]}
+       :{scaleX:.2,scaleY:0,opacity:0}}
+     transition={stage===1?{duration:.38,ease:[.5,0,.9,.4]}:{duration:0}}>
+    <motion.i className="loader5-fill" initial={{scaleX:0}}
+      animate={{scaleX:1}}
+      transition={{duration:1.9,delay:.1,ease:'linear'}}/>
    </motion.div>
-   {/* spark rides the fill tip, stepping on each cover landing —
-       sibling of the mark so it is not clipped by the 2px bar */}
-   <motion.i className="loader4-spark"
-     initial={{left:'calc(50% - min(13rem,32vw))',opacity:0}}
-     animate={stage===0?{opacity:1,left:[0,1,2,3,4,5,6,7,8].map(i=>
-        `calc(50% - min(13rem,32vw) + min(${i*3.25}rem,${i*8}vw))`)}
-       :{left:'calc(50% + min(13rem,32vw))',opacity:0}}
-     transition={stage===0?{duration:1.81,delay:.12,times:[0,.497,.569,.641,.713,.785,.856,.928,1],ease:MORPH,
-       opacity:{duration:.3,delay:.12}}:{duration:.35,ease:EASE}}/>
+   {/* burst shards */}
+   {stage>=1&&<div className="loader5-shards">{[0,1,2,3,4,5].map(i=>
+    <motion.i key={i} initial={{x:0,y:0,opacity:1,rotate:0}}
+     animate={{x:(i-2.5)*90,y:60+Math.abs(i-2.5)*26,opacity:0,rotate:(i-2.5)*70}}
+     transition={{duration:.7,ease:EASE}}/>)}</div>}
+   <motion.img className="loader5-logo" src={`${import.meta.env.BASE_URL}images/spark-pair.png`} alt=""
+     initial={{opacity:0,scale:.6,y:14}}
+     animate={stage===1?{opacity:1,scale:1,y:0}:{opacity:0,scale:.6,y:-30}}
+     transition={{duration:stage===1?.65:.4,delay:stage===1?.12:0,ease:EASE}}/>
    <div className="loader4-word" aria-hidden="true">
     {'SPARKPAIR'.split('').map((c,i)=><span key={i} className="lw4-mask">
      <motion.span style={{transformOrigin:'0% 100%'}}
        initial={{y:'115%',rotate:4}} animate={{y:stage===1?0:'115%',rotate:stage===1?0:-3}}
-       transition={{duration:stage===1?.85:.55,
-        delay:stage===1?.1+i*.035:stage===2?(8-i)*.02:0,ease:EASE}}>
+       transition={{duration:stage===1?.85:.5,
+        delay:stage===1?.12+i*.035:stage>=2?(8-i)*.02:0,ease:EASE}}>
       <span className="lw4-in">{c}</span></motion.span>
     </span>)}
    </div>
    <motion.p className="loader4-sub" initial={{opacity:0,y:10}}
-     animate={{opacity:stage===1?1:0,y:stage===1?0:10}}
-     transition={{duration:stage===1?.7:.4,delay:stage===1?.5:0,ease:EASE}}>SOFTWARE THAT RUNS THE FLOOR — KARACHI</motion.p>
+     animate={{opacity:stage===1?1:0,y:stage===1?0:-14}}
+     transition={{duration:stage===1?.7:.35,delay:stage===1?.55:0,ease:EASE}}>SOFTWARE THAT RUNS THE FLOOR — KARACHI</motion.p>
   </div>
+  {/* burst drop: covers fall out of the bar into the strip below;
+      reveal: fly up in random order */}
   <div className="loader4-strip">
    {covers.map((p,i)=>{const d=i-3,bendY=(Math.abs(d)*Math.abs(d))+'vh'
-    /* stacked on the bar: same centre point, sliver scale, flat */
-    const onBar={x:(-d*step)+'vw',y:'-'+rise+'vh',scale:.045,rotate:0,rotateY:0,opacity:0}
+    const inBar={x:(-d*step)+'vw',y:'-'+rise+'vh',scale:.05,rotate:0,rotateY:0,opacity:0}
     return <motion.figure key={p.slug} style={{transformOrigin:'50% 0%'}}
-     initial={onBar}
+     initial={inBar}
      animate={stage===1
-       ?{x:'0vw',y:bendY,scale:1,rotate:d*3.2,rotateY:d*-11,opacity:1}
-       :onBar}
-     transition={stage===1
-       ?{duration:.95,delay:.08+Math.abs(d)*.07,ease:EASE,
-         opacity:{duration:.35,delay:.08+Math.abs(d)*.07,ease:'linear'}}
+       ?{x:'0vw',y:[('-'+rise+'vh'),bendY,(parseFloat(bendY)-1.6)+'vh',bendY],
+         scale:1,rotate:d*3.2,rotateY:d*-11,opacity:1}
        :stage>=2
-       ?{duration:.62,delay:(3-Math.abs(d))*.045,ease:MORPH,
-         opacity:{duration:.3,delay:(3-Math.abs(d))*.045+.32,ease:'linear'}}
+       ?{x:'0vw',y:'-115vh',scale:.92,rotate:d*5,rotateY:0,opacity:1}
+       :inBar}
+     transition={stage===1
+       ?{duration:.85,delay:.05+Math.abs(d)*.05,times:[0,.72,.88,1],ease:EASE,
+         opacity:{duration:.25,delay:.05+Math.abs(d)*.05,ease:'linear'}}
+       :stage>=2
+       ?{duration:.75,delay:order.current.indexOf(i)*.09,ease:[.55,0,.85,.45]}
        :{duration:0}}>
      <img src={p.cover} alt=""/></motion.figure>})}
   </div>
+  </div>
   <motion.div className="loader4-grain" initial={{opacity:0}}
    animate={{opacity:stage>=3?0:.045}} transition={{duration:.8,ease:EASE}}/>
- </div>}
+ </motion.div>}
 /* BytesPlatform mechanics: pill pair, dots morph to X, ellipse reveal, letter-roll, sub-lists */
 function Roll({text}){return <span className="roll" aria-label={text}>{text.split('').map((c,i)=>
  <span className="roll-c" key={i} style={{'--d':(i*16)+'ms'}}><span>{c===' '?'\u00a0':c}</span><span>{c===' '?'\u00a0':c}</span></span>)}</span>}
