@@ -52,13 +52,13 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .liquid::before{content:'';position:absolute;z-index:-1;left:var(--fx);top:var(--fy);
  width:var(--fd);height:var(--fd);border-radius:50%;background:var(--fill);
  transform:translate(-50%,-50%) scale(0);pointer-events:none;
- transition:transform .78s var(--ease) .09s}
+ transition:transform 1.05s var(--ease) .09s}
 @media(hover:hover) and (pointer:fine){
  .liquid:hover::before{transform:translate(-50%,-50%) scale(1);
-  transition:transform .68s var(--ease) 0s}}
+  transition:transform .95s var(--ease) .09s}}
 .liquid:focus-visible::before,.liquid:active::before{
  transform:translate(-50%,-50%) scale(1);
- transition:transform .68s var(--ease) 0s}
+ transition:transform .95s var(--ease) .09s}
 .btn.magnetic{will-change:transform;transition:color .3s,box-shadow .3s}
 .btn.magnetic .btn-label{will-change:transform}
 .btn.magnetic:active{transform:none}

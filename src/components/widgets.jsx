@@ -29,11 +29,11 @@ export function FillButton({children,href,variant='dark',magnetic=false}){
   if(!magnetic||!fine()||!ref.current)return
   const r=ref.current.getBoundingClientRect()
   const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2)
-  // Button leans toward the cursor; the label counter-leans a
-  // little, so the text travels less than the button. Depth,
-  // no layout shift, transforms only.
+  // Button leans toward the cursor and the label inside leans
+  // the same way, clearly visible, at about half the button's
+  // travel. Depth, no layout shift, transforms only.
   gsap.to(ref.current,{x:dx*.28,y:dy*.34,duration:.55,ease:'power3.out',overwrite:'auto'})
-  gsap.to(labelRef.current,{x:dx*-.1,y:dy*-.12,duration:.55,ease:'power3.out',overwrite:'auto'})
+  gsap.to(labelRef.current,{x:dx*.14,y:dy*.17,duration:.55,ease:'power3.out',overwrite:'auto'})
  }
  const onLeave=e=>{
   origin(e)
