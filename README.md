@@ -1,6 +1,6 @@
 # SparkPair — Studio Redesign (experiment)
 
-BytesPlatform-style experience rebuild of [sparkpair.dev](https://www.sparkpair.dev),
+Studio-level experience rebuild of [sparkpair.dev](https://www.sparkpair.dev),
 built in this repo (`razajp/experiment`) for review before it replaces the live site.
 Structure, feel and motion follow the reference pattern; all code, copy and imagery
 are SparkPair originals — services, 10 projects, founders, contact.
@@ -37,62 +37,43 @@ element responds to hover/tap.
 
 ## Experience
 
-- Preloader: clean minimal paper curtain — bolt mark draws itself, wordmark
-  letters fade in, thin progress line + small mono percent in the corner;
-  ~1.2s, then the single curtain lifts with a soft curved edge revealing the
-  composed hero. Repeat visits skip fast, reduced-motion skips entirely,
-  hard timeout so it can never stick
-- Nav: aligned to the same centered 80rem container gutter as the page
-  content (logo on the content's left edge, pills on its right edge, 20px
-  block padding); borderless at the top, soft translucent paper blur +
-  hairline once scrolled. Logo left; black START A PROJECT pill (orange
-  fill, arrow slides in, dot exits, label shifts) and light MENU pill whose
-  two dots rotate/split on hover and morph into an X with a fixed-width
-  Close label
-- Menu: full-page panel (whole viewport, square corners) opening by the same
-  ellipse clip-path from the top-right corner (600ms); Navigation label and
-  oversized links left on the content gutter, editorial meta column right
-  (tagline, email/phone, Karachi clock), staggered entrance,
-  staggered entrance, per-letter roll on hover, pill fill, diagonal arrow,
-  active link in orange with dot. Services and Work rows slide a sub-list in
-  from the right while the main list parallaxes out; back control returns.
-  Work sub-list opens that project's case modal; sub-lists are full-page too,
-  two columns on desktop. Bottom row spreads utility pills (Downloads, email),
-  Karachi clock and social circles, all on the site-wide liquid fill (below),
-  socials keeping their icon-drop. START pill fades out while open, CLOSE pill
-  stays on the navbar gutter. Esc/link close, focus trap + restore, toggle
-  ignored mid-animation, Lenis stop/start + body scroll lock
-- Buttons: one consistent system everywhere (hero/nav/menu/downloads/contact/
-  footer/modals) — cursor-origin liquid fill: the fill circle grows from the
-  exact point the cursor enters and shrinks back toward the point it leaves
-  (450ms), variants dark/orange/ghost-light/small; focus-visible fills from
-  centre, touch fills on tap, reduced-motion swaps instantly
-- Hero: minimal clean centred layout on plain paper — availability badge,
-  headline (fluid clamp to 6rem, Georgia-italic accent), subtext, two liquid
-  CTAs, one wide GarmentsOS PRO image (rounded-3xl, subtle shadow, small
-  caption), hairline stats row with count-up on view. Calm composed reveal
-  after the curtain: badge fade, headline lines mask up, subtext/buttons,
-  image clip/scale settle, stats — one gentle fade-up + headline-mask
-  language for section reveals site-wide, once each. No grid/ghost/line/
-  chip/panel/wordmark decoration, no cursor follower/trail, no WebGL
-- Manifesto word scrub; showreel panel that expands from an inset rounded
-  frame to full-bleed on scroll, cycling real product screenshots with a
-  Featured Work title reveal (no video asset — screenshots substitute)
-- Services: sticky pinned card stack, each card scaling/tilting as the next
-  covers it, alternating paper/ink/orange
-- Featured Work: pinned horizontal camera journey through the 10 projects
-  with progress bar and card tilt; click opens the case-study modal with
-  screenshot gallery. Mobile/reduced-motion: swipeable snap row, no pin.
-  GarmentsOS PRO Windows download highlight
-- Closing sheet: rounded-top paper sheet sliding over Work with process
-  (pinned horizontal on desktop), story with founder photos, team bio
-  modals, odometer stats, client voices (generic role attributions, no
-  invented names), product-name ticker, black contact card with local-only
-  validated email capture
-- Footer: giant SPARKPAIR letter-spread hover, live Karachi clock, back-to-top
-- No cursor follower. Accessibility: semantic landmarks, aria-expanded/modal,
-  focus trap + Esc in menu/modals, focus-visible outlines,
-  prefers-reduced-motion respected, no content permanently hidden
+Full rebuild (27 Dec 2026): one clean editorial system, no patch layers.
+Warm paper `#FAF9F6`, near-black ink, signature orange `#E8481F`, Inter +
+Geist Mono + Georgia italic accents. Flat only — no gradients, glow or
+glass; no cursor follower/trail; scrollbar hidden site-wide.
+
+- Loader "The Index": paper sheet, one huge word at a time in a fixed
+  masked slot (ERP. → APPS. → AUTOMATION. → SPARKPAIR., orange full-stop),
+  mono meta, tabular counter, hairline progress; the sheet lifts and the
+  hero rises underneath in the same gesture. Click skips, reduced-motion
+  skips entirely.
+- Topbar: brand, mono section links with orange underline sweep, Karachi
+  clock, liquid START A PROJECT pill, BytesPlatform MENU pill (dots morph
+  to X). Menu is a full-page ellipse reveal with per-letter roll links,
+  Services/Work sub-lists, editorial meta column, Esc to close.
+- Hero: giant SOFTWARE / THAT RUNS (outlined, live image chip inside the
+  headline) / THE *floor.* — masked line reveals, cursor depth parallax
+  (type against, stage tilts toward), GLSL stage cycling 4 real systems
+  with numbered thumbs, count-up stats (150+ / 8 yrs / 98%), velocity-
+  leaning ticker.
+- Manifesto: word-by-word scrub — registers/WhatsApp/memory patchwork vs
+  *one system*.
+- Signature "One lot, drawn": a lot card travels a drawn production line
+  (Order → Cutting → Stitching → QC → Packing) beside a live record
+  readout — the object is the explanation.
+- Services: dark chapter, six accordion rows, orange sweep on hover.
+- Work: Surya-style P.01–P.10 index, GLSL preview rides the pointer
+  (lens bulge + ripple + velocity RGB smear, never plain scale), tap a
+  row for gallery + deliverables + stack.
+- GarmentsOS PRO v1.0.1 flat-orange download chapter with parallax shot.
+- Studio: pinned horizontal process (desktop) with outlined numerals,
+  founder portraits (grayscale → colour, parallax in frame), bio expand.
+- Contact: giant LET'S *talk*↗, "I need…" service chips + mailto starter,
+  hello@sparkpair.dev / +92 316 5825495 / Karachi clock.
+- Footer: giant SPARKPAIR, letters lift on hover, parallax rise.
+- Motion: Lenis + GSAP ScrollTrigger on one ticker, masked section
+  heads, one reveal language, magnetic liquid buttons everywhere,
+  prefers-reduced-motion respected throughout.
 
 ## Notes
 
