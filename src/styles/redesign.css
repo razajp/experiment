@@ -42,8 +42,10 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .ticks li::before{content:'✓';position:absolute;left:0;color:var(--orange);font-weight:700}
 .gl-img{display:block;width:100%}
 
-/* buttons, magnetic lean + Ramos cursor-origin liquid fill */
-.magnetic{display:inline-block}
+/* buttons, one system everywhere: navbar, hero and contact share
+   size, type and hover. Primary is ink, secondary is a hairline
+   ghost, both fill liquid from the cursor. Nothing moves on
+   hover, no magnetic lean, no dot or arrow jumps. */
 .liquid{position:relative;isolation:isolate;overflow:hidden;
  --fill:var(--orange);--fx:50%;--fy:50%;--fd:320px}
 .liquid::before{content:'';position:absolute;z-index:-1;left:var(--fx);top:var(--fy);
@@ -54,20 +56,24 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
  .liquid:hover::before{transform:translate(-50%,-50%) scale(1)}}
 .liquid:focus-visible::before,.liquid:active::before{
  transform:translate(-50%,-50%) scale(1)}
-.btn{display:inline-flex;align-items:center;gap:.5rem;min-height:3.25rem;padding:0 1.75rem;
- border-radius:999px;font-weight:600;font-size:.9rem;white-space:nowrap;
- transition:color .3s,transform .2s}
-.btn:active{transform:scale(.96)}
-.btn-label{display:inline-flex;align-items:center;gap:.6rem}
-.btn-dark{background:var(--ink);color:var(--bg);--fill:var(--orange)}
-.btn-dark:hover{color:#fff}
-.btn-orange{background:var(--orange);color:#fff;--fill:var(--bg)}
-.btn-orange:hover{color:var(--ink)}
-.btn-ghost{background:transparent;color:var(--ink);
- box-shadow:inset 0 0 0 1.5px var(--ink);--fill:var(--ink)}
-.btn-ghost:hover{color:var(--bg)}
-.btn-light{background:var(--bg);color:var(--ink);--fill:var(--ink)}
-.btn-light:hover{color:var(--bg)}
+.btn,.pill{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+ height:2.75rem;padding:0 1.5rem;border-radius:999px;font-weight:600;
+ font-size:.9rem;letter-spacing:-.01em;white-space:nowrap;
+ transition:color .3s,box-shadow .3s,transform .2s}
+.btn:active,.pill:active{transform:scale(.98)}
+.btn:focus-visible,.pill:focus-visible{border-radius:999px}
+.btn-label{display:inline-flex;align-items:center;gap:.5rem}
+.btn-dark,.pill-dark{background:var(--ink);color:var(--bg);--fill:var(--orange)}
+.btn-dark:hover,.btn-dark:focus-visible,
+.pill-dark:hover,.pill-dark:focus-visible{color:#fff}
+.btn-ghost,.pill-menu{background:transparent;color:var(--ink);
+ box-shadow:inset 0 0 0 1px rgba(17,17,16,.28);--fill:var(--ink)}
+.btn-ghost:hover,.btn-ghost:focus-visible,
+.pill-menu:hover,.pill-menu:focus-visible{color:var(--bg);
+ box-shadow:inset 0 0 0 1px var(--ink)}
+/* primary on ink, contact and the open menu: paper, fills orange */
+.btn-light{background:var(--bg);color:var(--ink);--fill:var(--orange)}
+.btn-light:hover,.btn-light:focus-visible{color:#fff}
 
 /* loader, centre progress line, big counter bottom-right, nothing over */
 .loader{position:fixed;inset:0;z-index:200;color:var(--bg);overflow:hidden;cursor:pointer}
@@ -123,32 +129,27 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .topbar-nav a:hover{color:var(--ink)}
 .topbar-nav a:hover::after{transform:scaleX(1);transform-origin:left}
 .topbar-right{display:flex;align-items:center;gap:.5rem;justify-self:end}
-.pill{display:inline-flex;align-items:center;gap:.5rem;height:2.5rem;
- padding:0 1.5rem;border-radius:999px;font-weight:600;font-size:.875rem;
- letter-spacing:-.01em;white-space:nowrap;transition:background .3s,color .3s,box-shadow .3s}
-.pill-dark{background:var(--ink);color:var(--bg);--fill:var(--orange)}
-.pill-dark:hover{color:#fff}
+/* navbar pills use the shared .btn/.pill system above, only the
+   dot, the menu dots and the open-menu colours live here.
+   Dots change colour on hover, they never move. */
 .pill-dark .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);
- transition:transform .35s}
-.pill-dark:hover .dot{transform:translateX(4px) scale(1.4)}
-.pill-menu{background:transparent;color:var(--ink);
- box-shadow:inset 0 0 0 1px rgba(17,17,16,.24);
- min-width:7.4rem;justify-content:space-between}
-.pill-menu:hover{background:var(--ink);color:var(--bg);box-shadow:inset 0 0 0 1px var(--ink)}
-.pill-menu:hover .dots b{background:var(--bg)}
+ flex:none;transition:background .3s}
+.pill-dark:hover .dot,.pill-dark:focus-visible .dot{background:#fff}
+.pill-menu{min-width:7.4rem;justify-content:space-between}
+.pill-menu:hover .dots b,.pill-menu:focus-visible .dots b{background:var(--bg)}
 .pill-menu .dots{position:relative;width:14px;height:14px;flex:none}
 .pill-menu .dots b{position:absolute;top:50%;width:6px;height:6px;border-radius:50%;
- background:var(--ink);transition:transform .45s var(--ease),border-radius .3s,background .3s}
+ background:var(--ink);transition:transform .45s var(--ease),border-radius .3s,background .3s,width .3s}
 .pill-menu .dots b:first-child{left:0;transform:translateY(-50%)}
 .pill-menu .dots b:last-child{right:0;transform:translateY(-50%)}
-.pill-menu:hover .dots b:first-child{transform:translate(1px,-160%)}
-.pill-menu:hover .dots b:last-child{transform:translate(-1px,60%)}
-/* menu open: Close sits solid paper on the ink, X in orange */
+/* menu open on ink: Start and Close sit solid paper, fill orange */
 .topbar.menu-open .pill-menu{background:var(--bg);color:var(--ink);
- box-shadow:inset 0 0 0 1px var(--bg)}
+ box-shadow:inset 0 0 0 1px var(--bg);--fill:var(--orange)}
+.topbar.menu-open .pill-menu:hover,.topbar.menu-open .pill-menu:focus-visible{
+ color:#fff;box-shadow:inset 0 0 0 1px var(--orange)}
 .pill-menu.open .dots b{width:16px;height:2px;border-radius:2px;left:-1px;right:auto;
- background:var(--orange)}
-.pill-menu.open:hover .dots b{background:var(--orange)}
+ background:var(--ink)}
+.pill-menu.open:hover .dots b,.pill-menu.open:focus-visible .dots b{background:#fff}
 .pill-menu.open .dots b:first-child{transform:translateY(-50%) rotate(45deg)}
 .pill-menu.open .dots b:last-child{transform:translateY(-50%) rotate(-45deg)}
 
@@ -468,7 +469,6 @@ button:hover .roll-c>span{transform:translateY(-1.08em)}
  .topbar{padding:1rem var(--gutter);gap:1rem}
  .brand img{height:2.25rem}
  .pill-dark{display:none}
- .pill-menu{min-width:6.5rem;height:2.25rem;padding:0 1rem}
  .acc-head{grid-template-columns:2.4rem 1fr auto;gap:.9rem}
  .acc-body>*{margin-left:.6rem}
  .team{grid-template-columns:1fr}

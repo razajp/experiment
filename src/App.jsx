@@ -4,7 +4,7 @@ import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {motion,AnimatePresence,useScroll,useTransform,useMotionValue,useSpring} from 'framer-motion'
 import {services,projects,team,processSteps} from './data.js'
-import {FillButton,Arrow,reduced} from './components/widgets.jsx'
+import {FillButton,Arrow,reduced,liquidProps} from './components/widgets.jsx'
 import {GlImage} from './components/gl.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -168,10 +168,10 @@ function TopBar({ready}){
      <a key={l} href={h} onClick={()=>setOpen(false)}>{l}</a>)}
    </nav>
    <div className="topbar-right">
-    <a className="pill pill-dark liquid" href="#contact" onClick={()=>setOpen(false)}>
+    <a className="pill pill-dark liquid" href="#contact" {...liquidProps} onClick={()=>setOpen(false)}>
      <span className="btn-label">Start a project <i className="dot"/></span>
     </a>
-    <button className={'pill pill-menu'+(open?' open':'')} aria-expanded={open}
+    <button className={'pill pill-menu liquid'+(open?' open':'')} {...liquidProps} aria-expanded={open}
      aria-label={open?'Close menu':'Open menu'} onClick={()=>setOpen(!open)}>
      <span>{open?'Close':'Menu'}</span><i className="dots"><b/><b/></i>
     </button>
@@ -231,7 +231,7 @@ function Hero({ready}){
      The work behind the screen can be hard. Using it should feel easy.
     </motion.p>
     <motion.div className="hero-cta" {...fade(.68)}>
-     <FillButton href="#contact" variant="orange">Start a project <Arrow/></FillButton>
+     <FillButton href="#contact" variant="dark">Start a project <Arrow/></FillButton>
      <FillButton href="#services" variant="ghost">Explore services</FillButton>
     </motion.div>
    </div>
@@ -543,7 +543,7 @@ function Contact(){
      <textarea value={msg} onChange={e=>setMsg(e.target.value)} rows="3"
       placeholder="Tell us about your project or idea"
       aria-label="About your project"/>
-     <FillButton href={href} variant="orange">Send to hello@sparkpair.dev <Arrow/></FillButton>
+     <FillButton href={href} variant="light">Send to hello@sparkpair.dev <Arrow/></FillButton>
     </div>
     <div className="contact-meta" data-reveal>
      <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a>
