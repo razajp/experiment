@@ -4,7 +4,7 @@ import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {motion,AnimatePresence,useScroll,useTransform,useMotionValue,useSpring} from 'framer-motion'
 import {services,projects,team,processSteps} from './data.js'
-import {FillButton,Arrow,CountUp,reduced} from './components/widgets.jsx'
+import {FillButton,Arrow,reduced} from './components/widgets.jsx'
 import {GlImage} from './components/gl.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -190,104 +190,69 @@ function TopBar({ready}){
  </>
 }
 
-/* Hero — first look, no confusion: who SparkPair is, who it is for,
-   what it builds, one clear next step. Right side is a product
-   switcher the visitor controls; it auto-advances only while idle
-   and pauses on hover/focus so nothing moves under their cursor. */
-const heroShots=[projects[0],projects[1],projects[5],projects[2]]
+/* Hero — digital agency, services first. One positioning line,
+   one short pitch, two clear actions, and a quiet 01-04 service
+   index. No product screenshots, tabs or stats competing here;
+   work lives in its own section below. */
+const heroServices=[
+ ['01','Custom Software'],
+ ['02','ERP Systems'],
+ ['03','Web & Mobile Apps'],
+ ['04','Automation & AI'],
+]
 function Hero({ready}){
- const [idx,setIdx]=useState(0)
- const [paused,setPaused]=useState(false)
- const cardRef=useRef(null),quickRef=useRef(null)
- useEffect(()=>{
-  if(reduced()||paused||!ready)return
-  const i=setInterval(()=>setIdx(v=>(v+1)%heroShots.length),4200)
-  return ()=>clearInterval(i)
- },[paused,ready])
- /* subtle depth on the product card only — text never moves */
- const onParallax=e=>{
+ /* very subtle pointer depth on the headline only — a few px,
+    springed, so the type feels alive without ever confusing */
+ const mx=useMotionValue(0),my=useMotionValue(0)
+ const hx=useSpring(mx,{stiffness:45,damping:16})
+ const hy=useSpring(my,{stiffness:45,damping:16})
+ const onMove=e=>{
   if(reduced()||!matchMedia('(hover:hover) and (pointer:fine)').matches)return
-  if(!quickRef.current)quickRef.current={
-   x:gsap.quickTo(cardRef.current,'x',{duration:.8,ease:'power3'}),
-   y:gsap.quickTo(cardRef.current,'y',{duration:.8,ease:'power3'}),
-  }
-  const r=e.currentTarget.getBoundingClientRect()
-  quickRef.current.x(((e.clientX-r.left)/r.width-.5)*10)
-  quickRef.current.y(((e.clientY-r.top)/r.height-.5)*8)
+  mx.set((e.clientX/innerWidth-.5)*8)
+  my.set((e.clientY/innerHeight-.5)*5)
  }
- const offParallax=()=>{const q=quickRef.current;if(q){q.x(0);q.y(0)}}
- const p=heroShots[idx]
  const fade=delay=>({
-  initial:reduced()?false:{opacity:0,y:24},
+  initial:reduced()?false:{opacity:0,y:22},
   animate:ready?{opacity:1,y:0}:{},
-  transition:{duration:.8,delay,ease:EASE},
+  transition:{duration:.85,delay,ease:EASE},
  })
- return <section className="hero" id="top">
-  <div className="wrap hero-grid">
-   <div className="hero-copy">
-    <motion.p className="hero-eyebrow" {...fade(.15)}>
-     <i/>Software studio · Karachi, Pakistan
+ const line=delay=>({
+  initial:reduced()?false:{y:'112%'},
+  animate:ready?{y:'0%'}:{},
+  transition:{duration:1,delay,ease:EASE},
+ })
+ return <section className="hero" id="top" onPointerMove={onMove}
+  onPointerLeave={()=>{mx.set(0);my.set(0)}}>
+  <div className="wrap hero-in">
+   <motion.p className="hero-eyebrow" {...fade(.1)}>
+    <i/>Digital agency · Karachi, Pakistan
+   </motion.p>
+   <motion.h1 className="hero-title" style={{x:hx,y:hy}}
+    aria-label="We design and build software for growing businesses.">
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.18)}>We design &amp; build</motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.3)}>software for</motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.42)}>growing <em>businesses.</em></motion.span></span>
+   </motion.h1>
+   <div className="hero-row">
+    <motion.p className="hero-sub" {...fade(.58)}>
+     SparkPair crafts custom software, ERP systems, web &amp; mobile
+     apps and AI automation — built around how your business
+     actually runs, not how a template thinks it should.
     </motion.p>
-    <motion.h1 className="hero-title" {...fade(.25)}>
-     Software that runs your <em>factory floor.</em>
-    </motion.h1>
-    <motion.p className="hero-sub" {...fade(.38)}>
-     SparkPair builds custom ERP, apps and automation for garment
-     factories and growing businesses — orders, stock, production
-     and accounts in one system, instead of registers and Excel.
-    </motion.p>
-    <motion.div className="hero-cta" {...fade(.5)}>
+    <motion.div className="hero-cta" {...fade(.68)}>
      <FillButton href="#contact" variant="orange">Start a project <Arrow/></FillButton>
-     <FillButton href="#work" variant="ghost">See our work</FillButton>
-    </motion.div>
-    <motion.div className="hero-stats" {...fade(.62)}>
-     <div><strong><CountUp to={150} suffix="+"/></strong><span>Projects delivered</span></div>
-     <div><strong><CountUp to={8}/></strong><span>Years building</span></div>
-     <div><strong><CountUp to={98} suffix="%"/></strong><span>Client satisfaction</span></div>
+     <FillButton href="#services" variant="ghost">Explore services</FillButton>
     </motion.div>
    </div>
-   <motion.div className="hero-showcase" {...fade(.45)}
-    onPointerMove={onParallax} onPointerLeave={()=>{offParallax();setPaused(false)}}
-    onPointerEnter={()=>setPaused(true)}
-    onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)}>
-    <div className="hero-card" ref={cardRef}>
-     <div className="hero-card-bar">
-      <span className="hero-card-dots" aria-hidden="true"><i/><i/><i/></span>
-      <span>{p.name} — {p.cat}</span>
-     </div>
-     <div className="hero-card-img">
-      <AnimatePresence mode="wait">
-       <motion.img key={p.slug} src={p.shots[0]||p.cover}
-        alt={p.name+' — '+p.cat+' interface'}
-        initial={reduced()?false:{opacity:0,scale:1.04}}
-        animate={{opacity:1,scale:1}} exit={reduced()?{}:{opacity:0}}
-        transition={{duration:.55,ease:EASE}}/>
-      </AnimatePresence>
-     </div>
-     <div className="hero-card-foot">
-      <p>{p.desc}</p>
-      <a href="#work">View case <Arrow/></a>
-     </div>
-    </div>
-    <div className="hero-tabs" role="tablist" aria-label="Featured products">
-     {heroShots.map((s,i)=><button key={s.slug} role="tab"
-       aria-selected={i===idx} className={i===idx?'on':''}
-       onClick={()=>setIdx(i)}>
-      <span>{s.name}</span>
-      {i===idx&&!paused&&ready&&!reduced()&&
-       <motion.i key={'bar'+idx} className="hero-tab-bar"
-        initial={{scaleX:0}} animate={{scaleX:1}}
-        transition={{duration:4.2,ease:'linear'}}/>}
-     </button>)}
-    </div>
-   </motion.div>
+   <motion.nav className="hero-index" aria-label="Our services" {...fade(.82)}>
+    {heroServices.map(([n,t])=>
+     <a key={n} href="#services" className="hero-index-row">
+      <span className="hero-index-n">{n}</span>
+      <span className="hero-index-t">{t}</span>
+      <Arrow/>
+     </a>)}
+   </motion.nav>
   </div>
-  <motion.div className="wrap" {...fade(.75)}>
-   <ul className="hero-services" aria-label="What we build">
-    {['Garment ERP','Inventory & stock','Production tracking','POS & billing','Web & mobile apps','AI automation']
-     .map(w=><li key={w}>{w}</li>)}
-   </ul>
-  </motion.div>
  </section>
 }
 
