@@ -57,10 +57,11 @@ function Loader({onDone}){
     yoyo:true,repeat:1,ease:'sine.inOut',delay:2.62})
   },root)
   const layers=[['.loader4-centre',10,7],['.loader4-strip',-18,-9],
-   ['.loader4-flywrap',22,14],['.loader4-glow',-30,-20]].map(([sel,fx,fy])=>({
+   ['.loader4-flywrap',14,9],['.loader4-glow',-24,-16]].map(([sel,fx,fy])=>({
     x:gsap.quickTo(root.querySelector(sel),'x',{duration:.9,ease:'power3'}),
     y:gsap.quickTo(root.querySelector(sel),'y',{duration:.9,ease:'power3'}),fx,fy}))
-  const move=e=>{if(stageRef.current>=2)return
+  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches
+  const move=e=>{if(!fine||stageRef.current>=2)return
    const nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1
    layers.forEach(l=>{l.x(nx*l.fx);l.y(ny*l.fy)})}
   addEventListener('pointermove',move,{passive:true})
@@ -88,8 +89,6 @@ function Loader({onDone}){
   <motion.div className="loader4-glow" initial={{opacity:0}}
    animate={{opacity:stage>=3?0:stage===2?.32:.55}}
    transition={{duration:stage>=3?.7:1.1,ease:EASE}}/>
-  <motion.div className="loader4-grain" initial={{opacity:0}}
-   animate={{opacity:stage>=3?0:.05}} transition={{duration:.8,ease:EASE}}/>
   <motion.div className="loader4-seam" initial={{scaleX:0,opacity:0}}
    animate={stage>=3?{scaleX:1,opacity:[0,1,0]}:{scaleX:0,opacity:0}}
    transition={stage>=3?{duration:1.15,delay:.32,times:[0,.35,1],ease:MORPH}:{duration:0}}/>
@@ -115,15 +114,19 @@ function Loader({onDone}){
       initial={{scaleX:0}}
       animate={stage===0?{scaleX:[0,.125,.25,.375,.5,.625,.75,.875,1]}:{scaleX:1}}
       transition={stage===0?{duration:1.81,delay:.12,times:[0,.497,.569,.641,.713,.785,.856,.928,1],ease:MORPH}:{duration:.3}}/>
-    <motion.i className="loader4-spark" initial={{left:'0%',opacity:0}}
-      animate={stage===0?{left:['0%','12.5%','25%','37.5%','50%','62.5%','75%','87.5%','100%'],opacity:1}
-        :{left:'100%',opacity:0}}
-      transition={stage===0?{duration:1.81,delay:.12,times:[0,.497,.569,.641,.713,.785,.856,.928,1],ease:MORPH,
-        opacity:{duration:.3,delay:.12}}:{duration:.35,ease:EASE}}/>
     <motion.img src={`${import.meta.env.BASE_URL}images/spark-pair.png`} alt=""
       initial={{opacity:0,scale:.55}} animate={{opacity:stage===1?1:0,scale:stage===1?1:.55}}
       transition={{duration:stage===1?.7:.4,delay:stage===1?.1:0,ease:EASE}}/>
    </motion.div>
+   {/* spark rides the fill tip, stepping on each cover landing —
+       sibling of the mark so its glow is not clipped by the 2px bar */}
+   <motion.i className="loader4-spark"
+     initial={{left:'calc(50% - min(13rem,32vw))',opacity:0}}
+     animate={stage===0?{opacity:1,left:[0,1,2,3,4,5,6,7,8].map(i=>
+        `calc(50% - min(13rem,32vw) + min(${i*3.25}rem,${i*8}vw))`)}
+       :{left:'calc(50% + min(13rem,32vw))',opacity:0}}
+     transition={stage===0?{duration:1.81,delay:.12,times:[0,.497,.569,.641,.713,.785,.856,.928,1],ease:MORPH,
+       opacity:{duration:.3,delay:.12}}:{duration:.35,ease:EASE}}/>
    <div className="loader4-word" aria-hidden="true">
     {'SPARKPAIR'.split('').map((c,i)=><span key={i} className="lw4-mask">
      <motion.span style={{transformOrigin:'0% 100%'}}
@@ -155,6 +158,8 @@ function Loader({onDone}){
        :{duration:0}}>
      <img src={p.cover} alt=""/></motion.figure>})}
   </div>
+  <motion.div className="loader4-grain" initial={{opacity:0}}
+   animate={{opacity:stage>=3?0:.045}} transition={{duration:.8,ease:EASE}}/>
  </div>}
 /* BytesPlatform mechanics: pill pair, dots morph to X, ellipse reveal, letter-roll, sub-lists */
 function Roll({text}){return <span className="roll" aria-label={text}>{text.split('').map((c,i)=>
@@ -234,7 +239,7 @@ function Hero({ready}){
    <span className="h-mask"><motion.span style={{transformOrigin:'0% 100%'}}
     initial={reduced()?false:{y:'115%',rotate:1.4}} animate={ready?{y:0,rotate:0}:{}}
     transition={{duration:.85,delay:.3,ease:EASE}}>
-    THE <em className="floor-word" style={{backgroundImage:`url(${projects[0].cover})`}}>FLOOR.</em></motion.span></span></h1>
+    THE <em className="floor-word" style={{'--floor-img':`url(${projects[0].cover})`}}>FLOOR.</em></motion.span></span></h1>
   <div className="hero-grid hero-grid3">
    <motion.div className="hero-copy" initial={reduced()?false:{opacity:0,y:28}} animate={ready?{opacity:1,y:0}:{}} transition={{delay:.68,duration:.85,ease:EASE}}>
     <p className="hero-sub">SparkPair builds ERP, garment systems, apps and automation around how your business actually works — registers out, one system in.</p>
@@ -427,6 +432,16 @@ export default function App(){
    /* ticker leans with scroll velocity */
    const skew=gsap.quickTo('.ticker-track','skewX',{duration:.4,ease:'power3'})
    ScrollTrigger.create({onUpdate:self=>skew(gsap.utils.clamp(-7,7,self.getVelocity()/-260))})
+   /* alive, not loud: FLOOR. image slowly pans inside the letters,
+      index/service rows ripple in, contact arrow idles */
+   gsap.to('.floor-word',{backgroundPosition:'50% 62%',duration:7,
+    yoyo:true,repeat:-1,ease:'sine.inOut'})
+   ;[['.index','.index-row'],['.acc','.acc-row']].forEach(([box,row])=>{
+    gsap.from(row,{y:28,opacity:0,duration:.8,ease:'power3.out',stagger:.055,
+     immediateRender:false,
+     scrollTrigger:{trigger:box,start:'top 84%',once:true}})})
+   gsap.to('.contact-arrow',{x:6,y:-6,duration:1.6,yoyo:true,repeat:-1,
+    ease:'sine.inOut',display:'inline-block'})
    /* process: pinned horizontal story on desktop */
    mm.add('(min-width:1024px)',()=>{
     const track=document.querySelector('.process-track');if(!track)return
