@@ -344,3 +344,29 @@ button:hover .roll-c>span{transform:translateY(-1.12em)}
 .loader4-word{position:absolute;left:50%;top:calc(50% + 3.4rem);translate:-50% 0;margin-top:0;white-space:nowrap}
 .loader4-sub{position:absolute;left:50%;top:calc(50% + clamp(7.5rem,15vw,13rem));translate:-50% 0;margin-top:0;width:100%}
 @media(max-width:680px){.loader4-word{top:calc(50% + 3rem)}.loader4-sub{top:calc(50% + 7rem)}}
+
+/* Loader v5 richness */
+.loader4{background:radial-gradient(90rem 55rem at 50% 42%,#1B1A17 0%,#0A0A09 62%)}
+.loader4-ghost{position:absolute;left:50%;top:44%;translate:-50% -50%;font-size:clamp(9rem,30vw,30rem);
+ font-weight:800;letter-spacing:-.05em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(250,249,246,.5);
+ white-space:nowrap;pointer-events:none}
+.loader4-meta{position:absolute;font-family:var(--mono);font-size:.64rem;letter-spacing:.3em;color:rgba(250,249,246,.5)}
+.loader4-meta.tl{top:1.6rem;left:1.8rem}.loader4-meta.tr{top:1.6rem;right:1.8rem}
+.loader4-meta.bl{bottom:1.6rem;left:1.8rem;z-index:3}
+.loader4-count{position:absolute;right:1.8rem;bottom:.7rem;z-index:3;font-weight:800;
+ font-size:clamp(3.4rem,8vw,7rem);line-height:1;letter-spacing:-.04em;color:var(--bg);
+ font-variant-numeric:tabular-nums}
+.loader4-count i{font-style:normal;color:var(--orange);font-size:.42em;margin-left:.08em}
+.loader4-fill{background:var(--orange)}
+.loader4-mark{box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.loader4-word{font-size:clamp(3.2rem,12.5vw,11.5rem);transform-origin:center}
+.lw4-orange{color:var(--orange)}
+.loader4-strip{bottom:-3vh;gap:1.15rem;z-index:2}
+.loader4-strip figure{position:relative;width:clamp(10.5rem,21vw,19rem);border:1px solid rgba(250,249,246,.14)}
+.loader4-strip figcaption{position:absolute;left:.7rem;bottom:.55rem;font-family:var(--mono);
+ font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:#fff;
+ background:rgba(10,10,9,.72);padding:.28rem .5rem;border-radius:2rem}
+.loader4-edge{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--orange);
+ transform-origin:left;z-index:4}
+@media(max-width:680px){.loader4-meta.bl{display:none}.loader4-count{font-size:3rem}
+ .loader4-strip figure{width:46vw}.loader4-ghost{font-size:42vw}}
