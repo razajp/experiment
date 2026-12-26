@@ -38,7 +38,7 @@ function Loader({onDone}){
   mx.set((e.clientX/innerWidth-.5)*18);my.set((e.clientY/innerHeight-.5)*10)}
  useEffect(()=>{if(skip){onDone();return}
   let raf;const t0=performance.now(),DUR=1600
-  const tick=t=>{const k=Math.min(1,(t-t0)/DUR)
+  const tick=t=>{const k=Math.max(0,Math.min(1,(t-t0)/DUR))
    setCount(Math.round(100*(1-Math.pow(1-k,3))))
    setWord(Math.min(INDEX_WORDS.length-1,Math.floor(k*INDEX_WORDS.length)))
    if(k<1)raf=requestAnimationFrame(tick)}
