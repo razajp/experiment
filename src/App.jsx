@@ -17,53 +17,56 @@ function Clock(){const [t,setT]=useState('')
    same beat with the same ease, so page and loader move as one. */
 function Loader({onDone}){
  const skip=reduced()
- const [stage,setStage]=useState(skip?4:0),[gone,setGone]=useState(skip)
+ const [stage,setStage]=useState(skip?2:0),[gone,setGone]=useState(skip)
  useEffect(()=>{if(skip){onDone();return}
-  const timers=[setTimeout(()=>setStage(1),1500),setTimeout(()=>setStage(2),2300),
-   setTimeout(()=>{setStage(3);onDone()},3000),setTimeout(()=>setGone(true),3920)]
+  /* one timeline: covers land 1.02s..1.93s (fill steps on each landing),
+     logo+word together at 2.0s, curtain+hero together at 3.05s */
+  const timers=[setTimeout(()=>setStage(1),2000),
+   setTimeout(()=>{setStage(2);onDone()},3050),setTimeout(()=>setGone(true),4180)]
   return ()=>timers.forEach(clearTimeout)},[])
  if(gone)return null
  const covers=projects.slice(0,7),fly=projects.slice(0,8)
+ const CURTAIN={duration:1.05,ease:[.76,0,.24,1]}
  return <motion.div className="loader4" aria-hidden="true"
-   animate={{y:stage>=3?'-100%':0}} transition={{duration:.85,ease:[.76,0,.24,1]}}>
-  {stage===0&&<div className="loader4-flywrap">{fly.map((p,i)=>{
+   animate={{y:stage>=2?'-100%':0}} transition={CURTAIN}>
+  <div className="loader4-flywrap">{fly.map((p,i)=>{
    const fromLeft=i%2===0
    return <motion.figure key={p.slug} className="loader4-fly"
-    initial={{x:fromLeft?'-46vw':'46vw',y:(i%3-1)*13+'vh',scale:1,rotate:fromLeft?-6:6,opacity:0}}
-    animate={{x:[fromLeft?'-46vw':'46vw',fromLeft?'-14vw':'14vw','0vw'],
-      y:[(i%3-1)*13+'vh',(i%3-1)*4+'vh','0vh'],scale:[1,.72,.1],
-      rotate:[fromLeft?-6:6,fromLeft?-2:2,0],opacity:[0,1,0]}}
-    transition={{duration:.62,delay:.12+i*.15,times:[0,.72,1],ease:[.65,0,.35,1]}}>
-    <img src={p.cover} alt=""/></motion.figure>})}</div>}
+    initial={{x:fromLeft?'-52vw':'52vw',y:(i%3-1)*14+'vh',scale:1,rotate:fromLeft?-5:5,opacity:0}}
+    animate={{x:[fromLeft?'-52vw':'52vw',fromLeft?'-17vw':'17vw','0vw'],
+      y:[(i%3-1)*14+'vh',(i%3-1)*4+'vh','0vh'],scale:[1,.8,.06],
+      rotate:[fromLeft?-5:5,fromLeft?-1.5:1.5,0],opacity:[0,1,1,0]}}
+    transition={{duration:.9,delay:.12+i*.13,times:[0,.55,1],ease:[.22,1,.36,1],
+      opacity:{duration:.9,delay:.12+i*.13,times:[0,.16,.86,1],ease:'linear'}}}>
+    <img src={p.cover} alt=""/></motion.figure>})}</div>
   <motion.div className="loader4-centre"
-    animate={{y:stage>=3?110:0}} transition={{duration:.85,ease:[.76,0,.24,1]}}>
+    animate={{y:stage>=2?150:0,opacity:stage>=2?.35:1}} transition={CURTAIN}>
    <motion.div className="loader4-mark"
-     animate={stage===0?{width:'min(26rem,64vw)',height:2,borderRadius:2,backgroundColor:'rgba(250,249,246,.16)'}
-       :stage===1?{width:92,height:92,borderRadius:26,backgroundColor:'#FAF9F6'}
-       :{width:64,height:64,borderRadius:18,backgroundColor:'#FAF9F6',y:-14}}
-     transition={{duration:stage===1?.65:.55,ease:[.76,0,.24,1]}}>
-    {stage===0&&<motion.i className="loader4-fill"
+     animate={stage===0?{width:'min(26rem,64vw)',height:2,borderRadius:2}
+       :{width:92,height:92,borderRadius:26}}
+     transition={{duration:.75,ease:[.65,0,.35,1]}}>
+    <motion.i className="loader4-fill"
       initial={{scaleX:0}}
-      animate={{scaleX:[0,.125,.25,.375,.5,.625,.75,.875,1]}}
-      transition={{duration:1.32,delay:.12,times:[0,.14,.27,.4,.53,.66,.79,.9,1],ease:'easeOut'}}/>}
+      animate={stage===0?{scaleX:[0,.125,.25,.375,.5,.625,.75,.875,1]}:{scaleX:1}}
+      transition={stage===0?{duration:1.81,delay:.12,times:[0,.497,.569,.641,.713,.785,.856,.928,1],ease:[.65,0,.35,1]}:{duration:.3}}/>
     <motion.img src={`${import.meta.env.BASE_URL}images/spark-pair.png`} alt=""
-      initial={{opacity:0,scale:.4}} animate={{opacity:stage>=1?1:0,scale:stage>=1?1:.4}}
-      transition={{duration:.5,delay:stage===1?.18:0,ease:EASE}}/>
+      initial={{opacity:0,scale:.55}} animate={{opacity:stage>=1?1:0,scale:stage>=1?1:.55}}
+      transition={{duration:.7,delay:stage===1?.1:0,ease:EASE}}/>
    </motion.div>
    <div className="loader4-word" aria-hidden="true">
     {'SPARKPAIR'.split('').map((c,i)=><span key={i} className="lw4-mask">
      <motion.span initial={{y:'115%'}} animate={{y:stage>=1?0:'115%'}}
-       transition={{duration:.75,delay:stage===1?.18+i*.04:0,ease:[.22,1,.36,1]}}>{c}</motion.span>
+       transition={{duration:.85,delay:stage===1?.1+i*.035:0,ease:EASE}}>{c}</motion.span>
     </span>)}
    </div>
    <motion.p className="loader4-sub" initial={{opacity:0,y:10}}
      animate={{opacity:stage>=1?1:0,y:stage>=1?0:10}}
-     transition={{duration:.6,delay:stage===1?.55:0,ease:EASE}}>SOFTWARE THAT RUNS THE FLOOR — KARACHI</motion.p>
+     transition={{duration:.7,delay:stage===1?.5:0,ease:EASE}}>SOFTWARE THAT RUNS THE FLOOR — KARACHI</motion.p>
   </motion.div>
   <motion.div className="loader4-strip"
-    initial={{opacity:0,x:'14vw',y:60}}
-    animate={stage>=3?{opacity:1,x:'-10vw',y:70}:stage>=2?{opacity:1,x:'-10vw',y:0}:{opacity:0,x:'14vw',y:60}}
-    transition={{duration:stage>=3?.85:1.5,ease:stage>=3?[.76,0,.24,1]:[.22,1,.36,1]}}>
+    initial={{opacity:0,x:'10vw',y:80}}
+    animate={stage>=2?{opacity:1,x:'-14vw',y:90}:stage>=1?{opacity:1,x:'-8vw',y:0}:{opacity:0,x:'10vw',y:80}}
+    transition={stage>=2?CURTAIN:{duration:1.15,delay:stage===1?.25:0,ease:EASE}}>
    {covers.map((p,i)=>{const d=i-3;return <figure key={p.slug}
      style={{transform:`translateY(${Math.abs(d)*Math.abs(d)*9}px) rotate(${d*3.2}deg) rotateY(${d*-11}deg)`}}>
      <img src={p.cover} alt=""/></figure>})}
@@ -126,17 +129,17 @@ function Hero({ready}){
  useEffect(()=>{if(reduced())return;const i=setInterval(()=>setIdx(v=>(v+1)%heroShots.length),3400);return ()=>clearInterval(i)},[])
  const p=heroShots[idx]
  const line=(text,i,cls)=><span className="h-mask" key={i}><motion.span className={cls}
-  initial={{y:'112%'}} animate={ready?{y:0}:{}} transition={{delay:.1+i*.09,duration:.9,ease:[.76,0,.24,1]}}>{text}</motion.span></span>
+  initial={{y:'112%'}} animate={ready?{y:0}:{}} transition={{delay:.12+i*.08,duration:1.05,ease:[.76,0,.24,1]}}>{text}</motion.span></span>
  return <section className="hero hero3" id="top" ref={ref}>
   <div className="hero-top">
    <p className="kicker"><i/>Available for new projects — Karachi, Pakistan</p>
    <span className="hero-index">Info — ERP · Apps · Automation</span>
   </div>
   <h1 className="hero-type">{line('SOFTWARE',0)}{line('THAT RUNS',1,'outline')}
-   <span className="h-mask"><motion.span initial={{y:'112%'}} animate={ready?{y:0}:{}} transition={{delay:.28,duration:.9,ease:[.76,0,.24,1]}}>
+   <span className="h-mask"><motion.span initial={{y:'112%'}} animate={ready?{y:0}:{}} transition={{delay:.28,duration:1.05,ease:[.76,0,.24,1]}}>
     THE <em className="floor-word" style={{backgroundImage:`url(${projects[0].cover})`}}>FLOOR.</em></motion.span></span></h1>
   <div className="hero-grid hero-grid3">
-   <motion.div className="hero-copy" initial={{opacity:0,y:26}} animate={ready?{opacity:1,y:0}:{}} transition={{delay:.5,duration:.8,ease:EASE}}>
+   <motion.div className="hero-copy" initial={{opacity:0,y:26}} animate={ready?{opacity:1,y:0}:{}} transition={{delay:.55,duration:.9,ease:EASE}}>
     <p className="hero-sub">SparkPair builds ERP, garment systems, apps and automation around how your business actually works — registers out, one system in.</p>
     <div className="hero-cta">
      <FillButton href="#work">See the work <Arrow/></FillButton>
@@ -147,7 +150,7 @@ function Hero({ready}){
       <div key={l}><strong><CountUp to={n} suffix={s}/></strong><span>{l}</span></div>)}
     </div>
    </motion.div>
-   <motion.div className="hero-stage" style={{y:reduced()?0:yImg}} initial={{opacity:0,scale:.96}} animate={ready?{opacity:1,scale:1}:{}} transition={{delay:.35,duration:1,ease:EASE}}>
+   <motion.div className="hero-stage" style={{y:reduced()?0:yImg}} initial={{opacity:0,scale:.96}} animate={ready?{opacity:1,scale:1}:{}} transition={{delay:.45,duration:1.05,ease:EASE}}>
     <AnimatePresence mode="wait">
      <motion.figure key={p.slug} initial={{clipPath:'inset(0 0 100% 0)'}} animate={{clipPath:'inset(0 0 0% 0)'}} exit={{clipPath:'inset(100% 0 0 0)'}} transition={{duration:.65,ease:EASE}}>
       <img src={p.shots[0]||p.cover} alt={p.name+' interface'}/>
@@ -312,7 +315,7 @@ export default function App(){
    e.preventDefault();lenis.scrollTo(el,{offset:-70,duration:1.35})}
   document.addEventListener('click',anchor)
   return ()=>{document.removeEventListener('click',anchor);gsap.ticker.remove(raf);delete window.__sparkLenis;lenis.destroy()}},[])
- useEffect(()=>{if(!loaded)document.body.style.overflow='hidden';else if(!document.querySelector('.menu'))document.body.style.overflow=''
+ useEffect(()=>{if(!loaded){document.body.style.overflow='hidden';window.__sparkLenis?.stop()}else{window.__sparkLenis?.start();if(!document.querySelector('.menu'))document.body.style.overflow=''}
   if(!loaded||reduced()||!root.current)return
   const mm=gsap.matchMedia()
   const ctx=gsap.context(()=>{
