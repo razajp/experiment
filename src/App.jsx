@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react'
+import React,{useEffect,useMemo,useRef,useState} from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
@@ -29,12 +29,20 @@ function Loader({onDone}){
  const [count,setCount]=useState(skip?100:0)
  const [lift,setLift]=useState(skip)
  const [gone,setGone]=useState(skip)
+ /* reveal columns: half up, half down, order reshuffled every load */
+ const cols=useMemo(()=>{
+  const dirs=[-1,-1,-1,1,1,1]
+  for(let i=dirs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[dirs[i],dirs[j]]=[dirs[j],dirs[i]]}
+  const order=[0,1,2,3,4,5]
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  return dirs.map((d,i)=>({d,delay:order[i]*.07}))
+ },[])
  const doneRef=useRef(false)
  const finish=()=>{
   if(doneRef.current)return
   doneRef.current=true
   setCount(100);setLift(true);onDone()
-  setTimeout(()=>setGone(true),1050)
+  setTimeout(()=>setGone(true),1400)
  }
  const mx=useMotionValue(0),my=useMotionValue(0)
  const lx=useSpring(mx,{stiffness:50,damping:18})
@@ -60,23 +68,26 @@ function Loader({onDone}){
   return ()=>{cancelAnimationFrame(raf);clearTimeout(timer)}
  },[])
  if(gone)return null
- return <motion.div className="loader" aria-hidden="true" onMouseMove={onMove} onClick={finish}
-   animate={{y:lift?'-100%':'0%'}}
-   transition={lift?{duration:.9,ease:[.76,0,.24,1]}:{duration:0}}>
-  <div className="loader-in">
+ return <div className="loader" aria-hidden="true" onMouseMove={onMove} onClick={finish}>
+  <div className="loader-cols">{cols.map((c,i)=>
+   <motion.span key={i} className="loader-col"
+    animate={{y:lift?(c.d<0?'-100%':'100%'):'0%'}}
+    transition={lift?{duration:.95,delay:c.delay,ease:[.76,0,.24,1]}:{duration:0}}/>)}</div>
+  <motion.div className="loader-in"
+   animate={{opacity:lift?0:1,y:lift?-14:0}}
+   transition={lift?{duration:.4,ease:[.76,0,.24,1]}:{duration:0}}>
    <header className="loader-top">
-    <span>SPARKPAIR<sup>®</sup></span><span>KARACHI, PK</span>
+    <img className="loader-logo" src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt=""/>
    </header>
    <motion.div className="loader-centre" style={{x:lx,y:ly}}>
     <div className="loader-line-meta"><span>LOADING</span><span>SOFTWARE STUDIO</span></div>
     <div className="loader-line"><i style={{width:count+'%'}}/></div>
    </motion.div>
    <footer className="loader-bottom">
-    <span className="loader-label">ERP · APPS · AUTOMATION</span>
     <motion.span className="loader-count" style={{x:cx,y:cy}}>{count}<i>%</i></motion.span>
    </footer>
-  </div>
- </motion.div>
+  </motion.div>
+ </div>
 }
 
 /* BytesPlatform menu mechanics: pill pair, dots morph to X,
@@ -157,9 +168,8 @@ function TopBar({ready}){
    initial={reduced()?false:{y:-28,opacity:0}}
    animate={ready?{y:0,opacity:1}:{}}
    transition={{delay:.35,duration:.95,ease:EASE}}>
-   <a href="#top" className="brand" onClick={()=>setOpen(false)}>
-    <img src={`${import.meta.env.BASE_URL}images/spark-pair.png`} alt=""/>
-    <span>SPARK<em>PAIR</em><sup>®</sup></span>
+   <a href="#top" className="brand" aria-label="SparkPair home" onClick={()=>setOpen(false)}>
+    <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair"/>
    </a>
    <nav className="topbar-nav" aria-label="Sections">
     {[['Work','#work'],['Services','#services'],['Studio','#studio']].map(([l,h])=>
