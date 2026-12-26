@@ -169,11 +169,11 @@ function TopBar({ready}){
    </nav>
    <div className="topbar-right">
     <a className="pill pill-dark liquid" href="#contact" {...liquidProps} onClick={()=>setOpen(false)}>
-     <span className="btn-label">Start a project <i className="dot"/></span>
+     <span className="btn-label"><Roll text="Start a project"/><i className="dot"/></span>
     </a>
     <button className={'pill pill-menu liquid'+(open?' open':'')} {...liquidProps} aria-expanded={open}
      aria-label={open?'Close menu':'Open menu'} onClick={()=>setOpen(!open)}>
-     <span>{open?'Close':'Menu'}</span><i className="dots"><b/><b/></i>
+     <Roll key={open?'close':'menu'} text={open?'Close':'Menu'}/><i className="dots"><b/><b/></i>
     </button>
    </div>
   </motion.header>
@@ -231,8 +231,8 @@ function Hero({ready}){
      The work behind the screen can be hard. Using it should feel easy.
     </motion.p>
     <motion.div className="hero-cta" {...fade(.68)}>
-     <FillButton href="#contact" variant="dark">Start a project <Arrow/></FillButton>
-     <FillButton href="#services" variant="ghost">Explore services</FillButton>
+     <FillButton href="#contact" variant="dark" magnetic>Start a project <Arrow/></FillButton>
+     <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
     </motion.div>
    </div>
    <motion.nav className="hero-index" aria-label="Our services" {...fade(.82)}>

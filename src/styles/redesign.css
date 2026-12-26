@@ -44,22 +44,28 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 
 /* buttons, one system everywhere: navbar, hero and contact share
    size, type and hover. Primary is ink, secondary is a hairline
-   ghost, both fill liquid from the cursor. Nothing moves on
-   hover, no magnetic lean, no dot or arrow jumps. */
+   ghost, both fill liquid from the cursor. The fill circle grows
+   slow on enter, and leaves a touch slower with a small delay.
+   Hero buttons also lean magnetic, text travelling less. */
 .liquid{position:relative;isolation:isolate;overflow:hidden;
  --fill:var(--orange);--fx:50%;--fy:50%;--fd:320px}
 .liquid::before{content:'';position:absolute;z-index:-1;left:var(--fx);top:var(--fy);
  width:var(--fd);height:var(--fd);border-radius:50%;background:var(--fill);
  transform:translate(-50%,-50%) scale(0);pointer-events:none;
- transition:transform .45s var(--ease)}
+ transition:transform .78s var(--ease) .09s}
 @media(hover:hover) and (pointer:fine){
- .liquid:hover::before{transform:translate(-50%,-50%) scale(1)}}
+ .liquid:hover::before{transform:translate(-50%,-50%) scale(1);
+  transition:transform .68s var(--ease) 0s}}
 .liquid:focus-visible::before,.liquid:active::before{
- transform:translate(-50%,-50%) scale(1)}
+ transform:translate(-50%,-50%) scale(1);
+ transition:transform .68s var(--ease) 0s}
+.btn.magnetic{will-change:transform;transition:color .3s,box-shadow .3s}
+.btn.magnetic .btn-label{will-change:transform}
+.btn.magnetic:active{transform:none}
 .btn,.pill{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
  height:2.75rem;padding:0 1.5rem;border-radius:999px;font-weight:600;
  font-size:.9rem;letter-spacing:-.01em;white-space:nowrap;
- transition:color .3s,box-shadow .3s,transform .2s}
+ transition:color .45s,box-shadow .45s,transform .2s}
 .btn:active,.pill:active{transform:scale(.98)}
 .btn:focus-visible,.pill:focus-visible{border-radius:999px}
 .btn-label{display:inline-flex;align-items:center;gap:.5rem}
@@ -178,10 +184,15 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .menu-links .menu-back{font-family:var(--mono);font-size:.8rem;letter-spacing:.2em;
  text-transform:uppercase;color:var(--orange)}
 .menu-sub{font-family:var(--mono);font-size:.85rem;color:var(--orange);letter-spacing:.1em}
-.roll{display:inline-flex;overflow:hidden}
-.roll-c{display:inline-flex;flex-direction:column;height:1.08em;overflow:hidden}
-.roll-c>span{transition:transform .44s var(--ease);transition-delay:var(--d)}
-button:hover .roll-c>span{transform:translateY(-1.08em)}
+.roll{display:inline-flex;overflow:hidden;--roll-h:1.08em}
+.roll-c{display:inline-flex;flex-direction:column;height:var(--roll-h);overflow:hidden}
+.roll-c>span{line-height:var(--roll-h);
+ transition:transform .44s var(--ease);transition-delay:var(--d)}
+button:hover .roll-c>span,a:hover .roll-c>span,
+a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
+ transform:translateY(calc(-1*var(--roll-h)))}
+/* button text roll, same action as menu links, sized for buttons */
+.btn .roll,.pill .roll{--roll-h:1.3em}
 .menu-meta{display:grid;align-content:end;gap:.5rem;font-weight:600;
  justify-self:end;width:min(20rem,100%)}
 .menu-tag{font-size:1.25rem;font-weight:650;letter-spacing:-.02em;line-height:1.3;

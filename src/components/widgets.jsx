@@ -13,9 +13,43 @@ const centre=e=>{const el=e.currentTarget,r=el.getBoundingClientRect()
 // Shared by every button on the site, navbar pills included,
 // so the hover fill behaves the same everywhere.
 export const liquidProps={onMouseEnter:origin,onMouseLeave:origin,onPointerDown:origin,onFocus:centre}
-export function FillButton({children,href,variant='dark'}){
- return <a href={href} {...liquidProps}
-  className={'btn liquid btn-'+variant}><span className="btn-label">{children}</span></a>}
+// Per-letter text roll, same action as the menu links: each letter
+// rolls up to its copy with a small stagger on hover.
+export function RollText({text}){
+ return <span className="roll" aria-hidden="true">{text.split('').map((c,i)=>
+  <span className="roll-c" key={i} style={{'--d':(i*14)+'ms'}}>
+   <span>{c===' '?' ':c}</span><span>{c===' '?' ':c}</span>
+  </span>)}</span>}
+export function FillButton({children,href,variant='dark',magnetic=false}){
+ const ref=useRef(null),labelRef=useRef(null)
+ const parts=React.Children.toArray(children)
+ const label=parts.filter(p=>typeof p==='string').join('').trim()
+ const fine=()=>!reduced()&&matchMedia('(hover:hover) and (pointer:fine)').matches
+ const onMove=e=>{
+  if(!magnetic||!fine()||!ref.current)return
+  const r=ref.current.getBoundingClientRect()
+  const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2)
+  // Button leans toward the cursor; the label counter-leans a
+  // little, so the text travels less than the button. Depth,
+  // no layout shift, transforms only.
+  gsap.to(ref.current,{x:dx*.28,y:dy*.34,duration:.55,ease:'power3.out',overwrite:'auto'})
+  gsap.to(labelRef.current,{x:dx*-.1,y:dy*-.12,duration:.55,ease:'power3.out',overwrite:'auto'})
+ }
+ const onLeave=e=>{
+  origin(e)
+  if(!magnetic||!ref.current)return
+  gsap.to([ref.current,labelRef.current],
+   {x:0,y:0,duration:.8,ease:'elastic.out(1,.45)',overwrite:'auto'})
+ }
+ return <a ref={ref} href={href} aria-label={label||undefined}
+  onMouseEnter={origin} onMouseLeave={onLeave} onMouseMove={onMove}
+  onPointerDown={origin} onFocus={centre}
+  className={'btn liquid btn-'+variant+(magnetic?' magnetic':'')}>
+  <span className="btn-label" ref={labelRef}>
+   {parts.map((p,i)=>typeof p==='string'
+    ?<RollText key={i} text={p.trim()}/>
+    :<React.Fragment key={i}>{p}</React.Fragment>)}
+  </span></a>}
 export function CountUp({to,suffix=''}){
  const ref=useRef(null),[v,setV]=useState(reduced()?to:0)
  useEffect(()=>{if(reduced())return;const obj={n:0};let tween
