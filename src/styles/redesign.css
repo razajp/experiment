@@ -318,7 +318,9 @@ button:hover .roll-c>span{transform:translateY(-1.12em)}
  .footer{padding-bottom:1rem}
 }
 /* ---- Surya-style loader: line -> logo -> wordmark -> bending covers ---- */
-.loader4{position:fixed;inset:0;z-index:300;background:#0A0A09;color:var(--bg);overflow:hidden}
+.loader4{position:fixed;inset:0;z-index:300;color:var(--bg);overflow:hidden}
+.loader4-half{position:absolute;left:0;right:0;height:50.5%;background:#0A0A09;will-change:transform}
+.loader4-half.top{top:0}.loader4-half.bottom{bottom:0}
 .loader4-centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:16vh}
 .loader4-mark{position:relative;display:grid;place-items:center;overflow:hidden;flex:none}
 .loader4-fill{position:absolute;inset:0;background:var(--bg);transform-origin:left}
@@ -359,8 +361,5 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 .loader4,.loader4-centre,.loader4-strip,.loader4-fly,.loader4-mark{will-change:transform}
 .loader4-mark{background:rgba(250,249,246,.16)}
 
-/* page reveal mirrors loader: black collapses from edges into centre
-   (covers flew edges->centre), vertical seam, hero converges sideways */
-.loader4{will-change:clip-path}
-.loader4-seam{position:fixed;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;z-index:301;
- background:var(--orange,#E8481F);transform-origin:center;pointer-events:none}
+/* page reveal continues loader: logo morphs back into the bar, bar
+   stretches full width, black halves part along that line (see App.jsx) */
