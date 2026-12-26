@@ -45,7 +45,7 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 /* buttons, one system everywhere: navbar, hero and contact share
    size, type and hover. Primary is ink, secondary is a hairline
    ghost, both fill liquid from the cursor. The fill circle starts
-   slow and grows through the whole hover, then leaves faster.
+   at the same speed in and out.
    Hero buttons also lean magnetic, text travelling less. */
 .liquid{position:relative;isolation:isolate;overflow:hidden;
  --fill:var(--orange);--fx:50%;--fy:50%;--fd:320px}
@@ -55,10 +55,10 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
  transition:transform .55s cubic-bezier(.4,0,.2,1)}
 @media(hover:hover) and (pointer:fine){
  .liquid:hover::before{transform:translate(-50%,-50%) scale(1.3);
-  transition:transform 1.1s cubic-bezier(.65,0,.35,1) .09s}}
+  transition:transform .55s cubic-bezier(.4,0,.2,1)}}
 .liquid:focus-visible::before,.liquid:active::before{
  transform:translate(-50%,-50%) scale(1.3);
- transition:transform 1.1s cubic-bezier(.65,0,.35,1) .09s}
+ transition:transform .55s cubic-bezier(.4,0,.2,1)}
 .btn.magnetic{will-change:transform;transition:color .5s cubic-bezier(.4,0,.2,1),box-shadow .5s}
 .btn.magnetic .btn-label{will-change:transform}
 .btn.magnetic:active{transform:none}
@@ -69,8 +69,8 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .btn:active,.pill:active{transform:scale(.98)}
 .btn:focus-visible,.pill:focus-visible{border-radius:999px}
 .btn-label{display:inline-flex;align-items:center;gap:.5rem}
-.btn:hover,.pill:hover{transition:color .9s cubic-bezier(.65,0,.35,1) .15s,box-shadow .9s cubic-bezier(.65,0,.35,1) .15s,transform .2s}
-.btn.magnetic:hover{transition:color .9s cubic-bezier(.65,0,.35,1) .15s,box-shadow .9s cubic-bezier(.65,0,.35,1) .15s}
+.btn:hover,.pill:hover{transition:color .55s cubic-bezier(.4,0,.2,1),box-shadow .55s cubic-bezier(.4,0,.2,1),transform .2s}
+.btn.magnetic:hover{transition:color .55s cubic-bezier(.4,0,.2,1),box-shadow .55s cubic-bezier(.4,0,.2,1)}
 .btn-dark,.pill-dark{background:var(--ink);color:var(--bg);--fill:var(--orange)}
 .btn-dark:hover,.btn-dark:focus-visible,
 .pill-dark:hover,.pill-dark:focus-visible{color:#fff}
