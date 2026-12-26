@@ -20,10 +20,10 @@ function Clock(){
  return <span className="clock">KHI {t} PKT</span>
 }
 
-/* Loader — professional, restrained: one centre progress line,
-   one big counter bottom-right. Subtle pointer parallax and
-   click-to-skip are the only interaction; the sheet lift is the
-   reveal, same beat and easing as the hero entrance. */
+/* Loader — professional, restrained: one centre progress line
+   spanning the shared grid, one big counter on the grid's
+   bottom-right. Click-to-skip is the only interaction; the
+   columns are the reveal, same beat as the hero entrance. */
 function Loader({onDone}){
  const skip=reduced()
  const [count,setCount]=useState(skip?100:0)
@@ -44,16 +44,6 @@ function Loader({onDone}){
   setCount(100);setLift(true);onDone()
   setTimeout(()=>setGone(true),1400)
  }
- const mx=useMotionValue(0),my=useMotionValue(0)
- const lx=useSpring(mx,{stiffness:50,damping:18})
- const ly=useSpring(my,{stiffness:50,damping:18})
- const cx=useTransform(lx,v=>v*-.55)
- const cy=useTransform(ly,v=>v*-.55)
- const onMove=e=>{
-  if(lift)return
-  mx.set((e.clientX/innerWidth-.5)*10)
-  my.set((e.clientY/innerHeight-.5)*6)
- }
  useEffect(()=>{
   if(skip){onDone();return}
   let raf
@@ -68,7 +58,7 @@ function Loader({onDone}){
   return ()=>{cancelAnimationFrame(raf);clearTimeout(timer)}
  },[])
  if(gone)return null
- return <div className="loader" aria-hidden="true" onMouseMove={onMove} onClick={finish}>
+ return <div className="loader" aria-hidden="true" onClick={finish}>
   <div className="loader-cols">{cols.map((c,i)=>
    <motion.span key={i} className="loader-col"
     animate={{y:lift?(c.d<0?'-100%':'100%'):'0%'}}
@@ -79,12 +69,12 @@ function Loader({onDone}){
    <header className="loader-top">
     <img className="loader-logo" src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt=""/>
    </header>
-   <motion.div className="loader-centre" style={{x:lx,y:ly}}>
+   <div className="loader-centre">
     <div className="loader-line-meta"><span>LOADING</span><span>SOFTWARE STUDIO</span></div>
     <div className="loader-line"><i style={{width:count+'%'}}/></div>
-   </motion.div>
+   </div>
    <footer className="loader-bottom">
-    <motion.span className="loader-count" style={{x:cx,y:cy}}>{count}<i>%</i></motion.span>
+    <span className="loader-count">{count}<i>%</i></span>
    </footer>
   </motion.div>
  </div>
@@ -128,8 +118,10 @@ function Menu({open,setOpen}){
       initial={{opacity:0,x:40}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-60}}
       transition={{duration:.45,ease:EASE}}>
      {main.map(([label,href])=><button key={label} onClick={()=>go(href)}><Roll text={label}/><Arrow/></button>)}
-     <button onClick={()=>setView('services')}><Roll text="All services"/><span className="menu-sub">06 →</span></button>
-     <button onClick={()=>setView('work')}><Roll text="All work"/><span className="menu-sub">10 →</span></button>
+     <div className="menu-subnav">
+      <button onClick={()=>setView('services')}>All services <span>06 →</span></button>
+      <button onClick={()=>setView('work')}>All work <span>10 →</span></button>
+     </div>
     </motion.nav>}
     {view!=='main'&&<motion.nav key={view} className="menu-links small"
       initial={{opacity:0,x:60}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-40}}
@@ -230,7 +222,7 @@ function Hero({ready}){
     aria-label="We design and build software for growing businesses.">
     <span className="hero-line" aria-hidden="true"><motion.span {...line(.18)}>We design &amp; build</motion.span></span>
     <span className="hero-line" aria-hidden="true"><motion.span {...line(.3)}>software for</motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.42)}>growing <em>businesses.</em></motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.42)}>growing <span className="hero-accent">businesses.</span></motion.span></span>
    </motion.h1>
    <div className="hero-row">
     <motion.p className="hero-sub" {...fade(.58)}>
