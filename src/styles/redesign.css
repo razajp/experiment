@@ -44,31 +44,33 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 
 /* buttons, one system everywhere: navbar, hero and contact share
    size, type and hover. Primary is ink, secondary is a hairline
-   ghost, both fill liquid from the cursor. The fill circle grows
-   slow on enter, and leaves a touch slower with a small delay.
+   ghost, both fill liquid from the cursor. The fill circle starts
+   slow and grows through the whole hover, then leaves faster.
    Hero buttons also lean magnetic, text travelling less. */
 .liquid{position:relative;isolation:isolate;overflow:hidden;
  --fill:var(--orange);--fx:50%;--fy:50%;--fd:320px}
 .liquid::before{content:'';position:absolute;z-index:-1;left:var(--fx);top:var(--fy);
  width:var(--fd);height:var(--fd);border-radius:50%;background:var(--fill);
  transform:translate(-50%,-50%) scale(0);pointer-events:none;
- transition:transform 1.05s var(--ease) .09s}
+ transition:transform .55s cubic-bezier(.4,0,.2,1)}
 @media(hover:hover) and (pointer:fine){
- .liquid:hover::before{transform:translate(-50%,-50%) scale(1);
-  transition:transform .95s var(--ease) .09s}}
+ .liquid:hover::before{transform:translate(-50%,-50%) scale(1.3);
+  transition:transform 1.1s cubic-bezier(.65,0,.35,1) .09s}}
 .liquid:focus-visible::before,.liquid:active::before{
- transform:translate(-50%,-50%) scale(1);
- transition:transform .95s var(--ease) .09s}
-.btn.magnetic{will-change:transform;transition:color .3s,box-shadow .3s}
+ transform:translate(-50%,-50%) scale(1.3);
+ transition:transform 1.1s cubic-bezier(.65,0,.35,1) .09s}
+.btn.magnetic{will-change:transform;transition:color .5s cubic-bezier(.4,0,.2,1),box-shadow .5s}
 .btn.magnetic .btn-label{will-change:transform}
 .btn.magnetic:active{transform:none}
 .btn,.pill{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
  height:2.75rem;padding:0 1.5rem;border-radius:999px;font-weight:600;
  font-size:.9rem;letter-spacing:-.01em;white-space:nowrap;
- transition:color .45s,box-shadow .45s,transform .2s}
+ transition:color .5s cubic-bezier(.4,0,.2,1),box-shadow .5s,transform .2s}
 .btn:active,.pill:active{transform:scale(.98)}
 .btn:focus-visible,.pill:focus-visible{border-radius:999px}
 .btn-label{display:inline-flex;align-items:center;gap:.5rem}
+.btn:hover,.pill:hover{transition:color .9s cubic-bezier(.65,0,.35,1) .15s,box-shadow .9s cubic-bezier(.65,0,.35,1) .15s,transform .2s}
+.btn.magnetic:hover{transition:color .9s cubic-bezier(.65,0,.35,1) .15s,box-shadow .9s cubic-bezier(.65,0,.35,1) .15s}
 .btn-dark,.pill-dark{background:var(--ink);color:var(--bg);--fill:var(--orange)}
 .btn-dark:hover,.btn-dark:focus-visible,
 .pill-dark:hover,.pill-dark:focus-visible{color:#fff}

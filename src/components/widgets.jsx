@@ -6,10 +6,10 @@ export const reduced=()=>typeof window!=='undefined'&&window.matchMedia('(prefer
 const origin=e=>{const el=e.currentTarget,r=el.getBoundingClientRect()
  el.style.setProperty('--fx',((e.clientX-r.left)/r.width*100)+'%')
  el.style.setProperty('--fy',((e.clientY-r.top)/r.height*100)+'%')
- el.style.setProperty('--fd',(Math.hypot(r.width,r.height)*2.2)+'px')}
+ el.style.setProperty('--fd',(Math.hypot(r.width,r.height)*1.7)+'px')}
 const centre=e=>{const el=e.currentTarget,r=el.getBoundingClientRect()
  el.style.setProperty('--fx','50%');el.style.setProperty('--fy','50%')
- el.style.setProperty('--fd',(Math.hypot(r.width,r.height)*2.2)+'px')}
+ el.style.setProperty('--fd',(Math.hypot(r.width,r.height)*1.7)+'px')}
 // Shared by every button on the site, navbar pills included,
 // so the hover fill behaves the same everywhere.
 export const liquidProps={onMouseEnter:origin,onMouseLeave:origin,onPointerDown:origin,onFocus:centre}
