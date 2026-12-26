@@ -172,11 +172,10 @@ function TopBar({ready}){
     <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair"/>
    </a>
    <nav className="topbar-nav" aria-label="Sections">
-    {[['Work','#work'],['Services','#services'],['Studio','#studio']].map(([l,h])=>
+    {[['Services','#services'],['Work','#work'],['Studio','#studio'],['Contact','#contact']].map(([l,h])=>
      <a key={l} href={h} onClick={()=>setOpen(false)}>{l}</a>)}
    </nav>
    <div className="topbar-right">
-    <span className="topbar-clock"><Clock/></span>
     <a className="pill pill-dark liquid" href="#contact" onClick={()=>setOpen(false)}>
      <span className="btn-label">Start a project <i className="dot"/></span>
     </a>
