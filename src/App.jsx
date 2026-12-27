@@ -72,9 +72,12 @@ function Loader({assets,minTime,onDone}){
     ]).catch(()=>{})
    :Promise.resolve())
   fonts.then(()=>{if(!cancelled)bump()})
+  let tick=null
   const finish=()=>{
    if(cancelled||finished)return
    finished=true
+   if(tick)clearInterval(tick)
+   shown=100;target=100
    setCount(100);setLift(true)
    /* Page animations start while a little reveal is left:
       columns take .95s plus up to .275s stagger, and the
@@ -83,13 +86,26 @@ function Loader({assets,minTime,onDone}){
    timers.push(setTimeout(()=>{if(!cancelled)onDone()},skip?220:780))
    timers.push(setTimeout(()=>{if(!cancelled)setGone(true)},skip?320:1280))
   }
-  const tick=setInterval(()=>{
-   shown+=Math.max(1,Math.round((target-shown)*.35))
-   if(shown>target)shown=target
-   setCount(shown)
-   if(done>=total&&performance.now()-t0>=minTime)finish()
-  },50)
-  const timeout=setTimeout(finish,4200)
+  /* Monotonic only: target never drops, shown never drops,
+     and the reveal waits until the counter has visibly
+     rolled to a true 100. Assets plus minimum time unlock
+     100; the timeout unlocks it too, but still rolls there
+     before lifting, so it never jumps or goes backwards. */
+  let unlocked=false
+  tick=setInterval(()=>{
+   if(!unlocked&&done>=total&&performance.now()-t0>=minTime){
+    unlocked=true;target=100
+   }
+   if(shown<target){
+    shown=Math.min(target,shown+Math.max(1,Math.ceil((target-shown)*.3)))
+    setCount(shown)
+   }
+   if(unlocked&&shown>=100)finish()
+  },40)
+  const timeout=setTimeout(()=>{
+   if(cancelled||finished)return
+   unlocked=true;target=100
+  },4200)
   return ()=>{cancelled=true;clearInterval(tick);clearTimeout(timeout);timers.forEach(clearTimeout)}
  },[])
  if(gone)return null
@@ -113,7 +129,15 @@ function Loader({assets,minTime,onDone}){
     <div className="loader-line"><i style={{width:count+'%'}}/></div>
    </div>
    <footer className="loader-bottom">
-    <span className="loader-count">{count}<i>%</i></span>
+    <span className="loader-count" aria-label={count+' percent'}>
+     {String(count).padStart(3,'0').split('').map((d,i)=>
+      <span className="odo" key={i} aria-hidden="true">
+       <span className="odo-track" style={{'--d':Number(d)}}>
+        {[0,1,2,3,4,5,6,7,8,9].map(n=><span key={n}>{n}</span>)}
+       </span>
+      </span>)}
+     <i>%</i>
+    </span>
    </footer>
   </motion.div>
  </div>
@@ -998,7 +1022,8 @@ export default function App(){
    if(changed){
     setLoaded(false)
     setPageTurn(n=>n+1)
-    if(next){scrollTo(0,0);window.__sparkLenis?.scrollTo(0,{immediate:true})}
+    if(next||!location.hash||location.hash==='#top'){
+    scrollTo(0,0);window.__sparkLenis?.scrollTo(0,{immediate:true})}
    }
   }
   addEventListener('hashchange',onHash)
@@ -1009,7 +1034,9 @@ export default function App(){
    ?projects[route.index].name+' Case Study | SparkPair'
    :'SparkPair | Digital Agency for Websites, Apps and Software'
   if(!loaded)return
-  if(route){
+  if(route||!location.hash){
+   /* no anchor means top of page, even after a refresh
+      where the browser tried to restore a scroll offset */
    if(window.__sparkLenis)window.__sparkLenis.scrollTo(0,{immediate:true})
    else scrollTo(0,0)
   }else if(location.hash==='#top'){

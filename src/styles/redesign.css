@@ -122,10 +122,21 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
  font-family:var(--mono);font-size:.6875rem;letter-spacing:.18em;color:rgba(250,249,246,.55)}
 .loader-line-meta span:first-child{color:var(--bg)}
 .loader-line{position:relative;height:2px;background:rgba(250,249,246,.2)}
-.loader-line i{position:absolute;left:0;top:0;height:2px;background:var(--orange)}
+.loader-line i{position:absolute;left:0;top:0;height:2px;background:var(--orange);
+ transition:width .18s linear}
 .loader-bottom{display:flex;justify-content:flex-end;align-items:flex-end}
-.loader-count{font-weight:700;font-size:clamp(88px,15vw,168px);line-height:.82;
+.loader-count{display:flex;align-items:flex-start;font-weight:700;
+ font-size:clamp(88px,15vw,168px);line-height:.82;
  letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+/* odometer digits: always three, each column rolls upward
+   as its digit increases, so the count is felt moving */
+.odo{display:inline-block;height:.82em;overflow:hidden}
+.odo-track{display:flex;flex-direction:column;
+ transform:translateY(calc(var(--d,0)*-.82em));
+ transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.odo-track span{display:block;height:.82em;line-height:.82em}
+@media(prefers-reduced-motion:reduce){.odo-track{transition:none}
+ .loader-line i{transition:none}}
 .loader-count i{font-style:normal;color:var(--orange);font-size:.34em;letter-spacing:0;
  margin-left:.08em}
 @media(max-width:680px){
