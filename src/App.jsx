@@ -5,7 +5,6 @@ import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {motion,AnimatePresence,useMotionValue,useSpring} from 'framer-motion'
 import {services,projects,team,processSteps} from './data.js'
 import {FillButton,Arrow,reduced,liquidProps} from './components/widgets.jsx'
-import {GlImage} from './components/gl.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 const EASE=[.22,1,.36,1]
@@ -101,6 +100,8 @@ function Menu({open,setOpen}){
  },[open])
  const go=href=>{
   setOpen(false)
+  if(href.startsWith('#work/')){location.hash=href;return}
+  if(location.hash.startsWith('#work/')){location.hash=href;return}
   requestAnimationFrame(()=>{
    const el=document.querySelector(href)
    if(!el)return
@@ -132,7 +133,7 @@ function Menu({open,setOpen}){
      <button className="menu-back" onClick={()=>setView('main')}>← Back</button>
      {(view==='services'
        ?services.map(s=>[s.n+'  '+s.t,'#services'])
-       :projects.map((p,i)=>['P.'+pad(i+1)+'  '+p.name,'#work']))
+       :projects.map((p,i)=>['P.'+pad(i+1)+'  '+p.name,'#work/'+p.slug]))
       .map(([label,href])=><button key={label} onClick={()=>go(href)}><Roll text={label}/><Arrow/></button>)}
     </motion.nav>}
    </AnimatePresence>
@@ -394,73 +395,94 @@ function Services(){
  </section>
 }
 
-/* Surya index: P.01 rows, a GLSL preview rides the pointer,
-   a tap opens the work details, screens and features. */
-function ProjectDetail({p}){
- const [shot,setShot]=useState(0)
- const gallery=[p.cover,...p.shots]
- return <div className="index-detail">
-  <div className="detail-stage">
-   <GlImage src={gallery[shot]} alt={p.name+', '+p.cat+' screenshot'} className="detail-gl"/>
-   <div className="detail-thumbs">
-    {gallery.map((g,i)=><button key={g} aria-label={'Show '+p.name+' screenshot '+(i+1)}
-      aria-pressed={i===shot} className={i===shot?'on':''} onClick={()=>setShot(i)}>
-     <img src={g} alt={p.name+' screen preview '+(i+1)}/></button>)}
-   </div>
-  </div>
-  <div className="detail-copy">
-   <h3 className="detail-cat">{p.name}: {p.cat}</h3>
-   <p>{p.about}</p>
-   <ul className="ticks">{p.deliver.map(d=><li key={d}>{d}</li>)}</ul>
-   <ul className="chips">{p.stack.map(t=><li key={t}>{t}</li>)}</ul>
-  </div>
- </div>
-}
+/* Selected work: clean two column grid, real images only.
+   No pointer preview and no WebGL here, so scrolling stays
+   smooth. Each card opens its own case study page. */
 function Work(){
- const [hover,setHover]=useState(null)
- const [last,setLast]=useState(0)
- const [open,setOpen]=useState(0)
- const box=useRef(null)
- const mx=useMotionValue(0),my=useMotionValue(0)
- const sx=useSpring(mx,{stiffness:220,damping:26,mass:.5})
- const sy=useSpring(my,{stiffness:220,damping:26,mass:.5})
- const move=e=>{
-  const r=box.current.getBoundingClientRect()
-  mx.set(e.clientX-r.left);my.set(e.clientY-r.top)
- }
  return <section className="chapter" id="work">
   <div className="wrap">
    <SectionHead no="03" note="Selected work P.01 to P.10"
     title={<>Selected <em>work</em></>}/>
-   <p className="chapter-lede" data-parallax="16">See some products we have built. Hover to preview. Tap a row to see screens, features and tools used.</p>
-   <div className="index" ref={box} onMouseMove={move} onMouseLeave={()=>setHover(null)}>
-    <motion.div className="index-preview" style={{x:sx,y:sy}} aria-hidden="true"
-     animate={{opacity:hover===null?0:1,scale:hover===null?.9:1}}
-     transition={{duration:.35,ease:EASE}}>
-     <GlImage src={projects[hover??last].cover} alt="" className="preview-gl" strength={1.1}/>
-     <span>P.{pad((hover??last)+1)}: {projects[hover??last].name}</span>
-    </motion.div>
-    {projects.map((p,i)=><div className={'index-row'+(open===i?' on':'')} key={p.slug}>
-     <button className="index-head" aria-expanded={open===i}
-      onMouseEnter={()=>{if(matchMedia('(hover:hover)').matches){setHover(i);setLast(i)}}}
-      onClick={()=>setOpen(open===i?-1:i)}>
-      <span className="index-code">P.{pad(i+1)}</span>
-      <span className="index-name">{p.name}</span>
-      <span className="index-cat">{p.cat}</span>
-      <span className="index-metric">{p.metric}</span>
-      <Arrow/>
-     </button>
-     <AnimatePresence initial={false}>
-      {open===i&&<motion.div className="index-body"
-        initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}}
-        exit={{height:0,opacity:0}} transition={{duration:.55,ease:EASE}}>
-       <ProjectDetail p={p}/>
-      </motion.div>}
-     </AnimatePresence>
-    </div>)}
+   <p className="chapter-lede">See some products we have built. Open any project to read the full case study.</p>
+   <div className="work-grid">
+    {projects.map((p,i)=><a className="work-card" key={p.slug} href={'#work/'+p.slug}
+      aria-label={'Open '+p.name+' case study'}>
+     <span className="work-media">
+      <img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"/>
+      <span className="work-code">P.{pad(i+1)}</span>
+     </span>
+     <span className="work-body">
+      <span className="work-top"><strong>{p.name}</strong><Arrow/></span>
+      <span className="work-cat">{p.cat}</span>
+      <span className="work-desc">{p.desc}</span>
+      <span className="work-link">View case study</span>
+     </span>
+    </a>)}
    </div>
   </div>
  </section>
+}
+
+/* Case study page, one project per hash route, for example
+   #work/garmentsos-pro. Browser back returns to the grid. */
+function CaseStudy({p,index}){
+ const next=projects[(index+1)%projects.length]
+ const rise=delay=>({
+  initial:reduced()?false:{opacity:0,y:24},
+  animate:{opacity:1,y:0},
+  transition:{delay,duration:.7,ease:EASE},
+ })
+ return <main className="case">
+  <div className="wrap">
+   <motion.div {...rise(0)}>
+    <a className="case-back" href="#work">← All work</a>
+    <p className="case-code">P.{pad(index+1)} · Case study</p>
+    <h1 className="case-title">{p.name}</h1>
+    <p className="case-lede">{p.desc}</p>
+    <dl className="case-meta">
+     <div><dt>Category</dt><dd>{p.cat}</dd></div>
+     <div><dt>What we built</dt><dd>{p.deliver.join(', ')}</dd></div>
+     <div><dt>Tools</dt><dd>{p.stack.join(', ')}</dd></div>
+    </dl>
+   </motion.div>
+   <motion.figure className="case-cover" {...rise(.12)}>
+    <img src={p.cover} alt={p.name+', '+p.cat} decoding="async"/>
+   </motion.figure>
+   <div className="case-cols">
+    <section>
+     <h2>The problem</h2>
+     <p>{p.problem}</p>
+    </section>
+    <section>
+     <h2>What we built</h2>
+     <p>{p.about}</p>
+    </section>
+   </div>
+   <section className="case-features">
+    <h2>Key features</h2>
+    <ul className="ticks">{p.deliver.map(d=><li key={d}>{d}</li>)}</ul>
+    <ul className="chips">{p.stack.map(t=><li key={t}>{t}</li>)}</ul>
+   </section>
+   {p.shots.length>0&&<section className="case-gallery">
+    <h2>Screens</h2>
+    <div className="case-shots">
+     {p.shots.map((g,i)=><figure key={g}>
+      <img src={g} alt={p.name+' screen '+(i+1)} loading="lazy" decoding="async"/>
+     </figure>)}
+    </div>
+   </section>}
+   <a className="case-next" href={'#work/'+next.slug}>
+    <span>Next project</span>
+    <strong>{next.name} <Arrow/></strong>
+    <small>{next.cat}</small>
+   </a>
+   <div className="case-cta">
+    <h2>Want something like this?</h2>
+    <p>Tell us about your product. We will reply with clear next steps.</p>
+    <FillButton href="#contact" variant="accent">Start a project <Arrow/></FillButton>
+   </div>
+  </div>
+ </main>
 }
 
 function Studio(){
@@ -604,8 +626,38 @@ function Footer(){
  </footer>
 }
 
+const routeFromHash=()=>{
+ const m=location.hash.match(/^#work\/([a-z0-9-]+)$/)
+ const index=m?projects.findIndex(p=>p.slug===m[1]):-1
+ return index>=0?{slug:m[1],index}:null
+}
 export default function App(){
  const [loaded,setLoaded]=useState(false)
+ const [route,setRoute]=useState(routeFromHash)
+ useEffect(()=>{
+  const onHash=()=>setRoute(routeFromHash())
+  addEventListener('hashchange',onHash)
+  return ()=>removeEventListener('hashchange',onHash)
+ },[])
+ useEffect(()=>{
+  document.title=route
+   ?projects[route.index].name+' Case Study | SparkPair'
+   :'SparkPair | Digital Agency for Websites, Apps and Software'
+  if(!loaded)return
+  if(route){
+   if(window.__sparkLenis)window.__sparkLenis.scrollTo(0,{immediate:true})
+   else scrollTo(0,0)
+  }else if(location.hash==='#top'){
+   if(window.__sparkLenis)window.__sparkLenis.scrollTo(0,{duration:.8})
+   else scrollTo(0,0)
+  }else if(location.hash){
+   const el=document.querySelector(location.hash)
+   if(el)requestAnimationFrame(()=>{
+    if(window.__sparkLenis)window.__sparkLenis.scrollTo(el,{offset:-64,duration:.8})
+    else el.scrollIntoView()
+   })
+  }
+ },[route,loaded])
  const root=useRef(null)
  useEffect(()=>{
   if(reduced())return
@@ -618,9 +670,12 @@ export default function App(){
   const anchor=e=>{
    const a=e.target.closest('a[href^="#"]')
    if(!a)return
-   const el=document.querySelector(a.getAttribute('href'))
+   const href=a.getAttribute('href')
+   if(href.startsWith('#work/'))return
+   const el=document.querySelector(href)
    if(!el)return
    e.preventDefault()
+   if(location.hash.startsWith('#work/'))location.hash=href
    lenis.scrollTo(el,{offset:-64,duration:1.35})
   }
   document.addEventListener('click',anchor)
@@ -690,8 +745,8 @@ export default function App(){
      delay:(i%4)*.05,immediateRender:false,clearProps:'transform,opacity',
      scrollTrigger:{trigger:el,start:'top 92%',once:true}})
    })
-   gsap.utils.toArray('.index-row').forEach((el,i)=>{
-    gsap.from(el,{x:44*pAmt,opacity:0,duration:.8,ease:'power3.out',
+   gsap.utils.toArray('.work-card').forEach((el,i)=>{
+    gsap.from(el,{y:36*pAmt,opacity:0,duration:.8,ease:'power3.out',
      delay:(i%4)*.05,immediateRender:false,clearProps:'transform,opacity',
      scrollTrigger:{trigger:el,start:'top 92%',once:true}})
    })
@@ -739,20 +794,22 @@ export default function App(){
   },root)
   ScrollTrigger.refresh()
   return ()=>{ctx.revert();mm.revert()}
- },[loaded])
+ },[loaded,route])
  return <div ref={root} className="app">
   <Loader onDone={()=>setLoaded(true)}/>
   <TopBar ready={loaded}/>
-  <main>
-   <Hero ready={loaded}/>
-   <Manifesto/>
-   <Floor/>
-   <Services/>
-   <Work/>
-   <Studio/>
-   <Faq/>
-   <Contact/>
-  </main>
+  {route
+   ?<CaseStudy key={route.slug} p={projects[route.index]} index={route.index}/>
+   :<main>
+    <Hero ready={loaded}/>
+    <Manifesto/>
+    <Floor/>
+    <Services/>
+    <Work/>
+    <Studio/>
+    <Faq/>
+    <Contact/>
+   </main>}
   <Footer/>
  </div>
 }
