@@ -1033,15 +1033,21 @@ function Faq({ready}){
  const [open,setOpen]=useState(0)
  return <section className="chapter faq" id="faq">
   <div className="wrap">
-   <SectionHead no="05" note="Common questions" ready={ready}
-    title={[['Questions,'],['answered.',true]]}/>
+   <div className="faq-intro">
+    <SectionHead no="05" note="Common questions" ready={ready}
+     title={[['Questions,'],['answered.',true]]}/>
+    <WordsReveal as="p" className="faq-lede" ready={ready} delay={.16}
+     text="Short answers, in simple words. If your question is not here, send us a message and a founder will reply."/>
+   </div>
    <div className="faq-list">
     {faqs.map(([q,a],i)=>{
      const on=open===i
      return <div key={q} className={'faq-item'+(on?' on':'')}>
       <button className="faq-head" aria-expanded={on}
        onClick={()=>setOpen(on?-1:i)}>
-       <h3><Roll text={q}/></h3><span aria-hidden="true">+</span>
+       <span className="faq-n">{pad(i+1)}</span>
+       <h3><Roll text={q}/></h3>
+       <span className="faq-plus" aria-hidden="true">+</span>
       </button>
       <AnimatePresence initial={false}>
        {on&&<motion.div className="faq-body"
@@ -1065,17 +1071,27 @@ function Contact({ready}){
  const href='mailto:hello@sparkpair.dev?subject='+encodeURIComponent('New project: '+need)+
   '&body='+encodeURIComponent('Hello SparkPair,\n\nI need: '+need+'\n'+
    (name?'Name / business: '+name+'\n':'')+(msg?'\n'+msg+'\n':'')+'\nSent from sparkpair.dev')
- return <section className="chapter dark contact" id="contact">
+ return <section className="chapter contact" id="contact">
   <div className="wrap">
-   <p className="sec-tag light"><span>06</span>
-    <WordsReveal as="em" text="Start your project" ready={ready} delay={.08}/></p>
-   <h2 className="contact-title" data-parallax="24">
-    <LetterReveal parts={[["LET'S"],['talk',true]]} ready={ready} delay={.05} hover/>
-    <span className="contact-arrow">↗</span>
-   </h2>
-   <div className="contact-grid">
+   <div className="contact-panel">
+    <div className="contact-copy">
+     <p className="sec-tag"><span>06</span>
+      <WordsReveal as="em" text="Start your project" ready={ready} delay={.08}/></p>
+     <h2 className="contact-title">
+      <LetterReveal parts={[['Tell us what'],['to build.',true]]}
+       ready={ready} delay={.05} hover/>
+     </h2>
+     <WordsReveal as="p" className="contact-lede" ready={ready} delay={.16}
+      text="Pick what you need, write two lines about it, and send. We reply with clear next steps, not a long sales pitch."/>
+     <div className="contact-meta">
+      <a href="mailto:hello@sparkpair.dev"><span>Email</span>hello@sparkpair.dev</a>
+      <a href="tel:+923165825495"><span>Phone</span>+92 316 5825495</a>
+      <p><span>Where</span>Working worldwide</p>
+      <p><span>Time</span><Clock/></p>
+     </div>
+    </div>
     <div className="starter">
-     <p className="starter-label">I need…</p>
+     <p className="starter-label">I need</p>
      <div className="need-chips">
       {services.map(s=><button key={s.n} aria-pressed={need===s.t}
         className={need===s.t?'on':''} onClick={()=>setNeed(s.t)}>
@@ -1084,19 +1100,19 @@ function Contact({ready}){
         <span className="chip-label">{s.t}</span>
        </button>)}
      </div>
-     <input value={name} onChange={e=>setName(e.target.value)}
-      placeholder="Your name / business" aria-label="Your name or business"/>
-     <textarea value={msg} onChange={e=>setMsg(e.target.value)} rows="3"
-      placeholder="Tell us about your project or idea"
-      aria-label="About your project"/>
-     <FillButton href={href} variant="light">Send to hello@sparkpair.dev <Arrow/></FillButton>
-    </div>
-    <div className="contact-meta">
-     <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a>
-     <a href="tel:+923165825495">+92 316 5825495</a>
-     <span>Working worldwide</span>
-     <Clock/>
-     <p>Want to talk first? Send us a message. A founder will reply to you.</p>
+     <label className="starter-field">
+      <span>Your name / business</span>
+      <input value={name} onChange={e=>setName(e.target.value)}
+       placeholder="Your name / business" aria-label="Your name or business"/>
+     </label>
+     <label className="starter-field">
+      <span>About your project</span>
+      <textarea value={msg} onChange={e=>setMsg(e.target.value)} rows="4"
+       placeholder="What do you want to build?"
+       aria-label="About your project"/>
+     </label>
+     <FillButton href={href} variant="accent">Send to hello@sparkpair.dev <Arrow/></FillButton>
+     <p className="starter-note">This opens your email app. Nothing is sent until you press send there.</p>
     </div>
    </div>
   </div>
@@ -1105,13 +1121,40 @@ function Contact({ready}){
 
 function Footer(){
  return <footer className="footer">
-  <div className="wrap footer-row">
-   <span>© {new Date().getFullYear()} SparkPair</span>
-   <span>Hard work behind the screen, <em>easy for users.</em></span>
-   <nav className="footer-links" aria-label="Footer"><a href="#services">Services</a><a href="#work">Work</a><a href="#faq">Questions</a><a href="#contact">Contact</a><a href="#top">Back to top</a></nav>
-  </div>
-  <div className="footer-word" aria-hidden="true">
-   {'SPARKPAIR'.split('').map((c,i)=><span key={i} style={{'--d':(i*28)+'ms'}}>{c}</span>)}
+  <div className="wrap">
+   <div className="footer-grid">
+    <div className="footer-brand">
+     <a href="#top" aria-label="SparkPair home">
+      <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair logo"/>
+     </a>
+     <p>Hard work behind the screen, <em>easy for users.</em></p>
+     <span>Digital agency. Working worldwide.</span>
+    </div>
+    <nav className="footer-col" aria-label="Explore">
+     <span>Explore</span>
+     <a href="#approach">How we work</a>
+     <a href="#services">Services</a>
+     <a href="#work">Work</a>
+     <a href="#studio">Founders</a>
+     <a href="#faq">Questions</a>
+    </nav>
+    <div className="footer-col">
+     <span>Services</span>
+     {services.slice(0,5).map(s=><a key={s.n} href="#services">{s.t}</a>)}
+    </div>
+    <div className="footer-col">
+     <span>Contact</span>
+     <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a>
+     <a href="tel:+923165825495">+92 316 5825495</a>
+     <a href="#contact">Start a project</a>
+     <Clock/>
+    </div>
+   </div>
+   <div className="footer-bottom">
+    <span>© {new Date().getFullYear()} SparkPair. All rights reserved.</span>
+    <span>Websites, apps and business systems.</span>
+    <a href="#top">Back to top <Arrow/></a>
+   </div>
   </div>
  </footer>
 }
@@ -1243,17 +1286,10 @@ export default function App(){
      scrollTrigger:{trigger:el,start:'top 94%',once:true}})
    })
    /* contact rises as one block, form first, details after */
-   gsap.from('.contact .starter,.contact .contact-meta',
+   gsap.from('.contact .starter,.contact .contact-copy',
     {y:48,opacity:0,duration:.95,ease:'power3.out',stagger:.14,
      immediateRender:false,clearProps:'transform,opacity',
-     scrollTrigger:{trigger:'.contact-grid',start:'top 88%',once:true}})
-   gsap.to('.contact-arrow',{x:6,y:-6,duration:1.6,yoyo:true,repeat:-1,
-    ease:'sine.inOut',display:'inline-block'})
-   gsap.fromTo('.footer-word',{yPercent:36},{yPercent:0,ease:'none',
-    scrollTrigger:{trigger:'.footer',start:'top bottom',end:'bottom bottom',scrub:true}})
-   gsap.from('.footer-word span',{yPercent:60,opacity:0,duration:.8,
-    ease:'power3.out',stagger:.045,immediateRender:false,clearProps:'transform,opacity',
-    scrollTrigger:{trigger:'.footer-word',start:'top 96%',once:true}})
+     scrollTrigger:{trigger:'.contact-panel',start:'top 88%',once:true}})
   },root)
   ScrollTrigger.refresh()
   if(startsAtTop()&&preSetupScroll<=2&&scrollY!==0)forceTop()
