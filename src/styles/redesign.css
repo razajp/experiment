@@ -894,3 +894,26 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .case-thumbs button.on{border-color:var(--orange)}
 .lightbox-media{border:1px solid rgba(250,249,246,.22)}
 .case-next img{border:1px solid rgba(250,249,246,.18)}
+
+/* natural image ratio everywhere it matters: the image keeps
+   its own size ratio, containers take their height from the
+   image, nothing is cropped or stretched to a fixed frame.
+   Borders sit on the image box itself. */
+.work-media{aspect-ratio:auto;height:auto;background:transparent}
+.work-media-inner{height:auto}
+.work-media img{width:100%;height:auto;object-fit:contain}
+.case-cover{background:transparent}
+.case-cover img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+.case-shots figure{background:transparent}
+.case-shots img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+.case-screen{background:transparent;border:0;overflow:visible}
+.case-screen img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain;
+ background:transparent;border:1px solid rgba(250,249,246,.22);border-radius:1rem}
+.case-thumbs{align-items:start}
+.case-thumbs button{height:auto;background:transparent}
+.case-thumbs img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+.case-next img{height:auto;aspect-ratio:auto;object-fit:contain}
+.lightbox-media{background:transparent;border:0;overflow:visible}
+.lightbox img{width:auto;max-width:100%;height:auto;max-height:78vh;
+ margin-inline:auto;object-fit:contain;background:transparent;
+ border:1px solid rgba(250,249,246,.22);border-radius:1.1rem}
