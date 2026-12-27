@@ -708,7 +708,7 @@ function WorkCard({p,pos,ready}){
     transform and the cards read as static. Filter changes
     animate through enter and exit instead. */
  return <motion.a ref={ref}
-  className={'work-card'+(pos%4===0||pos%4===3?' wide':'')+(pos%2===1?' offset':'')}
+  className={'work-card slot-'+(pos%4)+(pos%4===0||pos%4===3?' wide':'')+(pos%2===1?' offset':'')}
   href={'#work/'+p.slug} aria-label={'Open '+p.name+' case study'}
   initial={reduced()?false:{opacity:0,y:56}}
   animate={show?{opacity:1,y:0}:{opacity:0,y:56}}
@@ -742,7 +742,7 @@ function Work({ready}){
  const [filter,setFilter]=useState('All work')
  const filters=['All work','Operations','Management','Customer facing']
  const shown=projects.map((p,i)=>({...p,i})).filter(p=>filter==='All work'||workGroups[p.slug]===filter)
- return <section className="chapter" id="work">
+ return <section className="chapter work-showcase" id="work">
   <div className="wrap">
    <SectionHead no="03" note="Selected work P.01 to P.10" ready={ready}
     title={[['Selected'],['work',true]]}/>
@@ -971,7 +971,7 @@ function CaseStudy({p,index,ready}){
    same people who sell the work are the people who build it. */
 function Founder({m,i,ready}){
  const [ref,show]=useShow(ready)
- return <motion.article ref={ref} className="founder"
+ return <motion.article ref={ref} className={'founder'+(i%2?' founder-alt':'')}
   initial={reduced()?false:{opacity:0,y:36}}
   animate={show?{opacity:1,y:0}:{opacity:0,y:36}}
   transition={{duration:.85,delay:i*.08,ease:EASE}}>
@@ -1032,7 +1032,7 @@ const faqs=[
 function Faq({ready}){
  const [open,setOpen]=useState(0)
  return <section className="chapter faq" id="faq">
-  <div className="wrap">
+  <div className="wrap faq-layout">
    <div className="faq-intro">
     <SectionHead no="05" note="Common questions" ready={ready}
      title={[['Questions,'],['answered.',true]]}/>
@@ -1122,6 +1122,11 @@ function Contact({ready}){
 function Footer(){
  return <footer className="footer">
   <div className="wrap">
+   <div className="footer-closing">
+    <p>SparkPair · Digital agency</p>
+    <h2>Complex work,<br/><em>made simple.</em></h2>
+    <a href="#contact">Start a project <Arrow/></a>
+   </div>
    <div className="footer-grid">
     <div className="footer-brand">
      <a href="#top" aria-label="SparkPair home">
