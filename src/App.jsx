@@ -531,20 +531,24 @@ function CaseStudy({p,index,ready}){
  return <main className="case">
   <div className="wrap">
    <motion.div {...rise(0)}>
-    <a className="case-back" href="#work">← All work</a>
-    <p className="case-code">P.{pad(index+1)} · Case study</p>
+    <div className="case-toprow">
+     <a className="case-back" href="#work">← All work</a>
+     <span className="case-status"><i/>Case study · P.{pad(index+1)}</span>
+    </div>
     <h1 className="case-title">{p.name}</h1>
     <p className="case-lede">{p.desc}</p>
    </motion.div>
-   <motion.dl className="case-meta" {...rise(.08)}>
-    <div><dt>Category</dt><dd>{p.cat}</dd></div>
-    <div><dt>What we built</dt><dd>{p.deliver.join(', ')}</dd></div>
-    <div><dt>Tools</dt><dd>{p.stack.join(', ')}</dd></div>
-    <a className="case-meta-cta" href="#contact">Start a project <Arrow/></a>
-   </motion.dl>
-   <motion.figure className="case-cover" {...rise(.14)}>
+   <motion.figure className="case-cover" {...rise(.12)}>
     <img src={p.cover} alt={p.name+', '+p.cat} decoding="async"/>
-    <figcaption>{p.name} · {p.metric}</figcaption>
+    <span className="case-cover-pill"><i/>{p.metric}</span>
+    <figcaption className="case-glass">
+     <dl className="case-glass-meta">
+      <div><dt>Category</dt><dd>{p.cat}</dd></div>
+      <div><dt>What we built</dt><dd>{p.deliver.join(', ')}</dd></div>
+      <div><dt>Tools</dt><dd>{p.stack.join(', ')}</dd></div>
+     </dl>
+     <a className="case-meta-cta" href="#contact">Start a project <Arrow/></a>
+    </figcaption>
    </motion.figure>
    <div className="case-cols">
     <section data-reveal>
