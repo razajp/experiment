@@ -208,13 +208,12 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
  background:var(--loader-menu-bg);color:var(--bg);
  border-radius:1.75rem;box-shadow:0 2rem 5rem rgba(17,17,16,.35);
  transform-origin:top right;display:flex;flex-direction:column}
-/* modal top row sits on the exact navbar coordinates: the
-   14px modal inset is subtracted from the navbar gutter and
-   top padding, so logo, Start a project and Close do not
-   move a single pixel when the menu opens */
+/* modal top row keeps the navbar x positions, with a clear
+   gap below the black box top edge so the logo and buttons
+   never look stuck to it */
 .menu-top{margin-inline:calc(var(--gutter) - .875rem);
  display:flex;align-items:center;justify-content:space-between;
- gap:1rem;height:2.75rem;margin-top:.125rem;padding:0}
+ gap:1rem;height:2.75rem;margin-top:1rem;padding:0}
 .menu-brand img{filter:invert(1) hue-rotate(180deg)}
 .menu-top-actions{display:flex;align-items:center;gap:.5rem}
 .menu-top .btn-light .dot{width:7px;height:7px;border-radius:50%;
@@ -228,7 +227,7 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
 .menu-top .pill-menu:hover .dots b{background:#fff}
 /* Menu content stays exactly where it was: label and links on
    the left, contact meta bottom right. */
-.menu-in{width:min(72rem,100%);margin-inline:auto;flex:1;padding:2rem 2.5rem 2.5rem;
+.menu-in{width:min(72rem,100%);margin-inline:auto;flex:1;padding:1.125rem 2.5rem 2.5rem;
  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(16rem,1fr);
  grid-template-areas:"label ." "links meta";
  column-gap:4rem;row-gap:1.25rem;align-content:space-between}
@@ -579,9 +578,9 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .floor-readout{order:2}
  .menu-backdrop{padding:.75rem}
  .menu{border-radius:1.5rem}
- .menu-top{margin-inline:calc(var(--gutter) - .75rem);margin-top:.25rem}
+ .menu-top{margin-inline:calc(var(--gutter) - .75rem);margin-top:.875rem}
  .menu-in{grid-template-columns:1fr;grid-template-areas:"label" "links" "meta";
-  padding:1.75rem 1.25rem 1.5rem;row-gap:1.75rem}
+  padding:1.125rem 1.25rem 1.5rem;row-gap:1.75rem}
  .menu-label{text-align:left;padding-right:0}
  .menu-links>button{justify-content:flex-start;text-align:left;padding-left:0}
  .menu-subnav{justify-content:flex-start;padding-left:0;padding-right:0}
