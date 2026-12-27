@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
-import {motion,AnimatePresence,useMotionValue,useSpring} from 'framer-motion'
+import {motion,AnimatePresence,useMotionValue,useSpring,useInView,animate} from 'framer-motion'
 import {services,projects,team,processSteps} from './data.js'
 import {FillButton,Arrow,reduced,liquidProps} from './components/widgets.jsx'
 
@@ -302,10 +302,34 @@ function Manifesto(){
     {text.split(' ').map((w,i)=><span key={i} aria-hidden="true"
       className={'m-word'+(hot.has(w.replace(/[^a-z]/gi,''))?' hot':'')}>{w} </span>)}
    </p>
+   <Stats/>
   </div>
  </section>
 }
 
+function Count({to,suffix}){
+ const ref=useRef(null),inView=useInView(ref,{once:true,margin:'-60px'})
+ const [n,setN]=useState(reduced()?to:0)
+ useEffect(()=>{
+  if(!inView||reduced())return
+  const c=animate(0,to,{duration:1.4,ease:[.22,1,.36,1],onUpdate:v=>setN(Math.round(v))})
+  return ()=>c.stop()
+ },[inView,to])
+ return <span ref={ref}>{n}{suffix}</span>
+}
+function Stats(){
+ const items=[[150,'+','Projects delivered'],[8,'','Services, one team'],[10,'','Products shown here'],[2,'','Founders you talk to']]
+ return <div className="stats">{items.map(([n,suf,label])=>
+  <div className="stat" key={label}><strong><Count to={n} suffix={suf}/></strong><span>{label}</span></div>)}
+ </div>
+}
+function Marquee(){
+ const words=['Websites','Web apps','Mobile apps','Ecommerce','Business systems','AI automation','UI/UX design','Growth support']
+ const row=[...words,...words]
+ return <div className="marquee" aria-hidden="true"><div className="marquee-track">
+  {row.map((w,i)=><span key={i}>{w}<i/></span>)}
+ </div></div>
+}
 function SectionHead({no,title,note,light}){
  return <div className={'sec-head'+(light?' light':'')}>
   <p className="sec-tag" data-reveal><span>{no}</span>{note&&<em>{note}</em>}</p>
@@ -422,38 +446,83 @@ function Services(){
  </section>
 }
 
-/* Selected work: clean two column grid, real images only.
-   No pointer preview and no WebGL here, so scrolling stays
-   smooth. Each card opens its own case study page. */
+/* Selected work: editorial grid, alternating rhythm, filter
+   chips with layout animation, real images only. */
+const workGroups={
+ 'garmentsos-pro':'Operations','textradeos':'Operations','garmentsos':'Operations',
+ 'embroideryos':'Operations','aquaflow':'Operations','novainvoice':'Management',
+ 'edusaas':'Management','ad-duha':'Management','equilibrium':'Management',
+ 'sidcup-family-golf':'Customer facing',
+}
 function Work(){
+ const [filter,setFilter]=useState('All work')
+ const filters=['All work','Operations','Management','Customer facing']
+ const shown=projects.map((p,i)=>({...p,i})).filter(p=>filter==='All work'||workGroups[p.slug]===filter)
  return <section className="chapter" id="work">
   <div className="wrap">
    <SectionHead no="03" note="Selected work P.01 to P.10"
     title={<>Selected <em>work</em></>}/>
-   <p className="chapter-lede">See some products we have built. Open any project to read the full case study.</p>
-   <div className="work-grid">
-    {projects.map((p,i)=><a className="work-card" key={p.slug} href={'#work/'+p.slug}
-      aria-label={'Open '+p.name+' case study'}>
+   <p className="chapter-lede">See some products we have built. Open any project to read the full case study and see the screens.</p>
+   <div className="work-filters" role="group" aria-label="Filter work">
+    {filters.map(f=><button key={f} aria-pressed={filter===f}
+      className={filter===f?'on':''} onClick={()=>setFilter(f)}>
+      {filter===f&&<motion.span className="work-filter-pill" layoutId="work-filter"
+       transition={reduced()?{duration:0}:{type:'spring',stiffness:420,damping:34,mass:.7}}/>}
+      <span>{f}</span>
+      <small>{f==='All work'?projects.length:projects.filter(p=>workGroups[p.slug]===f).length}</small>
+     </button>)}
+   </div>
+   <motion.div className="work-grid" layout>
+    <AnimatePresence mode="popLayout">
+    {shown.map((p,pos)=><motion.a layout key={p.slug}
+      className={'work-card'+(pos%4===0||pos%4===3?' wide':'')+(pos%2===1?' offset':'')}
+      href={'#work/'+p.slug} aria-label={'Open '+p.name+' case study'}
+      initial={reduced()?false:{opacity:0,y:28}}
+      whileInView={{opacity:1,y:0}} exit={{opacity:0,scale:.97}}
+      viewport={{once:true,margin:'-60px'}}
+      transition={{duration:.65,delay:(pos%2)*.08,ease:EASE}}>
      <span className="work-media">
       <img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"/>
-      <span className="work-code">P.{pad(i+1)}</span>
+      <span className="work-code">P.{pad(p.i+1)}</span>
+      <span className="work-metric">{p.metric}</span>
+      <span className="work-view">View case study <Arrow/></span>
      </span>
      <span className="work-body">
       <span className="work-top"><strong>{p.name}</strong><Arrow/></span>
-      <span className="work-cat">{p.cat}</span>
+      <span className="work-meta-row"><span className="work-cat">{p.cat}</span>
+       <span className="work-group">{workGroups[p.slug]}</span></span>
       <span className="work-desc">{p.desc}</span>
-      <span className="work-link">View case study</span>
      </span>
-    </a>)}
-   </div>
+    </motion.a>)}
+    </AnimatePresence>
+   </motion.div>
   </div>
  </section>
 }
 
 /* Case study page, one project per hash route, for example
-   #work/garmentsos-pro. Browser back returns to the grid. */
+   #work/garmentsos-pro. Browser back returns to the grid.
+   Screens are shown whole, never cropped, in a large viewer
+   with thumbnails and a lightbox. */
 function CaseStudy({p,index,ready}){
  const next=projects[(index+1)%projects.length]
+ const [shot,setShot]=useState(0)
+ const [zoom,setZoom]=useState(false)
+ const total=p.shots.length
+ const step=d=>setShot(v=>(v+d+total)%total)
+ useEffect(()=>{
+  if(!zoom)return
+  const prev=document.body.style.overflow
+  document.body.style.overflow='hidden'
+  window.__sparkLenis?.stop()
+  const key=e=>{
+   if(e.key==='Escape')setZoom(false)
+   if(e.key==='ArrowRight')step(1)
+   if(e.key==='ArrowLeft')step(-1)
+  }
+  addEventListener('keydown',key)
+  return ()=>{removeEventListener('keydown',key);document.body.style.overflow=prev;window.__sparkLenis?.start()}
+ },[zoom,total])
  const rise=delay=>({
   initial:reduced()?false:{opacity:0,y:24},
   animate:ready?{opacity:1,y:0}:{},
@@ -466,42 +535,75 @@ function CaseStudy({p,index,ready}){
     <p className="case-code">P.{pad(index+1)} · Case study</p>
     <h1 className="case-title">{p.name}</h1>
     <p className="case-lede">{p.desc}</p>
-    <dl className="case-meta">
-     <div><dt>Category</dt><dd>{p.cat}</dd></div>
-     <div><dt>What we built</dt><dd>{p.deliver.join(', ')}</dd></div>
-     <div><dt>Tools</dt><dd>{p.stack.join(', ')}</dd></div>
-    </dl>
    </motion.div>
-   <motion.figure className="case-cover" {...rise(.12)}>
+   <motion.dl className="case-meta" {...rise(.08)}>
+    <div><dt>Category</dt><dd>{p.cat}</dd></div>
+    <div><dt>What we built</dt><dd>{p.deliver.join(', ')}</dd></div>
+    <div><dt>Tools</dt><dd>{p.stack.join(', ')}</dd></div>
+    <a className="case-meta-cta" href="#contact">Start a project <Arrow/></a>
+   </motion.dl>
+   <motion.figure className="case-cover" {...rise(.14)}>
     <img src={p.cover} alt={p.name+', '+p.cat} decoding="async"/>
+    <figcaption>{p.name} · {p.metric}</figcaption>
    </motion.figure>
    <div className="case-cols">
-    <section>
-     <h2>The problem</h2>
+    <section data-reveal>
+     <p className="case-kicker">01 · The problem</p>
+     <h2>What was hard</h2>
      <p>{p.problem}</p>
     </section>
-    <section>
-     <h2>What we built</h2>
+    <section data-reveal>
+     <p className="case-kicker">02 · What we built</p>
+     <h2>What we made</h2>
      <p>{p.about}</p>
     </section>
    </div>
-   <section className="case-features">
-    <h2>Key features</h2>
-    <ul className="ticks">{p.deliver.map(d=><li key={d}>{d}</li>)}</ul>
+   <section className="case-features" data-reveal>
+    <p className="case-kicker">03 · Key features</p>
+    <h2>Inside the product</h2>
+    <ul className="ticks case-ticks">{p.deliver.map(d=><li key={d}>{d}</li>)}</ul>
     <ul className="chips">{p.stack.map(t=><li key={t}>{t}</li>)}</ul>
    </section>
-   {p.shots.length>0&&<section className="case-gallery">
-    <h2>Screens</h2>
-    <div className="case-shots">
-     {p.shots.map((g,i)=><figure key={g}>
-      <img src={g} alt={p.name+' screen '+(i+1)} loading="lazy" decoding="async"/>
-     </figure>)}
+   {total>0&&<section className="case-gallery">
+    <div className="case-gallery-head">
+     <div>
+      <p className="case-kicker">04 · Screens</p>
+      <h2>See it working</h2>
+     </div>
+     <p className="case-screen-count">Screen {pad(shot+1)} / {pad(total)}<span>Click a screen to zoom</span></p>
+    </div>
+    <div className="case-viewer">
+     <AnimatePresence mode="wait">
+      <motion.button key={shot} type="button" className="case-screen"
+       onClick={()=>setZoom(true)}
+       aria-label={'Zoom '+p.name+' screen '+(shot+1)}
+       initial={reduced()?false:{opacity:0,x:24}} animate={{opacity:1,x:0}}
+       exit={reduced()?{opacity:0}:{opacity:0,x:-24}}
+       transition={{duration:.4,ease:EASE}}>
+       <img src={p.shots[shot]} alt={p.name+' screen '+(shot+1)} decoding="async"/>
+       <span className="case-zoom">Zoom +</span>
+      </motion.button>
+     </AnimatePresence>
+     <div className="case-viewer-bar">
+      <button type="button" onClick={()=>step(-1)} aria-label="Previous screen">← Prev</button>
+      <span>{p.name} screen {shot+1} of {total}</span>
+      <button type="button" onClick={()=>step(1)} aria-label="Next screen">Next →</button>
+     </div>
+    </div>
+    <div className="case-thumbs" role="group" aria-label="Choose a screen">
+     {p.shots.map((g,i)=><button key={g} type="button"
+       className={i===shot?'on':''} aria-pressed={i===shot}
+       aria-label={'Show screen '+(i+1)} onClick={()=>setShot(i)}>
+      <img src={g} alt="" loading="lazy" decoding="async"/>
+      <span>{pad(i+1)}</span>
+     </button>)}
     </div>
    </section>}
    <a className="case-next" href={'#work/'+next.slug}>
-    <span>Next project</span>
+    <span>Next project · P.{pad((index+1)%projects.length+1)}</span>
     <strong>{next.name} <Arrow/></strong>
-    <small>{next.cat}</small>
+    <small>{next.cat} · {next.desc}</small>
+    <img src={next.cover} alt="" loading="lazy" decoding="async"/>
    </a>
    <div className="case-cta">
     <h2>Want something like this?</h2>
@@ -509,6 +611,24 @@ function CaseStudy({p,index,ready}){
     <FillButton href="#contact" variant="accent">Start a project <Arrow/></FillButton>
    </div>
   </div>
+  <AnimatePresence>{zoom&&<motion.div className="lightbox" role="dialog"
+    aria-modal="true" aria-label={p.name+' screen '+(shot+1)}
+    initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
+    transition={{duration:.3}} onClick={()=>setZoom(false)}>
+   <motion.figure initial={reduced()?false:{scale:.96,y:16}}
+     animate={{scale:1,y:0}} exit={reduced()?{opacity:0}:{scale:.97,y:10}}
+     transition={{duration:.4,ease:EASE}} onClick={e=>e.stopPropagation()}>
+    <img src={p.shots[shot]} alt={p.name+' screen '+(shot+1)}/>
+    <figcaption>
+     <span>{p.name} · Screen {shot+1} of {total}</span>
+     <span className="lightbox-actions">
+      <button type="button" onClick={()=>step(-1)} aria-label="Previous screen">←</button>
+      <button type="button" onClick={()=>step(1)} aria-label="Next screen">→</button>
+      <button type="button" onClick={()=>setZoom(false)} aria-label="Close zoom">Close ×</button>
+     </span>
+    </figcaption>
+   </motion.figure>
+  </motion.div>}</AnimatePresence>
  </main>
 }
 
@@ -785,11 +905,6 @@ export default function App(){
      delay:(i%4)*.05,immediateRender:false,clearProps:'transform,opacity',
      scrollTrigger:{trigger:el,start:'top 92%',once:true}})
    })
-   gsap.utils.toArray('.work-card').forEach((el,i)=>{
-    gsap.from(el,{y:36*pAmt,opacity:0,duration:.8,ease:'power3.out',
-     delay:(i%4)*.05,immediateRender:false,clearProps:'transform,opacity',
-     scrollTrigger:{trigger:el,start:'top 92%',once:true}})
-   })
    /* studio: founder photos clip open top to bottom, names
       fade up after, portrait drifts inside the frame */
    gsap.utils.toArray('.member').forEach(m=>{
@@ -821,6 +936,13 @@ export default function App(){
     ease:'sine.inOut',display:'inline-block'})
    gsap.fromTo('.footer-word',{yPercent:36},{yPercent:0,ease:'none',
     scrollTrigger:{trigger:'.footer',start:'top bottom',end:'bottom bottom',scrub:.6}})
+   gsap.utils.toArray('.case-cover img').forEach(img=>{
+    gsap.fromTo(img,{yPercent:-3,scale:1.07},{yPercent:3,scale:1.07,ease:'none',
+     scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:.6}})
+   })
+   gsap.from('.footer-word span',{yPercent:60,opacity:0,duration:.8,
+    ease:'power3.out',stagger:.045,immediateRender:false,clearProps:'transform,opacity',
+    scrollTrigger:{trigger:'.footer-word',start:'top 96%',once:true}})
    /* process: pinned horizontal story on desktop */
    mm.add('(min-width:1024px)',()=>{
     const track=document.querySelector('.process-track')
@@ -850,6 +972,7 @@ export default function App(){
    :<main>
     <Hero ready={loaded}/>
     <Manifesto/>
+    <Marquee/>
     <Floor/>
     <Services/>
     <Work/>
