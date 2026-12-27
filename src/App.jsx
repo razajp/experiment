@@ -67,7 +67,7 @@ function Loader({assets,minTime,onDone}){
      document.fonts.load('600 16px "Plus Jakarta Sans"'),
      document.fonts.load('italic 300 16px "Plus Jakarta Sans"'),
      document.fonts.load('400 16px "Plus Jakarta Sans"'),
-     document.fonts.load('400 12px "Geist Mono"'),
+     document.fonts.load('400 12px "IBM Plex Mono"'),
      document.fonts.ready,
     ]).catch(()=>{})
    :Promise.resolve())

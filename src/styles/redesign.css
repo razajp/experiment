@@ -7,7 +7,7 @@
  --grey:#6B6B66;--line:rgba(17,17,16,.14);--line-l:rgba(250,249,246,.18);
  --container:84rem;--pad:1.25rem;
  --gutter:max(var(--pad),calc((100vw - var(--container))/2 + var(--pad)));
- --sans:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace;
+ --sans:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
  --ease:cubic-bezier(.22,1,.36,1);
 }
 *{margin:0;padding:0;box-sizing:border-box}
