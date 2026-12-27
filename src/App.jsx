@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
-import {motion,AnimatePresence,useScroll,useTransform,useMotionValue,useSpring,useVelocity} from 'framer-motion'
+import {motion,AnimatePresence,useScroll,useTransform,useMotionValue,useSpring} from 'framer-motion'
 import {services,projects,team,processSteps} from './data.js'
 import {FillButton,Arrow,reduced,liquidProps} from './components/widgets.jsx'
 import {GlImage} from './components/gl.jsx'
@@ -35,7 +35,7 @@ function Loader({onDone}){
   for(let i=dirs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[dirs[i],dirs[j]]=[dirs[j],dirs[i]]}
   const order=[0,1,2,3,4,5]
   for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-  return dirs.map((d,i)=>({d,delay:order[i]*.06,gx:(Math.random()*14-7).toFixed(1)}))
+  return dirs.map((d,i)=>({d,delay:order[i]*.055}))
  },[])
  const doneRef=useRef(false)
  const finish=()=>{
@@ -60,13 +60,12 @@ function Loader({onDone}){
  if(gone)return null
  return <div className="loader" aria-hidden="true" onClick={finish}>
   <div className={'loader-cols'+(lift?' lifting':'')}>{cols.map((c,i)=>
-   <motion.span key={i} className="loader-col" style={{'--gx':c.gx+'px','--gd':c.delay+'s'}}
-    animate={lift?{
-     y:['0%',(c.d*42)+'%',(c.d*68)+'%',(c.d*100)+'%'],
-     x:[0,0,Number(c.gx),Number(c.gx)*-.6,0],
-     filter:['blur(0px)','blur(0px)','blur(5px)','blur(13px)'],
-    }:{y:'0%',x:0,filter:'blur(0px)'}}
-    transition={lift?{duration:1,delay:c.delay,times:[0,.46,.72,1],ease:[.76,0,.24,1]}:{duration:0}}/>)}</div>
+   <motion.span key={i} className="loader-col" style={{'--gd':c.delay+'s'}}
+    initial={{y:'0%'}}
+    animate={{y:lift?(c.d*101)+'%':'0%'}}
+    transition={lift?{duration:.95,delay:c.delay,ease:[.76,0,.24,1]}:{duration:0}}>
+    <i className="col-solid"/><i className="col-soft"/>
+   </motion.span>)}</div>
   <motion.div className="loader-in"
    animate={{opacity:lift?0:1,y:lift?-14:0}}
    transition={lift?{duration:.4,ease:[.76,0,.24,1]}:{duration:0}}>
@@ -146,13 +145,6 @@ function Menu({open,setOpen}){
    </aside>
   </div>
  </motion.div>}</AnimatePresence>
-}
-function ScrollProgress({ready}){
- const {scrollYProgress}=useScroll()
- const scaleX=useSpring(scrollYProgress,{stiffness:120,damping:28,mass:.4})
- if(reduced())return null
- return <motion.div className="scroll-progress" style={{scaleX}}
-  animate={{opacity:ready?1:0}} aria-hidden="true"/>
 }
 function TopBar({ready}){
  const [scrolled,setScrolled]=useState(false)
@@ -358,13 +350,13 @@ function Hero({ready}){
   my.set((e.clientY/innerHeight-.5)*5)
  }
  const fade=delay=>({
-  initial:reduced()?false:{opacity:0,y:26,filter:'blur(6px)'},
-  animate:ready?{opacity:1,y:0,filter:'blur(0px)'}:{},
+  initial:reduced()?false:{opacity:0,y:26},
+  animate:ready?{opacity:1,y:0}:{},
   transition:{duration:.9,delay,ease:EASE},
  })
  const line=delay=>({
-  initial:reduced()?false:{y:'114%',rotate:1.6,filter:'blur(5px)'},
-  animate:ready?{y:'0%',rotate:0,filter:'blur(0px)'}:{},
+  initial:reduced()?false:{y:'114%',rotate:1.6},
+  animate:ready?{y:'0%',rotate:0}:{},
   transition:{duration:1.05,delay,ease:EASE},
  })
  return <section className="hero" id="top" ref={heroRef} onPointerMove={onMove}
@@ -412,7 +404,7 @@ function Manifesto(){
  return <section className="manifesto">
   <div className="wrap">
    <p className="sec-tag" data-reveal><span>00</span> Our approach</p>
-   <p className="manifesto-text" aria-label={text}>
+   <p className="manifesto-text" data-parallax="20" aria-label={text}>
     {text.split(' ').map((w,i)=><span key={i} aria-hidden="true"
       className={'m-word'+(hot.has(w.replace(/[^a-z]/gi,''))?' hot':'')}>{w} </span>)}
    </p>
@@ -460,7 +452,7 @@ function Floor(){
   <div className="wrap">
    <SectionHead no="01" note="How we work. Tap a step"
     title={<>Hard work, <em>made easy.</em></>}/>
-   <div className="floor-board" data-reveal
+   <div className="floor-board"
     onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}>
     <div className="floor-main">
      <svg className="floor-svg" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
@@ -509,7 +501,7 @@ function Services(){
   <div className="wrap">
    <SectionHead no="02" note="Eight services, one team" light
     title={<>Our <em>services</em></>}/>
-   <p className="chapter-lede light" data-reveal>We plan, design, build, automate and support digital products. Open a service to learn more.</p>
+   <p className="chapter-lede light" data-parallax="16">We plan, design, build, automate and support digital products. Open a service to learn more.</p>
    <div className="acc">
     {services.map((s,i)=>{
      const on=open===i
@@ -566,9 +558,6 @@ function Work(){
  const mx=useMotionValue(0),my=useMotionValue(0)
  const sx=useSpring(mx,{stiffness:220,damping:26,mass:.5})
  const sy=useSpring(my,{stiffness:220,damping:26,mass:.5})
- const vx=useVelocity(sx)
- const tiltRaw=useTransform(vx,[-900,-250,0,250,900],[-4,-1.6,0,1.6,4])
- const tilt=useSpring(tiltRaw,{stiffness:160,damping:18,mass:.5})
  const move=e=>{
   const r=box.current.getBoundingClientRect()
   mx.set(e.clientX-r.left);my.set(e.clientY-r.top)
@@ -577,9 +566,9 @@ function Work(){
   <div className="wrap">
    <SectionHead no="03" note="Selected work P.01 to P.10"
     title={<>Selected <em>work</em></>}/>
-   <p className="chapter-lede" data-reveal>See some products we have built. Hover to preview. Tap a row to see screens, features and tools used.</p>
+   <p className="chapter-lede" data-parallax="16">See some products we have built. Hover to preview. Tap a row to see screens, features and tools used.</p>
    <div className="index" ref={box} onMouseMove={move} onMouseLeave={()=>setHover(null)}>
-    <motion.div className="index-preview" style={{x:sx,y:sy,rotate:reduced()?0:tilt}} aria-hidden="true"
+    <motion.div className="index-preview" style={{x:sx,y:sy}} aria-hidden="true"
      animate={{opacity:hover===null?0:1,scale:hover===null?.9:1}}
      transition={{duration:.35,ease:EASE}}>
      <GlImage src={projects[hover??last].cover} alt="" className="preview-gl" strength={1.1}/>
@@ -614,7 +603,7 @@ function Studio(){
   <div className="wrap">
    <SectionHead no="04" note="Meet the founders"
     title={<>Meet our <em>team</em></>}/>
-   <p className="chapter-lede" data-reveal>You talk to the same people who build your product. Here is how we work:</p>
+   <p className="chapter-lede" data-parallax="16">You talk to the same people who build your product. Here is how we work:</p>
   </div>
   <div className="process-pin">
    <div className="process-track">
@@ -631,7 +620,7 @@ function Studio(){
   </div>
   <div className="wrap">
    <div className="team">
-    {team.map((m,i)=><article className="member" key={m.name} data-reveal>
+    {team.map((m,i)=><article className="member" key={m.name}>
      <button className="member-photo" aria-expanded={open===i}
       onClick={()=>setOpen(open===i?null:i)}>
       <img src={m.photo} alt={m.name+', '+m.role+' at SparkPair'}/>
@@ -703,11 +692,11 @@ function Contact(){
  return <section className="chapter dark contact" id="contact">
   <div className="wrap">
    <p className="sec-tag light" data-reveal><span>06</span><em>Start your project</em></p>
-   <h2 className="contact-title" data-mask>
+   <h2 className="contact-title" data-mask data-parallax="24">
     <span>LET'S <em>talk</em><span className="contact-arrow">↗</span></span>
    </h2>
    <div className="contact-grid">
-    <div className="starter" data-reveal>
+    <div className="starter">
      <p className="starter-label">I need…</p>
      <div className="need-chips">
       {services.map(s=><button key={s.n} aria-pressed={need===s.t}
@@ -724,7 +713,7 @@ function Contact(){
       aria-label="About your project"/>
      <FillButton href={href} variant="light">Send to hello@sparkpair.dev <Arrow/></FillButton>
     </div>
-    <div className="contact-meta" data-reveal>
+    <div className="contact-meta">
      <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a>
      <a href="tel:+923165825495">+92 316 5825495</a>
      <span>Working worldwide</span>
@@ -787,38 +776,88 @@ export default function App(){
   if(!loaded||reduced()||!root.current)return
   const mm=gsap.matchMedia()
   const ctx=gsap.context(()=>{
-   /* one reveal language site-wide: rise + fade, once */
+   /* tags rise, heads mask up, each section then enters its
+      own way below, so scrolling keeps changing the motion */
    gsap.utils.toArray('[data-reveal]').forEach(el=>{
-    gsap.from(el,{y:36,opacity:0,duration:.95,ease:'power3.out',immediateRender:false,
+    gsap.from(el,{y:30,opacity:0,duration:.9,ease:'power3.out',immediateRender:false,
      scrollTrigger:{trigger:el,start:'top 88%',once:true}})
    })
-   /* section heads mask up like the loader word */
    gsap.utils.toArray('[data-mask] > span').forEach(el=>{
     gsap.from(el,{yPercent:112,rotate:1.2,duration:.9,ease:'power3.out',
      immediateRender:false,
      scrollTrigger:{trigger:el,start:'top 92%',once:true}})
    })
+   /* subtle text parallax on scroll, headings and ledes drift
+      a few px against the page, halved on small screens */
+   const pAmt=innerWidth<768?.5:1
+   gsap.utils.toArray('[data-parallax]').forEach(el=>{
+    const amt=Number(el.dataset.parallax||16)*pAmt
+    gsap.fromTo(el,{y:amt},{y:-amt,ease:'none',
+     scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:.6}})
+   })
+   gsap.utils.toArray('.sec-head').forEach(el=>{
+    gsap.fromTo(el,{y:12*pAmt},{y:-12*pAmt,ease:'none',
+     scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:.6}})
+   })
+   gsap.utils.toArray('.chapter-lede').forEach(el=>{
+    gsap.from(el,{opacity:0,duration:.9,ease:'power2.out',immediateRender:false,
+     scrollTrigger:{trigger:el,start:'top 90%',once:true}})
+   })
    /* manifesto: words light up as you read down the page */
    gsap.to('.m-word',{opacity:1,stagger:.06,ease:'none',
     scrollTrigger:{trigger:'.manifesto-text',start:'top 82%',end:'bottom 45%',scrub:.6}})
-   /* rows ripple in, contact arrow idles */
-   ;[['.index','.index-row'],['.acc','.acc-row']].forEach(([box,row])=>{
-    gsap.from(row,{y:28,opacity:0,duration:.8,ease:'power3.out',stagger:.05,
-     immediateRender:false,
-     scrollTrigger:{trigger:box,start:'top 84%',once:true}})
+   /* approach: board wipes open, nodes pop in order, readout
+      slides in from the side */
+   gsap.fromTo('.floor-board',{clipPath:'inset(0 0 100% 0)'},
+    {clipPath:'inset(0 0 0% 0)',duration:1.1,ease:'power3.inOut',clearProps:'clipPath',
+     scrollTrigger:{trigger:'.floor-board',start:'top 82%',once:true}})
+   gsap.from('.floor-nodes .node',{scale:.55,opacity:0,duration:.6,ease:'back.out(1.8)',
+    stagger:.09,delay:.35,immediateRender:false,clearProps:'transform,opacity',
+     scrollTrigger:{trigger:'.floor-board',start:'top 82%',once:true}})
+   gsap.from('.floor-readout',{x:36*pAmt,opacity:0,duration:.85,delay:.25,
+    ease:'power3.out',immediateRender:false,clearProps:'transform,opacity',
+     scrollTrigger:{trigger:'.floor-board',start:'top 82%',once:true}})
+   /* services rows stagger in from the left, work rows slide
+      in from the right, opposite directions on purpose */
+   gsap.utils.toArray('.acc-row').forEach((el,i)=>{
+    gsap.from(el,{x:-38*pAmt,opacity:0,duration:.8,ease:'power3.out',
+     delay:(i%4)*.05,immediateRender:false,clearProps:'transform,opacity',
+     scrollTrigger:{trigger:el,start:'top 92%',once:true}})
    })
-   gsap.from('.faq-item',{y:24,opacity:0,duration:.75,ease:'power3.out',stagger:.07,
-    immediateRender:false,
-    scrollTrigger:{trigger:'.faq-list',start:'top 86%',once:true}})
-   gsap.to('.contact-arrow',{x:6,y:-6,duration:1.6,yoyo:true,repeat:-1,
-    ease:'sine.inOut',display:'inline-block'})
-   /* parallax inside frames: download shot, founder portraits */
-   gsap.fromTo('.download-gl',{y:-24},{y:24,ease:'none',
-    scrollTrigger:{trigger:'.download',start:'top bottom',end:'bottom top',scrub:.6}})
+   gsap.utils.toArray('.index-row').forEach((el,i)=>{
+    gsap.from(el,{x:44*pAmt,opacity:0,duration:.8,ease:'power3.out',
+     delay:(i%4)*.05,immediateRender:false,clearProps:'transform,opacity',
+     scrollTrigger:{trigger:el,start:'top 92%',once:true}})
+   })
+   /* studio: founder photos clip open top to bottom, names
+      fade up after, portrait drifts inside the frame */
+   gsap.utils.toArray('.member').forEach(m=>{
+    gsap.fromTo(m.querySelector('.member-photo'),
+     {clipPath:'inset(0 0 100% 0)'},
+     {clipPath:'inset(0 0 0% 0)',duration:1,ease:'power3.inOut',clearProps:'clipPath',
+      scrollTrigger:{trigger:m,start:'top 85%',once:true}})
+    gsap.from(m.querySelectorAll('.member-head,.member-role'),
+     {y:18,opacity:0,duration:.7,ease:'power3.out',stagger:.12,delay:.2,
+      immediateRender:false,clearProps:'transform,opacity',
+      scrollTrigger:{trigger:m,start:'top 85%',once:true}})
+   })
    gsap.utils.toArray('.member-photo img').forEach(img=>{
-    gsap.fromTo(img,{yPercent:-6,scale:1.14},{yPercent:6,scale:1.14,ease:'none',
+    gsap.fromTo(img,{yPercent:-4,scale:1.09},{yPercent:4,scale:1.09,ease:'none',
      scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:.6}})
    })
+   /* FAQ stays quiet: plain fade, one question at a time */
+   gsap.utils.toArray('.faq-item').forEach((el,i)=>{
+    gsap.from(el,{opacity:0,duration:.7,ease:'power2.out',delay:(i%3)*.07,
+     immediateRender:false,clearProps:'opacity',
+     scrollTrigger:{trigger:el,start:'top 94%',once:true}})
+   })
+   /* contact rises as one block, form first, details after */
+   gsap.from('.contact .starter,.contact .contact-meta',
+    {y:48,opacity:0,duration:.95,ease:'power3.out',stagger:.14,
+     immediateRender:false,clearProps:'transform,opacity',
+     scrollTrigger:{trigger:'.contact-grid',start:'top 88%',once:true}})
+   gsap.to('.contact-arrow',{x:6,y:-6,duration:1.6,yoyo:true,repeat:-1,
+    ease:'sine.inOut',display:'inline-block'})
    gsap.fromTo('.footer-word',{yPercent:36},{yPercent:0,ease:'none',
     scrollTrigger:{trigger:'.footer',start:'top bottom',end:'bottom bottom',scrub:.6}})
    /* process: pinned horizontal story on desktop */
@@ -837,7 +876,6 @@ export default function App(){
  },[loaded])
  return <div ref={root} className="app">
   <Loader onDone={()=>setLoaded(true)}/>
-  <ScrollProgress ready={loaded}/>
   <TopBar ready={loaded}/>
   <main>
    <Hero ready={loaded}/>

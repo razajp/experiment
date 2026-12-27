@@ -91,30 +91,22 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 /* loader, centre progress line, big counter bottom-right, nothing over */
 .loader{position:fixed;inset:0;z-index:200;color:var(--bg);overflow:hidden;cursor:pointer}
 .loader-cols{position:absolute;inset:0;display:flex}
-.loader-col{flex:1;background:var(--loader-menu-bg);will-change:transform,filter;
- position:relative;overflow:hidden}
-/* glitch slices on the bars only, second half of the reveal:
-   thin paper and orange bands tear sideways, then the bar
-   blurs away. Hero behind stays sharp. */
-.loader-col::before,.loader-col::after{content:'';position:absolute;left:-12%;right:-12%;
- height:9%;opacity:0;pointer-events:none}
-.loader-col::before{top:34%;background:rgba(250,249,246,.16)}
-.loader-col::after{top:63%;height:5%;background:rgba(232,72,31,.55)}
-.loader-cols.lifting .loader-col::before{
- animation:loader-glitch .52s steps(2,end) calc(var(--gd,0s) + .46s) 1 both}
-.loader-cols.lifting .loader-col::after{
- animation:loader-glitch-r .52s steps(2,end) calc(var(--gd,0s) + .5s) 1 both}
-@keyframes loader-glitch{
- 0%{opacity:0;transform:translateX(0)}
- 18%{opacity:1;transform:translateX(calc(var(--gx,6px) * 1.6))}
- 42%{opacity:.25;transform:translateX(calc(var(--gx,6px) * -1.2))}
- 68%{opacity:.8;transform:translateX(var(--gx,6px))}
- 100%{opacity:0;transform:translateX(0)}}
-@keyframes loader-glitch-r{
- 0%{opacity:0;transform:translateX(0)}
- 22%{opacity:1;transform:translateX(calc(var(--gx,6px) * -1.8))}
- 50%{opacity:.2;transform:translateX(calc(var(--gx,6px) * 1.1))}
- 100%{opacity:0;transform:translateX(0)}}
+.loader-col{flex:1;position:relative;will-change:transform;
+ backface-visibility:hidden}
+.col-solid,.col-soft{position:absolute;pointer-events:none}
+.col-solid{inset:0;background:var(--loader-menu-bg)}
+/* blur without animating filter: a pre-blurred copy of the bar
+   fades in over the solid one in the second half of the move,
+   so the bar softens away while the transform stays smooth.
+   Only opacity animates, on the compositor. */
+.col-soft{inset:-26px -8px;background:var(--loader-menu-bg);
+ filter:blur(22px);opacity:0;will-change:opacity}
+.loader-cols.lifting .col-solid{
+ animation:col-solid .5s ease-out calc(var(--gd,0s) + .45s) 1 both}
+.loader-cols.lifting .col-soft{
+ animation:col-soft .5s ease-out calc(var(--gd,0s) + .45s) 1 both}
+@keyframes col-solid{to{opacity:.3}}
+@keyframes col-soft{to{opacity:.9}}
 .loader-logo{height:2.5rem;width:auto;display:block;filter:invert(1) hue-rotate(180deg)}
 .loader-in{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;
  padding:1rem var(--gutter) 2rem}
@@ -318,7 +310,7 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .m-word{opacity:.13}
 .m-word.hot{color:var(--orange);font-family:var(--serif);font-style:italic;font-weight:300}
 @media(prefers-reduced-motion:reduce){
- .loader-col::before,.loader-col::after{display:none}.m-word{opacity:1}}
+ .col-soft{display:none}.m-word{opacity:1}}
 
 /* floor signature, drawn line + live record readout */
 .floor-board{display:grid;grid-template-columns:1.55fr .75fr;margin-top:3.2rem;
@@ -368,13 +360,11 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .acc-row:not(.on):hover::before{transform:scaleY(1)}
 .acc-row:not(.on):hover .acc-n{color:#fff}
 .acc-head{width:100%;display:grid;grid-template-columns:4rem 1fr auto auto;
- align-items:center;gap:1.4rem;text-align:left;padding:1.7rem .6rem;color:inherit;
- transition:padding .35s}
-.acc-head:hover{padding-left:1.2rem}
+ align-items:center;gap:1.4rem;text-align:left;padding:1.7rem .6rem;color:inherit}
 .acc-n{font-family:var(--mono);color:var(--orange);font-size:.85rem;transition:color .3s}
 .acc-t{font-size:clamp(1.5rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.025em;
  line-height:1.05;transition:transform .45s var(--ease)}
-.acc-head:hover .acc-t{transform:translateX(8px)}
+.acc-head:hover .acc-t{transform:translateX(5px)}
 .acc-row.on .acc-t{color:var(--orange)}
 .acc-tags{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;
  text-transform:uppercase;color:rgba(250,249,246,.45);text-align:right}
@@ -399,13 +389,13 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .index-row{border-bottom:1px solid var(--line)}
 .index-head{width:100%;display:grid;grid-template-columns:4.6rem 1fr auto auto auto;
  align-items:center;gap:1.2rem;text-align:left;padding:1.35rem .6rem;color:inherit;
- transition:background .3s,padding .3s,color .3s}
-.index-head:hover{background:#fff;padding-left:1.3rem}
+ transition:background .3s,color .3s}
+.index-head:hover{background:#fff}
 .index-row.on .index-head{background:var(--ink);color:var(--bg)}
 .index-code{font-family:var(--mono);font-size:.8rem;color:var(--orange)}
 .index-name{font-size:clamp(1.5rem,3.4vw,2.7rem);font-weight:700;letter-spacing:-.03em;
  line-height:1.05;transition:transform .45s var(--ease)}
-.index-head:hover .index-name{transform:translateX(12px)}
+.index-head:hover .index-name{transform:translateX(6px)}
 .index-cat{color:var(--grey);font-size:.88rem;text-align:right}
 .index-row.on .index-cat{color:rgba(250,249,246,.6)}
 .index-metric{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;
@@ -510,7 +500,7 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  font-size:clamp(3.6rem,14vw,13.2rem);text-align:center;white-space:nowrap;color:var(--ink)}
 .footer-word span{display:inline-block;transition:transform .45s var(--ease),color .3s;
  transition-delay:var(--d)}
-.footer-word:hover span{transform:translateY(-.06em)}
+.footer-word:hover span{transform:translateY(-.035em)}
 .footer-word span:hover{color:var(--orange)}
 
 /* responsive */
@@ -573,61 +563,44 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .faq-item p{color:var(--grey);max-width:44rem;padding:0 .6rem 1.6rem}
 .footer-links{display:flex;gap:1.2rem;flex-wrap:wrap}
 
-/* details pass, li.on.ai style micro-interactions, quiet only:
-   scroll progress, active nav, smooth FAQ, gliding chip pill,
-   small hover and press states. No cursor follower or trail. */
-.scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:180;
- background:var(--orange);transform-origin:left;pointer-events:none}
+/* details pass, quiet only: active nav, smooth FAQ, gliding
+   chip pill, colour and underline hovers. */
 .topbar-nav a.on{color:var(--ink)}
 .topbar-nav a.on::after{transform:scaleX(1);transform-origin:left}
 .topbar.menu-open .topbar-nav a.on{color:var(--bg)}
 .hero-gl-parallax{position:absolute;inset:0;pointer-events:none;z-index:0;will-change:transform,opacity}
 .faq-head{width:100%;display:flex;justify-content:space-between;align-items:center;
- gap:1rem;padding:1.4rem .6rem;text-align:left;transition:padding .35s var(--ease),color .3s}
-.faq-head:hover{padding-left:1rem;color:var(--orange)}
-.faq-head:active{transform:scale(.995)}
-.faq-item h3{transition:transform .35s var(--ease)}
-.faq-head:hover h3{transform:translateX(2px)}
+ gap:1rem;padding:1.4rem .6rem;text-align:left;transition:color .3s}
+.faq-head:hover{color:var(--orange)}
 .faq-head span{font-size:1.5rem;color:var(--orange);flex:none;
  transition:transform .45s var(--ease)}
 .faq-item.on .faq-head span{transform:rotate(45deg)}
 .faq-body{overflow:hidden}
 .need-chips button{position:relative;isolation:isolate;overflow:hidden;
  transition:color .3s,border-color .3s,transform .18s}
-.need-chips button:active{transform:scale(.96)}
+.need-chips button:active{transform:scale(.97)}
 .need-chips button.on{background:transparent;border-color:var(--orange);color:#fff}
 .chip-pill{position:absolute;inset:0;background:var(--orange);border-radius:999px;z-index:-1}
 .chip-label{position:relative;z-index:1}
-.chips li{transition:transform .25s var(--ease),border-color .25s,color .25s}
-.chips li:hover{transform:translateY(-2px);border-color:var(--orange)}
+.chips li{transition:border-color .25s,color .25s}
+.chips li:hover{border-color:var(--orange)}
 .dark-chips li:hover{color:#fff}
-.acc-link svg,.menu-meta a,.contact-meta a,.footer-links a{transition:transform .3s var(--ease),color .3s}
+.acc-link svg{transition:transform .3s var(--ease)}
 .acc-link:hover{color:var(--orange)}
 .acc-link:hover svg{transform:translate(3px,-3px)}
-.acc-head:active,.index-head:active{transform:scale(.995)}
-.detail-thumbs button{transition:opacity .3s,transform .3s var(--ease),box-shadow .3s}
-.detail-thumbs button:hover{transform:translateY(-3px)}
-.detail-thumbs button:active{transform:scale(.96)}
-.member-photo span{transition:transform .35s var(--ease),background .3s,color .3s}
-.member-photo:hover span{transform:translateY(-3px);background:var(--ink);color:var(--bg)}
-.member-photo:active span{transform:scale(.97)}
-.footer-links a{position:relative;padding-bottom:.15rem}
+.detail-thumbs button{transition:opacity .3s,box-shadow .3s}
+.member-photo span{transition:background .3s,color .3s}
+.member-photo:hover span{background:var(--ink);color:var(--bg)}
+.footer-links a{position:relative;padding-bottom:.15rem;transition:color .3s}
 .footer-links a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1.5px;
  background:var(--orange);transform:scaleX(0);transform-origin:right;
  transition:transform .35s var(--ease)}
 .footer-links a:hover{color:var(--ink)}
 .footer-links a:hover::after{transform:scaleX(1);transform-origin:left}
-.contact-meta a:hover,.menu-meta a:hover{transform:translateX(4px)}
-.node{transition:transform .25s var(--ease)}
-.node:hover{transform:translateY(-2px)}
-.node:active{transform:scale(.97)}
+.contact-meta a,.menu-meta a{transition:color .3s}
 .starter input,.starter textarea{transition:border-color .3s,box-shadow .3s}
 .starter input:focus,.starter textarea:focus{border-color:var(--orange);
  box-shadow:0 0 0 3px rgba(232,72,31,.18);outline:none}
 @media(prefers-reduced-motion:reduce){
- .scroll-progress{display:none}
- .faq-head,.faq-head span,.need-chips button,.chips li,.detail-thumbs button,
- .member-photo span,.footer-links a::after,.node{transition:none}
- .faq-head:hover{padding-left:.6rem}
- .chips li:hover,.detail-thumbs button:hover,.node:hover{transform:none}
+ .faq-head span,.need-chips button,.footer-links a::after{transition:none}
 }
