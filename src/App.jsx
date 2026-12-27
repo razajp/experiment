@@ -1120,23 +1120,16 @@ function Contact({ready}){
 }
 
 function Footer(){
- return <footer className="footer">
+ return <footer className="footer footer-reel">
   <div className="wrap">
-   <div className="footer-closing">
-    <p>SparkPair · Digital agency</p>
-    <h2>Complex work,<br/><em>made simple.</em></h2>
-    <a href="#contact">Start a project <Arrow/></a>
-   </div>
-   <div className="footer-grid">
-    <div className="footer-brand">
-     <a href="#top" aria-label="SparkPair home">
-      <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair logo"/>
-     </a>
-     <p>Hard work behind the screen, <em>easy for users.</em></p>
-     <span>Digital agency. Working worldwide.</span>
+   <div className="footer-top">
+    <div className="footer-col footer-contact">
+     <span>Email</span>
+     <a className="footer-email" href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a>
+     <a href="tel:+923165825495">+92 316 5825495</a>
     </div>
-    <nav className="footer-col" aria-label="Explore">
-     <span>Explore</span>
+    <nav className="footer-col" aria-label="Footer">
+     <span>Navigation</span>
      <a href="#approach">How we work</a>
      <a href="#services">Services</a>
      <a href="#work">Work</a>
@@ -1144,23 +1137,25 @@ function Footer(){
      <a href="#faq">Questions</a>
     </nav>
     <div className="footer-col">
-     <span>Services</span>
-     {services.slice(0,5).map(s=><a key={s.n} href="#services">{s.t}</a>)}
-    </div>
-    <div className="footer-col">
-     <span>Contact</span>
-     <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a>
-     <a href="tel:+923165825495">+92 316 5825495</a>
-     <a href="#contact">Start a project</a>
+     <span>Address</span>
+     <p>Karachi, Pakistan</p>
+     <p>Working worldwide</p>
      <Clock/>
     </div>
+    <div className="footer-col">
+     <span>Socials</span>
+     <span className="footer-social">LinkedIn</span>
+     <span className="footer-social">Instagram</span>
+     <span className="footer-social">X</span>
+    </div>
    </div>
-   <div className="footer-bottom">
-    <span>© {new Date().getFullYear()} SparkPair. All rights reserved.</span>
+   <div className="footer-meta">
+    <span>© {new Date().getFullYear()} SparkPair</span>
     <span>Websites, apps and business systems.</span>
     <a href="#top">Back to top <Arrow/></a>
    </div>
   </div>
+  <div className="footer-wordmark" aria-hidden="true">SPARK<span>PAIR</span></div>
  </footer>
 }
 
