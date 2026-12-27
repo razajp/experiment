@@ -19,8 +19,8 @@ npm run preview   # serve production build
 Vite + React, GSAP + ScrollTrigger (primary motion), Framer Motion (loader, menu,
 accordion, modals, magnetic springs), Lenis smooth scroll synced to ScrollTrigger on
 GSAP's ticker. Typography matches the current sparkpair.dev exactly: Inter
-(400–800) + Geist Mono self-hosted via @fontsource, Georgia italic light serif
-accents; section heads ≤4.5rem (hero headline is fluid clamp to 6rem), max-w-7xl
+(300–800) + Geist Mono self-hosted via @fontsource, Inter italic light
+accents; no serif font anywhere; section heads ≤4.5rem (hero headline is fluid clamp to 6rem), max-w-7xl
 container, py-24/32 section rhythm, rounded-3xl cards, orange #E8481F. Only
 the look/vibe/interactions are new. Real imagery from the original site's `public/` folder (see Assets).
 Anti-slop discipline from dabit3/deslop (installed as a local skill): no gradient
@@ -30,7 +30,7 @@ choice is tied to the brand or the real product imagery. `deslop -a -v` score: 0
 ## Design direction
 
 Warm off-white `#FAF9F6`, near-black `#0A0A0A`, signature orange `#E8481F`.
-Inter bold display type with Georgia italic light serif accent words, mono
+Inter bold display type with Inter italic light accent words, mono
 labels, giant outlined ghost words behind section headings. Anti-template rules:
 no generic gradients-as-decoration, no cookie-cutter cards, every interactive
 element responds to hover/tap.
@@ -39,7 +39,7 @@ element responds to hover/tap.
 
 Full rebuild (27 Dec 2026): one clean editorial system, no patch layers.
 Warm paper `#FAF9F6`, near-black ink, signature orange `#E8481F`, Inter +
-Geist Mono + Georgia italic accents. Flat only — no gradients, glow or
+Geist Mono + Inter italic accents. No serif font anywhere. Flat only — no gradients, glow or
 glass; no cursor follower/trail; scrollbar hidden site-wide.
 
 - Loader "The Index": paper sheet, one huge word at a time in a fixed
