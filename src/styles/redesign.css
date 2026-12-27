@@ -80,6 +80,10 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .btn-ghost:hover,.btn-ghost:focus-visible,
 .pill-menu:hover,.pill-menu:focus-visible{color:var(--bg);
  box-shadow:inset 0 0 0 1px var(--ink)}
+/* hero primary only: orange at rest so the main action is
+   clear at first look, fills ink on hover */
+.btn-accent{background:var(--orange);color:#fff;--fill:var(--ink)}
+.btn-accent:hover,.btn-accent:focus-visible{color:#fff}
 /* primary on ink, contact and the open menu: paper, fills orange */
 .btn-light{background:var(--bg);color:var(--ink);--fill:var(--orange)}
 .btn-light:hover,.btn-light:focus-visible{color:#fff}
@@ -209,14 +213,22 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .hero{background:var(--hero-bg);position:relative;overflow-x:clip;
  min-height:100svh;display:flex;align-items:center;
  padding:9rem 0 4rem}
-.hero-in{width:100%}
+/* spark points live in the empty right space, behind the type,
+   never over text or buttons */
+.hero-sparks{position:absolute;top:12%;right:0;width:min(44rem,52vw);
+ height:62%;pointer-events:none;z-index:0}
+.hero-in{width:100%;position:relative;z-index:1}
 .hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;
  font-family:var(--mono);font-size:.6875rem;letter-spacing:.22em;
  text-transform:uppercase;color:var(--hero-grey)}
 .hero-eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
 .hero-title{margin-top:2rem;font-size:clamp(3rem,7.2vw,6.5rem);
  line-height:.98;letter-spacing:-.045em;font-weight:750;will-change:transform}
-.hero-accent{color:var(--orange)}
+.hero-accent{color:var(--orange);position:relative}
+.hero-accent::after{content:'';position:absolute;left:.02em;right:.02em;
+ bottom:.04em;height:.055em;background:var(--ink);border-radius:999px;
+ transform:scaleX(0);transform-origin:left;transition:transform .55s var(--ease)}
+.hero-title:hover .hero-accent::after{transform:scaleX(1)}
 .hero-line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
 .hero-line>span{display:block;will-change:transform}
 .hero-row{display:grid;grid-template-columns:minmax(0,34rem) auto;align-items:end;
@@ -224,21 +236,39 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .hero-sub{font-size:1.125rem;line-height:1.6;color:var(--hero-grey);max-width:34rem}
 /* 24px gap against 12px capped magnetic travel: buttons
    never touch, even leaning fully toward each other */
-.hero-cta{display:flex;flex-wrap:wrap;gap:1.5rem;justify-self:end}
+.hero-cta{display:grid;justify-items:end;gap:.8rem;justify-self:end}
+.hero-cta-row{display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:flex-end}
+.hero-available{display:inline-flex;align-items:center;gap:.5rem;
+ font-family:var(--mono);font-size:.6875rem;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--hero-grey)}
+.hero-available i{width:7px;height:7px;border-radius:50%;
+ background:#1F9D55;flex:none}
 .hero-index{display:grid;grid-template-columns:repeat(4,1fr);
  gap:0 2rem;margin-top:4rem}
 .hero-index-row{display:flex;align-items:baseline;gap:.75rem;
- padding:1rem 0;border-top:1px solid var(--line);position:relative}
+ padding:1rem 0;border-top:1px solid var(--line);position:relative;
+ isolation:isolate;transition:color .35s var(--ease)}
 .hero-index-row::before{content:'';position:absolute;left:0;top:-1px;height:2px;
  width:100%;background:var(--orange);transform:scaleX(0);transform-origin:left;
- transition:transform .45s var(--ease)}
+ transition:transform .45s var(--ease);z-index:1}
+/* ink fill sweeps up behind the row, text stays on the grid */
+.hero-index-row::after{content:'';position:absolute;inset:0 -.75rem;
+ background:var(--ink);transform:scaleY(0);transform-origin:bottom;
+ transition:transform .45s var(--ease);z-index:-1}
 .hero-index-n{font-family:var(--mono);font-size:.78rem;color:var(--orange);
- letter-spacing:.08em;flex:none}
-.hero-index-t{font-weight:650;font-size:1.02rem;letter-spacing:-.01em;flex:1}
+ letter-spacing:.08em;flex:none;transition:transform .35s var(--ease)}
+.hero-index-t{font-weight:650;font-size:1.02rem;letter-spacing:-.01em;flex:1;
+ transition:transform .35s var(--ease)}
 .hero-index-row svg{flex:none;opacity:0;transform:translate(-6px,6px);
  transition:.3s var(--ease);color:var(--orange)}
-.hero-index-row:hover::before{transform:scaleX(1)}
-.hero-index-row:hover svg{opacity:1;transform:none}
+.hero-index-row:hover,.hero-index-row:focus-visible{color:var(--bg)}
+.hero-index-row:hover::before,.hero-index-row:focus-visible::before{transform:scaleX(1)}
+.hero-index-row:hover::after,.hero-index-row:focus-visible::after{transform:scaleY(1)}
+.hero-index-row:hover .hero-index-n,
+.hero-index-row:focus-visible .hero-index-n{transform:translateX(4px)}
+.hero-index-row:hover .hero-index-t,
+.hero-index-row:focus-visible .hero-index-t{transform:translateX(6px)}
+.hero-index-row:hover svg,.hero-index-row:focus-visible svg{opacity:1;transform:none}
 
 /* chapters + section heads */
 .chapter{padding:7rem 0}
@@ -480,7 +510,9 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .hero-title{font-size:clamp(2.5rem,10.5vw,3.5rem);margin-top:1.5rem}
  .hero-sub{font-size:1.0625rem}
  .hero-row{grid-template-columns:1fr;margin-top:2rem;gap:1.5rem}
- .hero-cta{justify-self:start}
+ .hero-cta{justify-self:start;justify-items:start}
+ .hero-cta-row{justify-content:flex-start}
+ .hero-sparks{width:72vw;height:42%;top:8%;opacity:.55}
  .hero-index{grid-template-columns:1fr;margin-top:3rem}
  .hero-index-row{padding:1rem 0}
  .topbar{padding:1rem var(--gutter);gap:1rem}

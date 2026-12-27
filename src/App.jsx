@@ -191,13 +191,68 @@ const heroServices=[
  ['03','Ecommerce'],
  ['04','AI & Automation'],
 ]
+/* Calm spark points in the hero empty space. Flat ink dots,
+   a few orange, pushed gently away from the pointer. Canvas
+   only, no glow, no trail. Pauses offscreen, static when the
+   visitor prefers reduced motion. */
+function SparkField({pointer}){
+ const ref=useRef(null)
+ useEffect(()=>{
+  const canvas=ref.current,ctx=canvas.getContext('2d')
+  let raf,w=0,h=0,dots=[],visible=true
+  const build=()=>{
+   const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2)
+   w=r.width;h=r.height
+   canvas.width=w*dpr;canvas.height=h*dpr
+   ctx.setTransform(dpr,0,0,dpr,0,0)
+   dots=[]
+   const gap=w<520?34:30
+   for(let y=gap/2;y<h;y+=gap)for(let x=gap/2;x<w;x+=gap)
+    dots.push({x,y,ox:x,oy:y,vx:0,vy:0,
+     orange:((x/gap)*7+(y/gap)*13)%17<1})
+  }
+  const draw=()=>{
+   ctx.clearRect(0,0,w,h)
+   const p=pointer.current,r=canvas.getBoundingClientRect()
+   const px=p.x-r.left,py=p.y-r.top
+   for(const d of dots){
+    const dx=d.x-px,dy=d.y-py,dist=Math.hypot(dx,dy)
+    if(p.active&&dist<110&&dist>0){
+     const f=(110-dist)/110*1.6
+     d.vx+=dx/dist*f;d.vy+=dy/dist*f
+    }
+    d.vx+=(d.ox-d.x)*.045;d.vy+=(d.oy-d.y)*.045
+    d.vx*=.86;d.vy*=.86;d.x+=d.vx;d.y+=d.vy
+    const near=p.active?Math.max(0,1-dist/110):0
+    ctx.beginPath()
+    ctx.arc(d.x,d.y,1.6+near*2.2,0,Math.PI*2)
+    ctx.fillStyle=d.orange||near>.45
+     ?`rgba(232,72,31,${.35+near*.65})`
+     :`rgba(17,17,16,${.16+near*.3})`
+    ctx.fill()
+   }
+  }
+  const loop=()=>{if(visible)draw();raf=requestAnimationFrame(loop)}
+  build()
+  if(reduced()){draw();return}
+  raf=requestAnimationFrame(loop)
+  const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting})
+  io.observe(canvas)
+  const ro=new ResizeObserver(()=>{build()})
+  ro.observe(canvas)
+  return ()=>{cancelAnimationFrame(raf);io.disconnect();ro.disconnect()}
+ },[])
+ return <canvas ref={ref} className="hero-sparks" aria-hidden="true"/>
+}
 function Hero({ready}){
  /* very subtle pointer depth on the headline only, a few px,
     springed, so the type feels alive without ever confusing */
  const mx=useMotionValue(0),my=useMotionValue(0)
  const hx=useSpring(mx,{stiffness:45,damping:16})
  const hy=useSpring(my,{stiffness:45,damping:16})
+ const pointer=useRef({x:-9999,y:-9999,active:false})
  const onMove=e=>{
+  pointer.current={x:e.clientX,y:e.clientY,active:true}
   if(reduced()||!matchMedia('(hover:hover) and (pointer:fine)').matches)return
   mx.set((e.clientX/innerWidth-.5)*8)
   my.set((e.clientY/innerHeight-.5)*5)
@@ -213,7 +268,8 @@ function Hero({ready}){
   transition:{duration:1,delay,ease:EASE},
  })
  return <section className="hero" id="top" onPointerMove={onMove}
-  onPointerLeave={()=>{mx.set(0);my.set(0)}}>
+  onPointerLeave={()=>{mx.set(0);my.set(0);pointer.current.active=false}}>
+  <SparkField pointer={pointer}/>
   <div className="wrap hero-in">
    <motion.p className="hero-eyebrow" {...fade(.1)}>
     <i/>Digital agency · Working worldwide
@@ -231,8 +287,11 @@ function Hero({ready}){
      The work behind the screen can be hard. Using it should feel easy.
     </motion.p>
     <motion.div className="hero-cta" {...fade(.68)}>
-     <FillButton href="#contact" variant="dark" magnetic>Start a project <Arrow/></FillButton>
-     <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
+     <div className="hero-cta-row">
+      <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
+      <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
+     </div>
+     <p className="hero-available"><i/>Available for new projects</p>
     </motion.div>
    </div>
    <motion.nav className="hero-index" aria-label="Our services" {...fade(.82)}>
