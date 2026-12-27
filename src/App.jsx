@@ -707,14 +707,18 @@ function CaseStudy({p,index,ready}){
      <FillButton href="#contact" variant="accent">Start a project <Arrow/></FillButton>
     </motion.div>
    </dl>
+   {/* Cover rises from below and settles with a slight
+       spring overshoot, one soft bounce, nothing over.
+       The figure clips, the inner image eases its scale. */}
    <motion.figure className="case-cover"
-    initial={reduced()?false:{opacity:0,clipPath:'inset(7% 3% 7% 3% round 1.4rem)'}}
-    animate={ready?{opacity:1,clipPath:'inset(0% 0% 0% 0% round 1.4rem)'}:{opacity:0,clipPath:'inset(7% 3% 7% 3% round 1.4rem)'}}
-    transition={{delay:reduced()?0:.62,duration:reduced()?0:1.05,ease:EASE}}>
+    initial={reduced()?false:{opacity:0,y:80}}
+    animate={ready?{opacity:1,y:0}:{opacity:0,y:80}}
+    transition={reduced()?{duration:0}
+     :{delay:.62,type:'spring',stiffness:110,damping:16,mass:1}}>
     <motion.span className="case-cover-inner"
-     initial={reduced()?false:{scale:1.12,y:24}}
-     animate={ready?{scale:1,y:0}:{scale:1.12,y:24}}
-     transition={{delay:reduced()?0:.62,duration:reduced()?0:1.2,ease:EASE}}>
+     initial={reduced()?false:{scale:1.06,y:18}}
+     animate={ready?{scale:1,y:0}:{scale:1.06,y:18}}
+     transition={{delay:reduced()?0:.62,duration:reduced()?0:1.1,ease:EASE}}>
      <img src={p.cover} alt={p.name+', '+p.cat} decoding="async"/>
     </motion.span>
    </motion.figure>

@@ -881,3 +881,16 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .case-next strong{font-size:clamp(3rem,5.6vw,4.5rem);color:var(--bg);font-weight:800;line-height:1.02}
 .case-next strong .roll,.case-next strong .roll-c,.case-next strong .roll-c>span{font-family:inherit;font-size:inherit;letter-spacing:inherit;text-transform:none;color:inherit}
 .case-cover-inner{overflow:hidden}
+
+/* light-mode product images: hairline border + soft shadow
+   so they do not blend into the paper background */
+.case-cover{border:1px solid rgba(17,17,16,.2);
+ box-shadow:0 1.6rem 3.8rem rgba(17,17,16,.12),0 .35rem 1rem rgba(17,17,16,.07)}
+.work-media{border:1px solid rgba(17,17,16,.18);
+ box-shadow:0 1rem 2.4rem rgba(17,17,16,.09)}
+.case-screen{border:1px solid rgba(250,249,246,.22)}
+.case-thumbs button{border-color:rgba(17,17,16,.16);
+ box-shadow:0 .5rem 1.2rem rgba(17,17,16,.07)}
+.case-thumbs button.on{border-color:var(--orange)}
+.lightbox-media{border:1px solid rgba(250,249,246,.22)}
+.case-next img{border:1px solid rgba(250,249,246,.18)}
