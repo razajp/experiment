@@ -3,7 +3,7 @@ import Lenis from 'lenis'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {motion,AnimatePresence,useMotionValue,useSpring,useInView,animate} from 'framer-motion'
-import {services,projects,team,processSteps} from './data.js'
+import {services,projects,team} from './data.js'
 import {FillButton,Arrow,reduced,liquidProps} from './components/widgets.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -966,52 +966,58 @@ function CaseStudy({p,index,ready}){
  </main>
 }
 
+/* Meet the founders: two clean editorial rows. Photo keeps
+   its natural portrait ratio, copy stays simple, and the
+   same people who sell the work are the people who build it. */
+function Founder({m,i,ready}){
+ const [ref,show]=useShow(ready)
+ return <motion.article ref={ref} className="founder"
+  initial={reduced()?false:{opacity:0,y:36}}
+  animate={show?{opacity:1,y:0}:{opacity:0,y:36}}
+  transition={{duration:.85,delay:i*.08,ease:EASE}}>
+  <figure className="founder-photo">
+   <img src={m.photo} alt={m.name+', '+m.role+' at SparkPair'}
+    loading="lazy" decoding="async"/>
+   <figcaption>{pad(i+1)} / {pad(team.length)}</figcaption>
+  </figure>
+  <div className="founder-copy">
+   <div className="founder-meta">
+    <span>Founder {pad(i+1)}</span>
+    <WordsReveal as="p" text={m.role} ready={ready} delay={.1}/>
+   </div>
+   <h3><LetterReveal parts={[[m.name]]} ready={ready} delay={.05} hover/></h3>
+   <WordsReveal as="p" className="founder-bio" text={m.bio}
+    ready={ready} delay={.14}/>
+   <div className="founder-details">
+    <div>
+     <span>Best at</span>
+     <ul className="chips">{m.expertise.map(e=><li key={e}>{e}</li>)}</ul>
+    </div>
+    <div>
+     <span>Proof</span>
+     <ul className="ticks">{m.achievements.map(a=><li key={a}>{a}</li>)}</ul>
+    </div>
+   </div>
+  </div>
+ </motion.article>
+}
 function Studio({ready}){
- const [open,setOpen]=useState(null)
- return <section className="chapter" id="studio">
+ return <section className="chapter founders" id="studio">
   <div className="wrap">
-   <SectionHead no="04" note="Meet the founders" ready={ready}
-    title={[['Meet our'],['team',true]]}/>
-   <WordsReveal as="p" className="chapter-lede" data-parallax="16" ready={ready} delay={.15}
-    text="You talk to the same people who build your product. Here is how we work:"/>
-  </div>
-  <div className="process-pin">
-   <div className="process-track">
-    {processSteps.map(s=><article key={s.n}>
-     <span className="process-n">{s.n}</span>
-     <h3>{s.t}</h3><h3 className="acc-h">{s.t} services</h3><p>{s.d}</p>
-    </article>)}
-    <article className="process-end">
-     <span className="process-n">06</span>
-     <h3>Your product could be next.</h3>
-     <a href="#contact">Start a project <Arrow/></a>
-    </article>
+   <div className="founders-intro">
+    <SectionHead no="04" note="Meet the founders" ready={ready}
+     title={[['Meet the'],['founders.',true]]}/>
+    <WordsReveal as="p" className="founders-lede" ready={ready} delay={.16}
+     text="No sales team. No handoffs. You talk to the two founders, and the same two people plan, design and build your product."/>
    </div>
-  </div>
-  <div className="wrap">
-   <div className="team">
-    {team.map((m,i)=><article className="member" key={m.name}>
-     <button className="member-photo" aria-expanded={open===i}
-      onClick={()=>setOpen(open===i?null:i)}>
-      <img src={m.photo} alt={m.name+', '+m.role+' at SparkPair'}/>
-      <span>{open===i?'Close bio':'Read bio'} <Arrow/></span>
-     </button>
-     <div className="member-head">
-      <h3><LetterReveal parts={[[m.name]]} ready={ready} hover/></h3>
-      <span className="member-idx">{pad(i+1)} / {pad(team.length)}</span>
-     </div>
-     <WordsReveal as="p" className="member-role" text={m.role} ready={ready} delay={.1}/>
-     <AnimatePresence initial={false}>
-      {open===i&&<motion.div className="member-bio"
-        initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}}
-        exit={{height:0,opacity:0}} transition={{duration:.5,ease:EASE}}>
-       <p>{m.bio}</p>
-       <ul className="chips">{m.expertise.map(e=><li key={e}>{e}</li>)}</ul>
-       <ul className="ticks">{m.achievements.map(a=><li key={a}>{a}</li>)}</ul>
-      </motion.div>}
-     </AnimatePresence>
-    </article>)}
+   <div className="founders-list">
+    {team.map((m,i)=><Founder key={m.name} m={m} i={i} ready={ready}/>)}
    </div>
+   <Reveal ready={ready} y={24} className="founders-close">
+    <WordsReveal as="p" ready={ready}
+     text="Want to meet us before you decide? Send a short message and a founder will reply."/>
+    <a href="#contact">Start a project <Arrow/></a>
+   </Reveal>
   </div>
  </section>
 }
@@ -1229,22 +1235,7 @@ export default function App(){
      delay:(i%4)*.05,immediateRender:false,clearProps:'transform,opacity',
      scrollTrigger:{trigger:el,start:'top 92%',once:true}})
    })
-   /* studio: founder photos clip open top to bottom, names
-      fade up after, portrait drifts inside the frame */
-   gsap.utils.toArray('.member').forEach(m=>{
-    gsap.fromTo(m.querySelector('.member-photo'),
-     {clipPath:'inset(0 0 100% 0)'},
-     {clipPath:'inset(0 0 0% 0)',duration:1,ease:'power3.inOut',clearProps:'clipPath',
-      scrollTrigger:{trigger:m,start:'top 85%',once:true}})
-    gsap.from(m.querySelectorAll('.member-head,.member-role'),
-     {y:18,opacity:0,duration:.7,ease:'power3.out',stagger:.12,delay:.2,
-      immediateRender:false,clearProps:'transform,opacity',
-      scrollTrigger:{trigger:m,start:'top 85%',once:true}})
-   })
-   gsap.utils.toArray('.member-photo img').forEach(img=>{
-    gsap.fromTo(img,{yPercent:-4,scale:1.09},{yPercent:4,scale:1.09,ease:'none',
-     scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:true}})
-   })
+   /* founders reveal in React, gated on ready + in view */
    /* FAQ stays quiet: plain fade, one question at a time */
    gsap.utils.toArray('.faq-item').forEach((el,i)=>{
     gsap.from(el,{opacity:0,duration:.7,ease:'power2.out',delay:(i%3)*.07,
@@ -1263,16 +1254,6 @@ export default function App(){
    gsap.from('.footer-word span',{yPercent:60,opacity:0,duration:.8,
     ease:'power3.out',stagger:.045,immediateRender:false,clearProps:'transform,opacity',
     scrollTrigger:{trigger:'.footer-word',start:'top 96%',once:true}})
-   /* process: pinned horizontal story on desktop */
-   mm.add('(min-width:1024px)',()=>{
-    const track=document.querySelector('.process-track')
-    if(!track)return
-    const pin=document.querySelector('.process-pin')
-    const dist=()=>Math.max(0,track.scrollWidth-pin.clientWidth)
-    gsap.to(track,{x:()=>-dist(),ease:'none',
-     scrollTrigger:{trigger:pin,start:'top 20%',end:()=>'+='+dist(),
-      scrub:true,pin:true,anticipatePin:1,invalidateOnRefresh:true}})
-   })
   },root)
   ScrollTrigger.refresh()
   if(startsAtTop()&&preSetupScroll<=2&&scrollY!==0)forceTop()
