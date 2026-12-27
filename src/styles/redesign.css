@@ -917,3 +917,27 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .lightbox img{width:auto;max-width:100%;height:auto;max-height:78vh;
  margin-inline:auto;object-fit:contain;background:transparent;
  border:1px solid rgba(250,249,246,.22);border-radius:1.1rem}
+
+
+/* image cut fix: no scale, parallax or clip on product
+   images. Containers take height from the natural ratio,
+   the whole image shows top to bottom. Next-project card
+   keeps its Figma bottom clip by design. */
+.case-cover{overflow:visible;height:auto}
+.case-cover img{display:block;width:100%;height:auto;aspect-ratio:auto;
+ object-fit:contain;border-radius:inherit;transform:none}
+.work-media{overflow:visible;height:auto}
+.work-media-inner{display:block;height:auto;overflow:visible}
+.work-media img{display:block;width:100%;height:auto;aspect-ratio:auto;
+ object-fit:contain;border-radius:1.35rem;transform:none;transition:none}
+.work-card:hover .work-media img,
+.work-card:focus-visible .work-media img{transform:none}
+.case-screen{overflow:visible;height:auto}
+.case-screen img{display:block;width:100%;height:auto;aspect-ratio:auto;
+ object-fit:contain;transform:none}
+.case-thumbs button{overflow:visible;height:auto}
+.case-thumbs img{display:block;width:100%;height:auto;aspect-ratio:auto;
+ object-fit:contain;border-radius:1rem;transform:none}
+.lightbox-media{overflow:visible;height:auto}
+.lightbox img{display:block;transform:none}
+.case-next img{object-fit:contain}

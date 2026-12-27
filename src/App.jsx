@@ -574,23 +574,13 @@ function WorkCard({p,pos,ready}){
   animate={show?{opacity:1,y:0}:{opacity:0,y:56}}
   exit={{opacity:0,scale:.96,y:16}}
   transition={{duration:.9,delay:reduced()?0:d,ease:EASE}}>
-  <motion.span className="work-media"
-   initial={reduced()?false:{clipPath:'inset(12% 6% 12% 6% round 1.35rem)'}}
-   animate={show?{clipPath:'inset(0% 0% 0% 0% round 1.35rem)'}
-    :{clipPath:'inset(12% 6% 12% 6% round 1.35rem)'}}
-   transition={{duration:1,delay:reduced()?0:d,ease:EASE}}>
-   {/* Entrance scale on the wrapper, hover zoom on the img
-       itself: a CSS transform transition on the same node
-       Framer animates made the entrance lag and read static. */}
-   <motion.span className="work-media-inner"
-    initial={reduced()?false:{scale:1.1}}
-    animate={show?{scale:1}:{scale:1.14}}
-    transition={{duration:1.15,delay:reduced()?0:d,ease:EASE}}>
+  <span className="work-media">
+   <span className="work-media-inner">
     <img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"/>
-   </motion.span>
+   </span>
    <span className="work-code">P.{pad(p.i+1)}</span>
    <span className="work-view">View case study <Arrow/></span>
-  </motion.span>
+  </span>
   <motion.span className="work-body"
    initial={reduced()?false:{opacity:0,y:20}}
    animate={show?{opacity:1,y:0}:{opacity:0,y:20}}
@@ -709,18 +699,14 @@ function CaseStudy({p,index,ready}){
    </dl>
    {/* Cover rises from below and settles with a slight
        spring overshoot, one soft bounce, nothing over.
-       The figure clips, the inner image eases its scale. */}
+       Bounce is on the figure only: no inner scale, clip
+       or parallax, so the image is never cut. */}
    <motion.figure className="case-cover"
     initial={reduced()?false:{opacity:0,y:80}}
     animate={ready?{opacity:1,y:0}:{opacity:0,y:80}}
     transition={reduced()?{duration:0}
      :{delay:.62,type:'spring',stiffness:110,damping:16,mass:1}}>
-    <motion.span className="case-cover-inner"
-     initial={reduced()?false:{scale:1.06,y:18}}
-     animate={ready?{scale:1,y:0}:{scale:1.06,y:18}}
-     transition={{delay:reduced()?0:.62,duration:reduced()?0:1.1,ease:EASE}}>
-     <img src={p.cover} alt={p.name+', '+p.cat} decoding="async"/>
-    </motion.span>
+    <img src={p.cover} alt={p.name+', '+p.cat} decoding="async"/>
    </motion.figure>
    <div className="case-cols">
     <section>
@@ -765,14 +751,14 @@ function CaseStudy({p,index,ready}){
       </AnimatePresence>
       <span data-parallax="4">Click a screen to zoom</span></p>
     </Reveal>
-    <Reveal ready={ready} className="case-viewer" y={44} clip>
+    <Reveal ready={ready} className="case-viewer" y={44}>
      <AnimatePresence mode="wait">
       <motion.button key={shot} type="button" className="case-screen"
        onClick={()=>setZoom(true)}
        aria-label={'Zoom '+p.name+' screen '+(shot+1)}
-       initial={reduced()||!ready?false:{opacity:0,x:44*dir,scale:.985}}
-       animate={{opacity:1,x:0,scale:1}}
-       exit={reduced()?{opacity:0}:{opacity:0,x:-44*dir,scale:.985}}
+       initial={reduced()||!ready?false:{opacity:0,x:28*dir}}
+       animate={{opacity:1,x:0}}
+       exit={reduced()?{opacity:0}:{opacity:0,x:-28*dir}}
        transition={{duration:.42,ease:EASE}}>
        <img src={p.shots[shot]} alt={p.name+' screen '+(shot+1)} decoding="async"/>
        <span className="case-zoom">Zoom +</span>
@@ -1145,10 +1131,6 @@ export default function App(){
     ease:'sine.inOut',display:'inline-block'})
    gsap.fromTo('.footer-word',{yPercent:36},{yPercent:0,ease:'none',
     scrollTrigger:{trigger:'.footer',start:'top bottom',end:'bottom bottom',scrub:true}})
-   gsap.utils.toArray('.case-cover img').forEach(img=>{
-    gsap.fromTo(img,{yPercent:-3,scale:1.07},{yPercent:3,scale:1.07,ease:'none',
-     scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:true}})
-   })
    gsap.from('.footer-word span',{yPercent:60,opacity:0,duration:.8,
     ease:'power3.out',stagger:.045,immediateRender:false,clearProps:'transform,opacity',
     scrollTrigger:{trigger:'.footer-word',start:'top 96%',once:true}})
