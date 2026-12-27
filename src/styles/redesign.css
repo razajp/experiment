@@ -91,7 +91,30 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 /* loader, centre progress line, big counter bottom-right, nothing over */
 .loader{position:fixed;inset:0;z-index:200;color:var(--bg);overflow:hidden;cursor:pointer}
 .loader-cols{position:absolute;inset:0;display:flex}
-.loader-col{flex:1;background:var(--loader-menu-bg);will-change:transform}
+.loader-col{flex:1;background:var(--loader-menu-bg);will-change:transform,filter;
+ position:relative;overflow:hidden}
+/* glitch slices on the bars only, second half of the reveal:
+   thin paper and orange bands tear sideways, then the bar
+   blurs away. Hero behind stays sharp. */
+.loader-col::before,.loader-col::after{content:'';position:absolute;left:-12%;right:-12%;
+ height:9%;opacity:0;pointer-events:none}
+.loader-col::before{top:34%;background:rgba(250,249,246,.16)}
+.loader-col::after{top:63%;height:5%;background:rgba(232,72,31,.55)}
+.loader-cols.lifting .loader-col::before{
+ animation:loader-glitch .52s steps(2,end) calc(var(--gd,0s) + .46s) 1 both}
+.loader-cols.lifting .loader-col::after{
+ animation:loader-glitch-r .52s steps(2,end) calc(var(--gd,0s) + .5s) 1 both}
+@keyframes loader-glitch{
+ 0%{opacity:0;transform:translateX(0)}
+ 18%{opacity:1;transform:translateX(calc(var(--gx,6px) * 1.6))}
+ 42%{opacity:.25;transform:translateX(calc(var(--gx,6px) * -1.2))}
+ 68%{opacity:.8;transform:translateX(var(--gx,6px))}
+ 100%{opacity:0;transform:translateX(0)}}
+@keyframes loader-glitch-r{
+ 0%{opacity:0;transform:translateX(0)}
+ 22%{opacity:1;transform:translateX(calc(var(--gx,6px) * -1.8))}
+ 50%{opacity:.2;transform:translateX(calc(var(--gx,6px) * 1.1))}
+ 100%{opacity:0;transform:translateX(0)}}
 .loader-logo{height:2.5rem;width:auto;display:block;filter:invert(1) hue-rotate(180deg)}
 .loader-in{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;
  padding:1rem var(--gutter) 2rem}
@@ -213,10 +236,14 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .hero{background:var(--hero-bg);position:relative;overflow-x:clip;
  min-height:100svh;display:flex;align-items:center;
  padding:9rem 0 4rem}
-/* spark points live in the empty right space, behind the type,
+/* GLSL object in the empty right space, behind the type,
    never over text or buttons */
-.hero-sparks{position:absolute;top:12%;right:0;width:min(44rem,52vw);
- height:62%;pointer-events:none;z-index:0}
+.hero-gl{position:absolute;top:11%;right:2%;width:min(34rem,42vw);
+ aspect-ratio:1;pointer-events:none;z-index:0}
+.hero-gl-fallback{position:absolute;top:16%;right:7%;width:min(24rem,34vw);
+ aspect-ratio:1;border-radius:50%;background:var(--ink);pointer-events:none;z-index:0}
+.hero-gl-fallback i{position:absolute;inset:31%;border-radius:50%;
+ border:.55rem solid var(--orange)}
 .hero-in{width:100%;position:relative;z-index:1}
 .hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;
  font-family:var(--mono);font-size:.6875rem;letter-spacing:.22em;
@@ -290,7 +317,8 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  letter-spacing:-.025em;line-height:1.22;max-width:62rem}
 .m-word{opacity:.13}
 .m-word.hot{color:var(--orange);font-family:var(--serif);font-style:italic;font-weight:300}
-@media(prefers-reduced-motion:reduce){.m-word{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .loader-col::before,.loader-col::after{display:none}.m-word{opacity:1}}
 
 /* floor signature, drawn line + live record readout */
 .floor-board{display:grid;grid-template-columns:1.55fr .75fr;margin-top:3.2rem;
@@ -512,7 +540,8 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .hero-row{grid-template-columns:1fr;margin-top:2rem;gap:1.5rem}
  .hero-cta{justify-self:start;justify-items:start}
  .hero-cta-row{justify-content:flex-start}
- .hero-sparks{width:72vw;height:42%;top:8%;opacity:.55}
+ .hero-gl{width:64vw;top:6%;right:-14%;opacity:.5}
+ .hero-gl-fallback{width:52vw;top:8%;right:-8%;opacity:.5}
  .hero-index{grid-template-columns:1fr;margin-top:3rem}
  .hero-index-row{padding:1rem 0}
  .topbar{padding:1rem var(--gutter);gap:1rem}

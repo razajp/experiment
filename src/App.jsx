@@ -35,14 +35,14 @@ function Loader({onDone}){
   for(let i=dirs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[dirs[i],dirs[j]]=[dirs[j],dirs[i]]}
   const order=[0,1,2,3,4,5]
   for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-  return dirs.map((d,i)=>({d,delay:order[i]*.07}))
+  return dirs.map((d,i)=>({d,delay:order[i]*.06,gx:(Math.random()*14-7).toFixed(1)}))
  },[])
  const doneRef=useRef(false)
  const finish=()=>{
   if(doneRef.current)return
   doneRef.current=true
   setCount(100);setLift(true);onDone()
-  setTimeout(()=>setGone(true),1400)
+  setTimeout(()=>setGone(true),1500)
  }
  useEffect(()=>{
   if(skip){onDone();return}
@@ -59,10 +59,14 @@ function Loader({onDone}){
  },[])
  if(gone)return null
  return <div className="loader" aria-hidden="true" onClick={finish}>
-  <div className="loader-cols">{cols.map((c,i)=>
-   <motion.span key={i} className="loader-col"
-    animate={{y:lift?(c.d<0?'-100%':'100%'):'0%'}}
-    transition={lift?{duration:.95,delay:c.delay,ease:[.76,0,.24,1]}:{duration:0}}/>)}</div>
+  <div className={'loader-cols'+(lift?' lifting':'')}>{cols.map((c,i)=>
+   <motion.span key={i} className="loader-col" style={{'--gx':c.gx+'px','--gd':c.delay+'s'}}
+    animate={lift?{
+     y:['0%',(c.d*42)+'%',(c.d*68)+'%',(c.d*100)+'%'],
+     x:[0,0,Number(c.gx),Number(c.gx)*-.6,0],
+     filter:['blur(0px)','blur(0px)','blur(5px)','blur(13px)'],
+    }:{y:'0%',x:0,filter:'blur(0px)'}}
+    transition={lift?{duration:1,delay:c.delay,times:[0,.46,.72,1],ease:[.76,0,.24,1]}:{duration:0}}/>)}</div>
   <motion.div className="loader-in"
    animate={{opacity:lift?0:1,y:lift?-14:0}}
    transition={lift?{duration:.4,ease:[.76,0,.24,1]}:{duration:0}}>
@@ -191,58 +195,132 @@ const heroServices=[
  ['03','Ecommerce'],
  ['04','AI & Automation'],
 ]
-/* Calm spark points in the hero empty space. Flat ink dots,
-   a few orange, pushed gently away from the pointer. Canvas
-   only, no glow, no trail. Pauses offscreen, static when the
-   visitor prefers reduced motion. */
-function SparkField({pointer}){
+/* GLSL hero object: a noisy, broken disc that settles into
+   one clean ring. Complex on the outside, simple at the core.
+   Flat ink and orange bands only, no gradient or glow. The
+   cursor bends it and speed tears it for a moment, then it
+   settles again. Static fallback without WebGL. */
+const HERO_VERT=`attribute vec2 p;varying vec2 vUv;
+void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`
+const HERO_FRAG=`precision highp float;
+varying vec2 vUv;
+uniform vec2 uRes,uMouse,uVel;
+uniform float uTime,uHover;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+            mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;
+ for(int i=0;i<4;i++){v+=a*noise(p);p=p*2.03+11.7;a*=.5;}return v;}
+void main(){
+ vec2 uv=vUv*2.-1.;
+ uv.x*=uRes.x/uRes.y;
+ vec2 m=uMouse*2.-1.;m.x*=uRes.x/uRes.y;
+ float md=length(uv-m);
+ float pull=exp(-md*md*2.4)*uHover;
+ /* cursor bends the field, speed tears it sideways */
+ vec2 p=uv+(uv-m)*pull*.16;
+ p.x+=uVel.x*exp(-md*1.6)*.55;
+ p.y+=uVel.y*exp(-md*1.6)*.35;
+ float t=uTime*.12;
+ float n=fbm(p*2.6+vec2(t,-t*.7));
+ float r=length(p);
+ /* broken outer edge, clean inner ring */
+ float edge=.78+(n-.5)*.34;
+ float disc=smoothstep(edge,edge-.015,r);
+ float ring=smoothstep(.035,.02,abs(r-.46-(n-.5)*.05));
+ float core=smoothstep(.13,.115,r);
+ /* flat stepped bands from the noise, never a smooth wash */
+ float band=floor(n*5.)/5.;
+ vec3 ink=vec3(.067,.067,.063);
+ vec3 orange=vec3(.91,.28,.12);
+ vec3 col=mix(ink,orange,step(.72,band));
+ col=mix(col,ink,step(band,.34));
+ /* thin cut lines through the disc, shifted by speed */
+ float cuts=step(.965,fract(p.y*14.+uVel.x*2.));
+ col=mix(col,vec3(.98,.976,.965),cuts*.85);
+ col=mix(col,orange,ring);
+ col=mix(col,vec3(.98,.976,.965),core);
+ float a=disc*.96;
+ if(a<.01)discard;
+ gl_FragColor=vec4(col,a);
+}`
+function HeroGl({pointer}){
  const ref=useRef(null)
+ const [fallback,setFallback]=useState(false)
  useEffect(()=>{
-  const canvas=ref.current,ctx=canvas.getContext('2d')
-  let raf,w=0,h=0,dots=[],visible=true
-  const build=()=>{
-   const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2)
-   w=r.width;h=r.height
-   canvas.width=w*dpr;canvas.height=h*dpr
-   ctx.setTransform(dpr,0,0,dpr,0,0)
-   dots=[]
-   const gap=w<520?34:30
-   for(let y=gap/2;y<h;y+=gap)for(let x=gap/2;x<w;x+=gap)
-    dots.push({x,y,ox:x,oy:y,vx:0,vy:0,
-     orange:((x/gap)*7+(y/gap)*13)%17<1})
+  const canvas=ref.current;if(!canvas)return
+  let gl
+  try{gl=canvas.getContext('webgl',{antialias:true,alpha:true})}
+  catch{gl=null}
+  if(!gl){setFallback(true);return}
+  const compile=(type,src)=>{const sh=gl.createShader(type)
+   gl.shaderSource(sh,src);gl.compileShader(sh)
+   if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error('shader')
+   return sh}
+  let prog
+  try{
+   prog=gl.createProgram()
+   gl.attachShader(prog,compile(gl.VERTEX_SHADER,HERO_VERT))
+   gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,HERO_FRAG))
+   gl.linkProgram(prog)
+   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('link')
+  }catch{setFallback(true);return}
+  gl.useProgram(prog)
+  const buf=gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf)
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW)
+  const loc=gl.getAttribLocation(prog,'p')
+  gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0)
+  const U=n=>gl.getUniformLocation(prog,n)
+  const uni={res:U('uRes'),mouse:U('uMouse'),vel:U('uVel'),time:U('uTime'),hover:U('uHover')}
+  let raf=0,visible=true,dead=false
+  let mouse=[.5,.5],mouseT=[.5,.5],vel=[0,0],hover=0,last=null
+  const resize=()=>{
+   const r=canvas.getBoundingClientRect();if(!r.width)return
+   const dpr=Math.min(devicePixelRatio||1,1.75)
+   canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr)
+   gl.viewport(0,0,canvas.width,canvas.height)
   }
-  const draw=()=>{
-   ctx.clearRect(0,0,w,h)
-   const p=pointer.current,r=canvas.getBoundingClientRect()
-   const px=p.x-r.left,py=p.y-r.top
-   for(const d of dots){
-    const dx=d.x-px,dy=d.y-py,dist=Math.hypot(dx,dy)
-    if(p.active&&dist<110&&dist>0){
-     const f=(110-dist)/110*1.6
-     d.vx+=dx/dist*f;d.vy+=dy/dist*f
-    }
-    d.vx+=(d.ox-d.x)*.045;d.vy+=(d.oy-d.y)*.045
-    d.vx*=.86;d.vy*=.86;d.x+=d.vx;d.y+=d.vy
-    const near=p.active?Math.max(0,1-dist/110):0
-    ctx.beginPath()
-    ctx.arc(d.x,d.y,1.6+near*2.2,0,Math.PI*2)
-    ctx.fillStyle=d.orange||near>.45
-     ?`rgba(232,72,31,${.35+near*.65})`
-     :`rgba(17,17,16,${.16+near*.3})`
-    ctx.fill()
-   }
-  }
-  const loop=()=>{if(visible)draw();raf=requestAnimationFrame(loop)}
-  build()
-  if(reduced()){draw();return}
-  raf=requestAnimationFrame(loop)
-  const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting})
+  resize()
+  const ro=new ResizeObserver(resize);ro.observe(canvas)
+  const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting},{threshold:.02})
   io.observe(canvas)
-  const ro=new ResizeObserver(()=>{build()})
-  ro.observe(canvas)
-  return ()=>{cancelAnimationFrame(raf);io.disconnect();ro.disconnect()}
+  const t0=performance.now()
+  const frame=now=>{
+   if(dead)return
+   raf=requestAnimationFrame(frame)
+   if(!visible)return
+   const p=pointer.current,r=canvas.getBoundingClientRect()
+   if(p.active&&r.width){
+    const x=(p.x-r.left)/r.width,y=1-(p.y-r.top)/r.height
+    if(last){
+     vel[0]+=((p.x-last[0])/r.width)*.5
+     vel[1]+=(-(p.y-last[1])/r.height)*.5
+    }
+    last=[p.x,p.y]
+    mouseT=[Math.min(1.2,Math.max(-.2,x)),Math.min(1.2,Math.max(-.2,y))]
+   }else last=null
+   mouse[0]+=(mouseT[0]-mouse[0])*.07
+   mouse[1]+=(mouseT[1]-mouse[1])*.07
+   vel[0]*=.9;vel[1]*=.9
+   hover+=((p.active?1:0)-hover)*.06
+   const clamp=v=>Math.max(-.09,Math.min(.09,v))
+   gl.uniform2f(uni.res,canvas.width,canvas.height)
+   gl.uniform2f(uni.mouse,mouse[0],mouse[1])
+   gl.uniform2f(uni.vel,clamp(vel[0]),clamp(vel[1]))
+   gl.uniform1f(uni.time,(now-t0)/1000)
+   gl.uniform1f(uni.hover,hover)
+   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
+   gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
+  }
+  if(reduced()){frame(t0+4000);cancelAnimationFrame(raf)}
+  else raf=requestAnimationFrame(frame)
+  return ()=>{dead=true;cancelAnimationFrame(raf);ro.disconnect();io.disconnect()
+   gl.getExtension('WEBGL_lose_context')?.loseContext()}
  },[])
- return <canvas ref={ref} className="hero-sparks" aria-hidden="true"/>
+ if(fallback)return <div className="hero-gl-fallback" aria-hidden="true"><i/></div>
+ return <canvas ref={ref} className="hero-gl" aria-hidden="true"/>
 }
 function Hero({ready}){
  /* very subtle pointer depth on the headline only, a few px,
@@ -258,35 +336,35 @@ function Hero({ready}){
   my.set((e.clientY/innerHeight-.5)*5)
  }
  const fade=delay=>({
-  initial:reduced()?false:{opacity:0,y:22},
-  animate:ready?{opacity:1,y:0}:{},
-  transition:{duration:.85,delay,ease:EASE},
+  initial:reduced()?false:{opacity:0,y:26,filter:'blur(6px)'},
+  animate:ready?{opacity:1,y:0,filter:'blur(0px)'}:{},
+  transition:{duration:.9,delay,ease:EASE},
  })
  const line=delay=>({
-  initial:reduced()?false:{y:'112%'},
-  animate:ready?{y:'0%'}:{},
-  transition:{duration:1,delay,ease:EASE},
+  initial:reduced()?false:{y:'114%',rotate:1.6,filter:'blur(5px)'},
+  animate:ready?{y:'0%',rotate:0,filter:'blur(0px)'}:{},
+  transition:{duration:1.05,delay,ease:EASE},
  })
  return <section className="hero" id="top" onPointerMove={onMove}
   onPointerLeave={()=>{mx.set(0);my.set(0);pointer.current.active=false}}>
-  <SparkField pointer={pointer}/>
+  <HeroGl pointer={pointer}/>
   <div className="wrap hero-in">
-   <motion.p className="hero-eyebrow" {...fade(.1)}>
+   <motion.p className="hero-eyebrow" {...fade(.34)}>
     <i/>Digital agency · Working worldwide
    </motion.p>
    <motion.h1 className="hero-title" style={{x:hx,y:hy}}
     aria-label="Complex engineering, made simple to use.">
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.18)}>Complex engineering,</motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.3)}>made <span className="hero-accent">simple</span></motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.42)}>to use.</motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.46)}>Complex engineering,</motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.59)}>made <span className="hero-accent">simple</span></motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.72)}>to use.</motion.span></span>
    </motion.h1>
    <div className="hero-row">
-    <motion.p className="hero-sub" {...fade(.58)}>
+    <motion.p className="hero-sub" {...fade(1)}>
      SparkPair is a digital agency. We build websites, web apps,
      mobile apps, online stores and smart business systems.
      The work behind the screen can be hard. Using it should feel easy.
     </motion.p>
-    <motion.div className="hero-cta" {...fade(.68)}>
+    <motion.div className="hero-cta" {...fade(1.1)}>
      <div className="hero-cta-row">
       <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
       <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
@@ -294,14 +372,14 @@ function Hero({ready}){
      <p className="hero-available"><i/>Available for new projects</p>
     </motion.div>
    </div>
-   <motion.nav className="hero-index" aria-label="Our services" {...fade(.82)}>
-    {heroServices.map(([n,t])=>
-     <a key={n} href="#services" className="hero-index-row">
+   <nav className="hero-index" aria-label="Our services">
+    {heroServices.map(([n,t],i)=>
+     <motion.a key={n} href="#services" className="hero-index-row" {...fade(1.22+i*.09)}>
       <span className="hero-index-n">{n}</span>
       <span className="hero-index-t">{t}</span>
       <Arrow/>
-     </a>)}
-   </motion.nav>
+     </motion.a>)}
+   </nav>
   </div>
  </section>
 }
