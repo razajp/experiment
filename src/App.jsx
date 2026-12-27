@@ -53,6 +53,7 @@ function Loader({assets,minTime,onDone}){
  },[])
  useEffect(()=>{
   let cancelled=false,finished=false
+  const timers=[]
   const t0=performance.now()
   const unique=[...new Set(assets)]
   const total=unique.length+1
@@ -72,10 +73,12 @@ function Loader({assets,minTime,onDone}){
    if(cancelled||finished)return
    finished=true
    setCount(100);setLift(true)
-   /* Page animations wait for the reveal itself: columns take
-      .95s plus up to .275s stagger, so onDone (the ready gate
-      for every page animation) fires only once they are gone. */
-   setTimeout(()=>{if(!cancelled){setGone(true);onDone()}},skip?320:1280)
+   /* Page animations start while a little reveal is left:
+      columns take .95s plus up to .275s stagger, and the
+      ready gate opens at 780ms, about 70 to 75 percent of
+      their travel. The loader itself unmounts at 1280ms. */
+   timers.push(setTimeout(()=>{if(!cancelled)onDone()},skip?220:780))
+   timers.push(setTimeout(()=>{if(!cancelled)setGone(true)},skip?320:1280))
   }
   const tick=setInterval(()=>{
    shown+=Math.max(1,Math.round((target-shown)*.35))
@@ -84,7 +87,7 @@ function Loader({assets,minTime,onDone}){
    if(done>=total&&performance.now()-t0>=minTime)finish()
   },50)
   const timeout=setTimeout(finish,4200)
-  return ()=>{cancelled=true;clearInterval(tick);clearTimeout(timeout)}
+  return ()=>{cancelled=true;clearInterval(tick);clearTimeout(timeout);timers.forEach(clearTimeout)}
  },[])
  if(gone)return null
  return <div className={'loader'+(lift?' lifting':'')} aria-hidden="true">
@@ -455,15 +458,45 @@ function Services(){
 /* Selected work: editorial grid, alternating rhythm, filter
    chips with layout animation, real images only. */
 
-/* Entrance gated on the loader: IntersectionObserver fires
-   even under the loader overlay, so whileInView alone plays
-   hidden behind it and once:true means it never replays.
-   Here inView is remembered, but the animation only starts
-   when ready (loader reveal done) AND in view. Scrolling
-   into view later works the same way. */
-function Reveal({ready,delay=0,y=34,className,children,as='div'}){
+/* Entrance gated on the loader: inView is remembered even
+   under the loader, but the animation only starts when
+   ready (reveal about 70 to 75 percent done) AND in view.
+   Own observer plus a rect check on scroll, resize and a
+   few timers after ready, so a card already on screen, a
+   direct #work load, or a fast scroll past it can never
+   stay stuck in its hidden initial state. */
+function useRevealInView(ready){
  const ref=useRef(null)
- const inView=useInView(ref,{once:true,margin:'-40px'})
+ const [inView,setInView]=useState(false)
+ useEffect(()=>{
+  if(inView||reduced())return
+  const el=ref.current
+  if(!el)return
+  const check=()=>{
+   const r=el.getBoundingClientRect()
+   if(r.bottom<0||(r.top<innerHeight*.94&&r.bottom>0))setInView(true)
+  }
+  const io='IntersectionObserver' in window
+   ?new IntersectionObserver(es=>{
+     if(es.some(e=>e.isIntersecting))setInView(true)
+    },{threshold:.08,rootMargin:'0px 0px -6% 0px'})
+   :null
+  io?.observe(el)
+  check()
+  addEventListener('scroll',check,{passive:true})
+  addEventListener('resize',check)
+  const timers=ready?[0,160,480].map(ms=>setTimeout(check,ms)):[]
+  return ()=>{
+   io?.disconnect()
+   removeEventListener('scroll',check)
+   removeEventListener('resize',check)
+   timers.forEach(clearTimeout)
+  }
+ },[ready,inView])
+ return [ref,inView]
+}
+function Reveal({ready,delay=0,y=34,className,children,as='div'}){
+ const [ref,inView]=useRevealInView(ready)
  const M=motion[as]||motion.div
  const show=reduced()||(ready&&inView)
  return <M ref={ref} className={className}
@@ -474,27 +507,33 @@ function Reveal({ready,delay=0,y=34,className,children,as='div'}){
  </M>
 }
 function WorkCard({p,pos,ready}){
- const ref=useRef(null)
- const inView=useInView(ref,{once:true,margin:'-40px'})
+ const [ref,inView]=useRevealInView(ready)
  const show=reduced()||(ready&&inView)
- const d=(pos%2)*.12
- return <motion.a layout ref={ref}
+ const d=(pos%2)*.14
+ /* No layout prop: layout projection fought the entrance
+    transform and the cards read as static. Filter changes
+    animate through enter and exit instead. */
+ return <motion.a ref={ref}
   className={'work-card'+(pos%4===0||pos%4===3?' wide':'')+(pos%2===1?' offset':'')}
   href={'#work/'+p.slug} aria-label={'Open '+p.name+' case study'}
-  initial={reduced()?false:{opacity:0,y:44}}
-  animate={show?{opacity:1,y:0}:{opacity:0,y:44}}
+  initial={reduced()?false:{opacity:0,y:56}}
+  animate={show?{opacity:1,y:0}:{opacity:0,y:56}}
   exit={{opacity:0,scale:.96,y:16}}
-  transition={{duration:.8,delay:reduced()?0:d,ease:EASE,
-   layout:{duration:.65,ease:EASE}}}>
+  transition={{duration:.9,delay:reduced()?0:d,ease:EASE}}>
   <motion.span className="work-media"
    initial={reduced()?false:{clipPath:'inset(12% 6% 12% 6% round 1.35rem)'}}
    animate={show?{clipPath:'inset(0% 0% 0% 0% round 1.35rem)'}
     :{clipPath:'inset(12% 6% 12% 6% round 1.35rem)'}}
    transition={{duration:1,delay:reduced()?0:d,ease:EASE}}>
-   <motion.img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"
+   {/* Entrance scale on the wrapper, hover zoom on the img
+       itself: a CSS transform transition on the same node
+       Framer animates made the entrance lag and read static. */}
+   <motion.span className="work-media-inner"
     initial={reduced()?false:{scale:1.14}}
     animate={show?{scale:1}:{scale:1.14}}
-    transition={{duration:1.15,delay:reduced()?0:d,ease:EASE}}/>
+    transition={{duration:1.15,delay:reduced()?0:d,ease:EASE}}>
+    <img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"/>
+   </motion.span>
    <span className="work-code">P.{pad(p.i+1)}</span>
    <span className="work-view">View case study <Arrow/></span>
   </motion.span>
