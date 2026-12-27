@@ -85,7 +85,15 @@ function Loader({assets,minTime,onDone}){
   const unique=[...new Set(assets)]
   const total=unique.length+1
   let done=0,target=0,shown=0
-  const bump=()=>{done++;target=Math.min(99,Math.round(done/total*100))}
+  const clamp=n=>Math.max(0,Math.min(100,Math.floor(n)||0))
+  const publish=n=>{
+   shown=Math.max(shown,clamp(n))
+   setCount(prev=>Math.max(clamp(prev),shown))
+  }
+  const bump=()=>{
+   done=Math.min(total,done+1)
+   target=Math.max(target,Math.min(99,Math.round(done/total*100)))
+  }
   unique.forEach(src=>preloadImage(src).then(()=>{if(!cancelled)bump()}))
   const fonts=(document.fonts
    ?Promise.all([
@@ -104,8 +112,7 @@ function Loader({assets,minTime,onDone}){
    if(cancelled||finished)return
    finished=true
    if(tick)clearInterval(tick)
-   shown=100;target=100
-   setCount(100);setLift(true)
+   target=100;publish(100);setLift(true)
    /* Page animations start while a little reveal is left:
       columns take .95s plus up to .275s stagger, and the
       ready gate opens at 780ms, about 70 to 75 percent of
@@ -124,8 +131,7 @@ function Loader({assets,minTime,onDone}){
     unlocked=true;target=100
    }
    if(shown<target){
-    shown=Math.min(target,shown+Math.max(1,Math.ceil((target-shown)*.3)))
-    setCount(shown)
+    publish(Math.min(target,shown+Math.max(1,Math.ceil((target-shown)*.22))))
    }
    if(unlocked&&shown>=100)finish()
   },40)
@@ -136,6 +142,9 @@ function Loader({assets,minTime,onDone}){
   return ()=>{cancelled=true;clearInterval(tick);clearTimeout(timeout);timers.forEach(clearTimeout)}
  },[])
  if(gone)return null
+ /* One displayed value feeds the line and every digit. It is
+    clamped at render too, so no state path can show <0 or >100. */
+ const shownCount=Math.max(0,Math.min(100,Math.floor(count)||0))
  return <div className={'loader'+(lift?' lifting':'')} aria-hidden="true">
   <div className={'loader-cols'+(lift?' lifting':'')}>{cols.map((c,i)=>
    <motion.span key={i} className="loader-col" style={{'--gd':c.delay+'s'}}
@@ -153,16 +162,22 @@ function Loader({assets,minTime,onDone}){
    </header>
    <div className="loader-centre">
     <div className="loader-line-meta"><span>LOADING</span><span>DIGITAL AGENCY</span></div>
-    <div className="loader-line"><i style={{width:count+'%'}}/></div>
+    <div className="loader-line"><i style={{width:shownCount+'%'}}/></div>
    </div>
    <footer className="loader-bottom">
-    <span className="loader-count" aria-label={count+' percent'}>
-     {String(count).padStart(3,'0').split('').map((d,i)=>
-      <span className="odo" key={i} aria-hidden="true">
-       <span className="odo-track" style={{'--d':Number(d)}}>
-        {[0,1,2,3,4,5,6,7,8,9].map(n=><span key={n}>{n}</span>)}
+    <span className="loader-count" aria-label={shownCount+' percent'}>
+     {[100,10,1].map(place=>{
+      /* Cumulative position, not digit value: 009 to 010 and
+         099 to 100 keep rolling upward instead of the 9 column
+         travelling backwards to 0. */
+      const pos=Math.floor(shownCount/place)
+      const steps=place===100?2:place===10?11:101
+      return <span className="odo" key={place} aria-hidden="true">
+       <span className="odo-track" style={{'--d':pos}}>
+        {Array.from({length:steps},(_,n)=><span key={n}>{n%10}</span>)}
        </span>
-      </span>)}
+      </span>
+     })}
      <i>%</i>
     </span>
    </footer>
