@@ -271,15 +271,16 @@ function Menu({open,setOpen}){
  const listV={hidden:{},show:{transition:{
   delayChildren:reduced()?0:.3,staggerChildren:reduced()?0:.07}}}
  return <AnimatePresence>{open&&<motion.div className="menu-backdrop"
-   initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
-   transition={{duration:.3,ease:EASE}} onClick={()=>setOpen(false)}>
+   initial={{opacity:1}} animate={{opacity:1}} exit={{opacity:1}}
+   transition={{duration:reduced()?.2:.72,ease:EASE}}
+   onClick={()=>setOpen(false)}>
   <motion.div className="menu" role="dialog" aria-modal="true" aria-label="Menu"
    initial={reduced()?{opacity:0}
-    :{clipPath:'ellipse(0% 0% at calc(100% - 5.5rem) 2.75rem)'}}
+    :{clipPath:'ellipse(0% 0% at calc(100% - 5.5rem) 2.375rem)'}}
    animate={reduced()?{opacity:1}
-    :{clipPath:'ellipse(155% 155% at calc(100% - 5.5rem) 2.75rem)'}}
+    :{clipPath:'ellipse(155% 155% at calc(100% - 5.5rem) 2.375rem)'}}
    exit={reduced()?{opacity:0}
-    :{clipPath:'ellipse(0% 0% at calc(100% - 5.5rem) 2.75rem)'}}
+    :{clipPath:'ellipse(0% 0% at calc(100% - 5.5rem) 2.375rem)'}}
    transition={reduced()?{duration:.2}:{duration:.72,ease:EASE}}
    onClick={e=>e.stopPropagation()}>
   <div className="menu-top">
