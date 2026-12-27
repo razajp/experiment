@@ -274,6 +274,20 @@ function Menu({open,setOpen}){
    exit={reduced()?{opacity:0}:{opacity:0,y:-16,scale:.97}}
    transition={reduced()?{duration:.2}:{type:'spring',stiffness:260,damping:27,mass:.9}}
    onClick={e=>e.stopPropagation()}>
+  <div className="menu-top">
+   <button className="brand menu-brand" aria-label="SparkPair home" onClick={()=>go('#top')}>
+    <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair logo"/>
+   </button>
+   <div className="menu-top-actions">
+    <button className="pill btn-light liquid" {...liquidProps} onClick={()=>go('#contact')}>
+     <span className="btn-label"><Roll text="Start a project"/><i className="dot"/></span>
+    </button>
+    <button className="pill pill-menu open liquid" {...liquidProps}
+     aria-label="Close menu" onClick={()=>setOpen(false)}>
+     <Roll text="Close"/><i className="dots"><b/><b/></i>
+    </button>
+   </div>
+  </div>
   <div className="menu-in">
    <p className="menu-label">{view==='main'?'Navigation':view==='services'?'Services 01 to 08':'Work P.01 to P.10'}</p>
    <AnimatePresence mode="wait">
