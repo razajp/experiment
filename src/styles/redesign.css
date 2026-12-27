@@ -228,14 +228,6 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .hero{background:var(--hero-bg);position:relative;overflow-x:clip;
  min-height:100svh;display:flex;align-items:center;
  padding:9rem 0 4rem}
-/* GLSL object in the empty right space, behind the type,
-   never over text or buttons */
-.hero-gl{position:absolute;top:11%;right:2%;width:min(34rem,42vw);
- aspect-ratio:1;pointer-events:none;z-index:0}
-.hero-gl-fallback{position:absolute;top:16%;right:7%;width:min(24rem,34vw);
- aspect-ratio:1;border-radius:50%;background:var(--ink);pointer-events:none;z-index:0}
-.hero-gl-fallback i{position:absolute;inset:31%;border-radius:50%;
- border:.55rem solid var(--orange)}
 .hero-in{width:100%;position:relative;z-index:1}
 .hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;
  font-family:var(--mono);font-size:.6875rem;letter-spacing:.22em;
@@ -530,8 +522,6 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .hero-row{grid-template-columns:1fr;margin-top:2rem;gap:1.5rem}
  .hero-cta{justify-self:start;justify-items:start}
  .hero-cta-row{justify-content:flex-start}
- .hero-gl{width:64vw;top:6%;right:-14%;opacity:.5}
- .hero-gl-fallback{width:52vw;top:8%;right:-8%;opacity:.5}
  .hero-index{grid-template-columns:1fr;margin-top:3rem}
  .hero-index-row{padding:1rem 0}
  .topbar{padding:1rem var(--gutter);gap:1rem}
@@ -568,7 +558,6 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .topbar-nav a.on{color:var(--ink)}
 .topbar-nav a.on::after{transform:scaleX(1);transform-origin:left}
 .topbar.menu-open .topbar-nav a.on{color:var(--bg)}
-.hero-gl-parallax{position:absolute;inset:0;pointer-events:none;z-index:0;will-change:transform,opacity}
 .faq-head{width:100%;display:flex;justify-content:space-between;align-items:center;
  gap:1rem;padding:1.4rem .6rem;text-align:left;transition:color .3s}
 .faq-head:hover{color:var(--orange)}

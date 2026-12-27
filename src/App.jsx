@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
-import {motion,AnimatePresence,useScroll,useTransform,useMotionValue,useSpring} from 'framer-motion'
+import {motion,AnimatePresence,useMotionValue,useSpring} from 'framer-motion'
 import {services,projects,team,processSteps} from './data.js'
 import {FillButton,Arrow,reduced,liquidProps} from './components/widgets.jsx'
 import {GlImage} from './components/gl.jsx'
@@ -205,146 +205,13 @@ const heroServices=[
  ['03','Ecommerce'],
  ['04','AI & Automation'],
 ]
-/* GLSL hero object: a noisy, broken disc that settles into
-   one clean ring. Complex on the outside, simple at the core.
-   Flat ink and orange bands only, no gradient or glow. The
-   cursor bends it and speed tears it for a moment, then it
-   settles again. Static fallback without WebGL. */
-const HERO_VERT=`attribute vec2 p;varying vec2 vUv;
-void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`
-const HERO_FRAG=`precision highp float;
-varying vec2 vUv;
-uniform vec2 uRes,uMouse,uVel;
-uniform float uTime,uHover;
-float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
- return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
-            mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;
- for(int i=0;i<4;i++){v+=a*noise(p);p=p*2.03+11.7;a*=.5;}return v;}
-void main(){
- vec2 uv=vUv*2.-1.;
- uv.x*=uRes.x/uRes.y;
- vec2 m=uMouse*2.-1.;m.x*=uRes.x/uRes.y;
- float md=length(uv-m);
- float pull=exp(-md*md*2.4)*uHover;
- /* cursor bends the field, speed tears it sideways */
- vec2 p=uv+(uv-m)*pull*.16;
- p.x+=uVel.x*exp(-md*1.6)*.55;
- p.y+=uVel.y*exp(-md*1.6)*.35;
- float t=uTime*.12;
- float n=fbm(p*2.6+vec2(t,-t*.7));
- float r=length(p);
- /* broken outer edge, clean inner ring */
- float edge=.78+(n-.5)*.34;
- float disc=smoothstep(edge,edge-.015,r);
- float ring=smoothstep(.035,.02,abs(r-.46-(n-.5)*.05));
- float core=smoothstep(.13,.115,r);
- /* flat stepped bands from the noise, never a smooth wash */
- float band=floor(n*5.)/5.;
- vec3 ink=vec3(.067,.067,.063);
- vec3 orange=vec3(.91,.28,.12);
- vec3 col=mix(ink,orange,step(.72,band));
- col=mix(col,ink,step(band,.34));
- /* thin cut lines through the disc, shifted by speed */
- float cuts=step(.965,fract(p.y*14.+uVel.x*2.));
- col=mix(col,vec3(.98,.976,.965),cuts*.85);
- col=mix(col,orange,ring);
- col=mix(col,vec3(.98,.976,.965),core);
- float a=disc*.96;
- if(a<.01)discard;
- gl_FragColor=vec4(col,a);
-}`
-function HeroGl({pointer}){
- const ref=useRef(null)
- const [fallback,setFallback]=useState(false)
- useEffect(()=>{
-  const canvas=ref.current;if(!canvas)return
-  let gl
-  try{gl=canvas.getContext('webgl',{antialias:true,alpha:true})}
-  catch{gl=null}
-  if(!gl){setFallback(true);return}
-  const compile=(type,src)=>{const sh=gl.createShader(type)
-   gl.shaderSource(sh,src);gl.compileShader(sh)
-   if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error('shader')
-   return sh}
-  let prog
-  try{
-   prog=gl.createProgram()
-   gl.attachShader(prog,compile(gl.VERTEX_SHADER,HERO_VERT))
-   gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,HERO_FRAG))
-   gl.linkProgram(prog)
-   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('link')
-  }catch{setFallback(true);return}
-  gl.useProgram(prog)
-  const buf=gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER,buf)
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW)
-  const loc=gl.getAttribLocation(prog,'p')
-  gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0)
-  const U=n=>gl.getUniformLocation(prog,n)
-  const uni={res:U('uRes'),mouse:U('uMouse'),vel:U('uVel'),time:U('uTime'),hover:U('uHover')}
-  let raf=0,visible=true,dead=false
-  let mouse=[.5,.5],mouseT=[.5,.5],vel=[0,0],hover=0,last=null
-  const resize=()=>{
-   const r=canvas.getBoundingClientRect();if(!r.width)return
-   const dpr=Math.min(devicePixelRatio||1,1.75)
-   canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr)
-   gl.viewport(0,0,canvas.width,canvas.height)
-  }
-  resize()
-  const ro=new ResizeObserver(resize);ro.observe(canvas)
-  const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting},{threshold:.02})
-  io.observe(canvas)
-  const t0=performance.now()
-  const frame=now=>{
-   if(dead)return
-   raf=requestAnimationFrame(frame)
-   if(!visible)return
-   const p=pointer.current,r=canvas.getBoundingClientRect()
-   if(p.active&&r.width){
-    const x=(p.x-r.left)/r.width,y=1-(p.y-r.top)/r.height
-    if(last){
-     vel[0]+=((p.x-last[0])/r.width)*.5
-     vel[1]+=(-(p.y-last[1])/r.height)*.5
-    }
-    last=[p.x,p.y]
-    mouseT=[Math.min(1.2,Math.max(-.2,x)),Math.min(1.2,Math.max(-.2,y))]
-   }else last=null
-   mouse[0]+=(mouseT[0]-mouse[0])*.07
-   mouse[1]+=(mouseT[1]-mouse[1])*.07
-   vel[0]*=.9;vel[1]*=.9
-   hover+=((p.active?1:0)-hover)*.06
-   const clamp=v=>Math.max(-.09,Math.min(.09,v))
-   gl.uniform2f(uni.res,canvas.width,canvas.height)
-   gl.uniform2f(uni.mouse,mouse[0],mouse[1])
-   gl.uniform2f(uni.vel,clamp(vel[0]),clamp(vel[1]))
-   gl.uniform1f(uni.time,(now-t0)/1000)
-   gl.uniform1f(uni.hover,hover)
-   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
-   gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
-  }
-  if(reduced()){frame(t0+4000);cancelAnimationFrame(raf)}
-  else raf=requestAnimationFrame(frame)
-  return ()=>{dead=true;cancelAnimationFrame(raf);ro.disconnect();io.disconnect()
-   gl.getExtension('WEBGL_lose_context')?.loseContext()}
- },[])
- if(fallback)return <div className="hero-gl-fallback" aria-hidden="true"><i/></div>
- return <canvas ref={ref} className="hero-gl" aria-hidden="true"/>
-}
 function Hero({ready}){
  /* very subtle pointer depth on the headline only, a few px,
     springed, so the type feels alive without ever confusing */
  const mx=useMotionValue(0),my=useMotionValue(0)
  const hx=useSpring(mx,{stiffness:45,damping:16})
  const hy=useSpring(my,{stiffness:45,damping:16})
- const pointer=useRef({x:-9999,y:-9999,active:false})
- const heroRef=useRef(null)
- const {scrollYProgress:heroScroll}=useScroll({target:heroRef,offset:['start start','end start']})
- const glY=useTransform(heroScroll,[0,1],[0,reduced()?0:72])
- const glOpacity=useTransform(heroScroll,[0,1],[1,reduced()?1:.35])
  const onMove=e=>{
-  pointer.current={x:e.clientX,y:e.clientY,active:true}
   if(reduced()||!matchMedia('(hover:hover) and (pointer:fine)').matches)return
   mx.set((e.clientX/innerWidth-.5)*8)
   my.set((e.clientY/innerHeight-.5)*5)
@@ -359,9 +226,8 @@ function Hero({ready}){
   animate:ready?{y:'0%',rotate:0}:{},
   transition:{duration:1.05,delay,ease:EASE},
  })
- return <section className="hero" id="top" ref={heroRef} onPointerMove={onMove}
-  onPointerLeave={()=>{mx.set(0);my.set(0);pointer.current.active=false}}>
-  <motion.div className="hero-gl-parallax" style={{y:glY,opacity:glOpacity}} aria-hidden="true"><HeroGl pointer={pointer}/></motion.div>
+ return <section className="hero" id="top" onPointerMove={onMove}
+  onPointerLeave={()=>{mx.set(0);my.set(0)}}>
   <div className="wrap hero-in">
    <motion.p className="hero-eyebrow" {...fade(.34)}>
     <i/>Digital agency · Working worldwide
