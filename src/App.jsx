@@ -19,16 +19,31 @@ function Clock(){
  return <span className="clock">KHI {t} PKT</span>
 }
 
-/* Loader, professional, restrained: one centre progress line
-   spanning the shared grid, one big counter on the grid's
-   bottom-right. Click-to-skip is the only interaction; the
-   columns are the reveal, same beat as the hero entrance. */
-function Loader({onDone}){
+/* Loader on every page: home, each case study, back to work,
+   next project. It really preloads that page's images and
+   fonts and decodes them, so nothing pops in or stutters
+   after the reveal. Counter follows real loaded assets,
+   with a short minimum so the beat reads, and a timeout
+   so it can never get stuck. Columns move up/down in
+   random order, blur in the second half, then fade out
+   smoothly instead of vanishing. */
+function preloadImage(src){
+ return new Promise(resolve=>{
+  const img=new Image()
+  img.decoding='async'
+  img.onload=()=>{const d=img.decode?img.decode():Promise.resolve();d.catch(()=>{}).finally(resolve)}
+  img.onerror=resolve
+  img.src=src
+  if(img.complete&&img.naturalWidth>0){
+   const d=img.decode?img.decode():Promise.resolve();d.catch(()=>{}).finally(resolve)
+  }
+ })
+}
+function Loader({assets,minTime,onDone}){
  const skip=reduced()
- const [count,setCount]=useState(skip?100:0)
- const [lift,setLift]=useState(skip)
- const [gone,setGone]=useState(skip)
- /* reveal columns: half up, half down, order reshuffled every load */
+ const [count,setCount]=useState(0)
+ const [lift,setLift]=useState(false)
+ const [gone,setGone]=useState(false)
  const cols=useMemo(()=>{
   const dirs=[-1,-1,-1,1,1,1]
   for(let i=dirs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[dirs[i],dirs[j]]=[dirs[j],dirs[i]]}
@@ -36,33 +51,45 @@ function Loader({onDone}){
   for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
   return dirs.map((d,i)=>({d,delay:order[i]*.055}))
  },[])
- const doneRef=useRef(false)
- const finish=()=>{
-  if(doneRef.current)return
-  doneRef.current=true
-  setCount(100);setLift(true);onDone()
-  setTimeout(()=>setGone(true),1500)
- }
  useEffect(()=>{
-  if(skip){onDone();return}
-  let raf
-  const t0=performance.now(),DUR=1350
-  const tick=t=>{
-   const k=Math.max(0,Math.min(1,(t-t0)/DUR))
-   setCount(Math.round(100*(1-Math.pow(1-k,3))))
-   if(k<1)raf=requestAnimationFrame(tick)
+  let cancelled=false,finished=false
+  const t0=performance.now()
+  const unique=[...new Set(assets)]
+  const total=unique.length+1
+  let done=0,target=0,shown=0
+  const bump=()=>{done++;target=Math.min(99,Math.round(done/total*100))}
+  unique.forEach(src=>preloadImage(src).then(()=>{if(!cancelled)bump()}))
+  const fonts=(document.fonts
+   ?Promise.all([
+     document.fonts.load('700 16px Inter'),
+     document.fonts.load('400 16px Inter'),
+     document.fonts.load('400 12px "Geist Mono"'),
+     document.fonts.ready,
+    ]).catch(()=>{})
+   :Promise.resolve())
+  fonts.then(()=>{if(!cancelled)bump()})
+  const finish=()=>{
+   if(cancelled||finished)return
+   finished=true
+   setCount(100);setLift(true);onDone()
+   setTimeout(()=>{if(!cancelled)setGone(true)},skip?350:1450)
   }
-  raf=requestAnimationFrame(tick)
-  const timer=setTimeout(finish,1650)
-  return ()=>{cancelAnimationFrame(raf);clearTimeout(timer)}
+  const tick=setInterval(()=>{
+   shown+=Math.max(1,Math.round((target-shown)*.35))
+   if(shown>target)shown=target
+   setCount(shown)
+   if(done>=total&&performance.now()-t0>=minTime)finish()
+  },50)
+  const timeout=setTimeout(finish,4200)
+  return ()=>{cancelled=true;clearInterval(tick);clearTimeout(timeout)}
  },[])
  if(gone)return null
- return <div className="loader" aria-hidden="true" onClick={finish}>
+ return <div className={'loader'+(lift?' lifting':'')} aria-hidden="true">
   <div className={'loader-cols'+(lift?' lifting':'')}>{cols.map((c,i)=>
    <motion.span key={i} className="loader-col" style={{'--gd':c.delay+'s'}}
     initial={{y:'0%'}}
-    animate={{y:lift?(c.d*101)+'%':'0%'}}
-    transition={lift?{duration:.95,delay:c.delay,ease:[.76,0,.24,1]}:{duration:0}}>
+    animate={{y:lift?(skip?'0%':(c.d*101)+'%'):'0%',opacity:lift&&skip?0:1}}
+    transition={lift?{duration:skip?.3:.95,delay:skip?0:c.delay,ease:[.76,0,.24,1]}:{duration:0}}>
     <i className="col-solid"/><i className="col-soft"/>
    </motion.span>)}</div>
   <motion.div className="loader-in"
@@ -425,11 +452,11 @@ function Work(){
 
 /* Case study page, one project per hash route, for example
    #work/garmentsos-pro. Browser back returns to the grid. */
-function CaseStudy({p,index}){
+function CaseStudy({p,index,ready}){
  const next=projects[(index+1)%projects.length]
  const rise=delay=>({
   initial:reduced()?false:{opacity:0,y:24},
-  animate:{opacity:1,y:0},
+  animate:ready?{opacity:1,y:0}:{},
   transition:{delay,duration:.7,ease:EASE},
  })
  return <main className="case">
@@ -634,8 +661,21 @@ const routeFromHash=()=>{
 export default function App(){
  const [loaded,setLoaded]=useState(false)
  const [route,setRoute]=useState(routeFromHash)
+ const [pageTurn,setPageTurn]=useState(0)
+ const routeRef=useRef(route)
  useEffect(()=>{
-  const onHash=()=>setRoute(routeFromHash())
+  const onHash=()=>{
+   const next=routeFromHash()
+   const prev=routeRef.current
+   const changed=(prev?.slug||null)!==(next?.slug||null)
+   routeRef.current=next
+   setRoute(next)
+   if(changed){
+    setLoaded(false)
+    setPageTurn(n=>n+1)
+    if(next){scrollTo(0,0);window.__sparkLenis?.scrollTo(0,{immediate:true})}
+   }
+  }
   addEventListener('hashchange',onHash)
   return ()=>removeEventListener('hashchange',onHash)
  },[])
@@ -795,11 +835,18 @@ export default function App(){
   ScrollTrigger.refresh()
   return ()=>{ctx.revert();mm.revert()}
  },[loaded,route])
+ const logo=`${import.meta.env.BASE_URL}images/spark-pair6.png`
+ const pageAssets=route
+  ?[logo,projects[route.index].cover,...projects[route.index].shots,
+    projects[(route.index+1)%projects.length].cover]
+  :[logo,...projects.map(p=>p.cover),...team.map(m=>m.photo)]
  return <div ref={root} className="app">
-  <Loader onDone={()=>setLoaded(true)}/>
+  <Loader key={pageTurn} assets={pageAssets}
+   minTime={pageTurn===0?1150:650}
+   onDone={()=>setLoaded(true)}/>
   <TopBar ready={loaded}/>
   {route
-   ?<CaseStudy key={route.slug} p={projects[route.index]} index={route.index}/>
+   ?<CaseStudy key={route.slug} p={projects[route.index]} index={route.index} ready={loaded}/>
    :<main>
     <Hero ready={loaded}/>
     <Manifesto/>

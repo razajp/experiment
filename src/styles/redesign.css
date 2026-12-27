@@ -89,24 +89,26 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .btn-light:hover,.btn-light:focus-visible{color:#fff}
 
 /* loader, centre progress line, big counter bottom-right, nothing over */
-.loader{position:fixed;inset:0;z-index:200;color:var(--bg);overflow:hidden;cursor:pointer}
+.loader{position:fixed;inset:0;z-index:200;color:var(--bg);overflow:hidden}
+.loader.lifting{pointer-events:none}
 .loader-cols{position:absolute;inset:0;display:flex}
 .loader-col{flex:1;position:relative;will-change:transform;
  backface-visibility:hidden}
 .col-solid,.col-soft{position:absolute;pointer-events:none}
 .col-solid{inset:0;background:var(--loader-menu-bg)}
-/* blur without animating filter: a pre-blurred copy of the bar
-   fades in over the solid one in the second half of the move,
-   so the bar softens away while the transform stays smooth.
-   Only opacity animates, on the compositor. */
+/* Blur without animating filter: a pre-blurred copy fades in
+   over the solid bar in the second half of the move, then
+   both layers fade smoothly to zero before the columns
+   finish, so the blur never vanishes in one step. Only
+   opacity animates, on the compositor. */
 .col-soft{inset:-26px -8px;background:var(--loader-menu-bg);
  filter:blur(22px);opacity:0;will-change:opacity}
 .loader-cols.lifting .col-solid{
- animation:col-solid .5s ease-out calc(var(--gd,0s) + .45s) 1 both}
+ animation:col-solid .95s ease-in-out var(--gd,0s) 1 both}
 .loader-cols.lifting .col-soft{
- animation:col-soft .5s ease-out calc(var(--gd,0s) + .45s) 1 both}
-@keyframes col-solid{to{opacity:.3}}
-@keyframes col-soft{to{opacity:.9}}
+ animation:col-soft .95s ease-in-out var(--gd,0s) 1 both}
+@keyframes col-solid{0%,45%{opacity:1}100%{opacity:0}}
+@keyframes col-soft{0%,40%{opacity:0}68%{opacity:.9}100%{opacity:0}}
 .loader-logo{height:2.5rem;width:auto;display:block;filter:invert(1) hue-rotate(180deg)}
 .loader-in{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;
  padding:1rem var(--gutter) 2rem}
