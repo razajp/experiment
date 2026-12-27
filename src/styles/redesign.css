@@ -874,3 +874,10 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .roll-c>span{transition:none}
  .roll-hover:hover .roll-c>span,button:hover .roll-c>span,
  a:hover .roll-c>span{transform:none}}
+
+/* next project title restore: big white, roll spans must not
+   inherit the small orange kicker span rule */
+.case-next>span{font-family:var(--mono);font-size:.875rem;letter-spacing:.125rem;text-transform:uppercase;color:var(--orange)}
+.case-next strong{font-size:clamp(3rem,5.6vw,4.5rem);color:var(--bg);font-weight:800;line-height:1.02}
+.case-next strong .roll,.case-next strong .roll-c,.case-next strong .roll-c>span{font-family:inherit;font-size:inherit;letter-spacing:inherit;text-transform:none;color:inherit}
+.case-cover-inner{overflow:hidden}

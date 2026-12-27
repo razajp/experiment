@@ -148,9 +148,9 @@ function LetterReveal({parts,ready,delay=0,hover=false}){
     const n=idx++
     return <span className="ltr-mask" key={ci}>
      <motion.span className="ltr-in"
-      initial={{yPercent:118}}
-      animate={show?{yPercent:0}:{yPercent:118}}
-      transition={{duration:.65,delay:delay+Math.min(n,24)*.022,ease:EASE}}>
+      initial={{yPercent:122,opacity:0}}
+      animate={show?{yPercent:0,opacity:1}:{yPercent:122,opacity:0}}
+      transition={{duration:.85,delay:delay+Math.min(n,24)*.035,ease:EASE}}>
       {hover
        ?<span className="roll-c" style={{'--d':(n*14)+'ms'}}>
          <span>{c}</span><span>{c}</span></span>
@@ -692,7 +692,7 @@ function CaseStudy({p,index,ready}){
    <motion.p className="case-code" {...rise(.04,10)}>
     <span className="case-px" data-parallax="5">P.{pad(index+1)} · Case study</span></motion.p>
    <h1 className="case-title">
-    <LetterReveal parts={[[p.name]]} ready={ready} delay={.07} hover/>
+    <LetterReveal parts={[[p.name]]} ready={ready} delay={.3} hover/>
    </h1>
    <p className="case-lede">
     <WordsReveal as="span" className="case-px" data-parallax="7"
@@ -710,11 +710,11 @@ function CaseStudy({p,index,ready}){
    <motion.figure className="case-cover"
     initial={reduced()?false:{opacity:0,clipPath:'inset(7% 3% 7% 3% round 1.4rem)'}}
     animate={ready?{opacity:1,clipPath:'inset(0% 0% 0% 0% round 1.4rem)'}:{opacity:0,clipPath:'inset(7% 3% 7% 3% round 1.4rem)'}}
-    transition={{delay:reduced()?0:.38,duration:reduced()?0:.78,ease:EASE}}>
+    transition={{delay:reduced()?0:.62,duration:reduced()?0:1.05,ease:EASE}}>
     <motion.span className="case-cover-inner"
-     initial={reduced()?false:{scale:1.06}}
-     animate={ready?{scale:1}:{scale:1.06}}
-     transition={{delay:reduced()?0:.38,duration:reduced()?0:.9,ease:EASE}}>
+     initial={reduced()?false:{scale:1.12,y:24}}
+     animate={ready?{scale:1,y:0}:{scale:1.12,y:24}}
+     transition={{delay:reduced()?0:.62,duration:reduced()?0:1.2,ease:EASE}}>
      <img src={p.cover} alt={p.name+', '+p.cat} decoding="async"/>
     </motion.span>
    </motion.figure>
