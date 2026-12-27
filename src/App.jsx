@@ -96,8 +96,9 @@ function Loader({assets,minTime,onDone}){
     initial={{y:'0%'}}
     animate={{y:lift?(skip?'0%':(c.d*101)+'%'):'0%',opacity:lift&&skip?0:1}}
     transition={lift?{duration:skip?.3:.95,delay:skip?0:c.delay,ease:[.76,0,.24,1]}:{duration:0}}>
-    <i className="col-solid"/><i className="col-soft"/>
+    <i className="col-solid"/>
    </motion.span>)}</div>
+  <i className="loader-veil" aria-hidden="true"/>
   <motion.div className="loader-in"
    animate={{opacity:lift?0:1,y:lift?-14:0}}
    transition={lift?{duration:.4,ease:[.76,0,.24,1]}:{duration:0}}>
@@ -736,9 +737,7 @@ function CaseStudy({p,index,ready}){
        className={i===shot?'on':''} aria-pressed={i===shot}
        aria-label={'Show screen '+(i+1)} onClick={()=>goShot(i)}>
       <img src={g} alt="" loading="lazy" decoding="async"/>
-      {i===shot&&<motion.span className="case-thumb-ring" layoutId="case-thumb-ring"
-       transition={reduced()?{duration:0}:{type:'spring',stiffness:420,damping:34,mass:.7}}/>}
-      <span>{pad(i+1)}</span>
+      <span className="case-thumb-num">{pad(i+1)}</span>
      </Reveal>)}
     </div>
    </section>}
@@ -1027,13 +1026,13 @@ export default function App(){
       a few px against the page, halved on small screens */
    const pAmt=innerWidth<768?.5:1
    gsap.utils.toArray('[data-parallax]').forEach(el=>{
-    const amt=Number(el.dataset.parallax||16)*pAmt
+    const amt=Math.min(12,Number(el.dataset.parallax||16))*pAmt
     gsap.fromTo(el,{y:amt},{y:-amt,ease:'none',
-     scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:.6}})
+     scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:true}})
    })
    gsap.utils.toArray('.sec-head').forEach(el=>{
     gsap.fromTo(el,{y:12*pAmt},{y:-12*pAmt,ease:'none',
-     scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:.6}})
+     scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:true}})
    })
    gsap.utils.toArray('.chapter-lede').forEach(el=>{
     gsap.from(el,{opacity:0,duration:.9,ease:'power2.out',immediateRender:false,
@@ -1041,7 +1040,7 @@ export default function App(){
    })
    /* manifesto: words light up as you read down the page */
    gsap.to('.m-word',{opacity:1,stagger:.06,ease:'none',
-    scrollTrigger:{trigger:'.manifesto-text',start:'top 82%',end:'bottom 45%',scrub:.6}})
+    scrollTrigger:{trigger:'.manifesto-text',start:'top 82%',end:'bottom 45%',scrub:true}})
    /* approach: board wipes open, nodes pop in order, readout
       slides in from the side */
    gsap.fromTo('.floor-board',{clipPath:'inset(0 0 100% 0)'},
@@ -1074,7 +1073,7 @@ export default function App(){
    })
    gsap.utils.toArray('.member-photo img').forEach(img=>{
     gsap.fromTo(img,{yPercent:-4,scale:1.09},{yPercent:4,scale:1.09,ease:'none',
-     scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:.6}})
+     scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:true}})
    })
    /* FAQ stays quiet: plain fade, one question at a time */
    gsap.utils.toArray('.faq-item').forEach((el,i)=>{
@@ -1090,10 +1089,10 @@ export default function App(){
    gsap.to('.contact-arrow',{x:6,y:-6,duration:1.6,yoyo:true,repeat:-1,
     ease:'sine.inOut',display:'inline-block'})
    gsap.fromTo('.footer-word',{yPercent:36},{yPercent:0,ease:'none',
-    scrollTrigger:{trigger:'.footer',start:'top bottom',end:'bottom bottom',scrub:.6}})
+    scrollTrigger:{trigger:'.footer',start:'top bottom',end:'bottom bottom',scrub:true}})
    gsap.utils.toArray('.case-cover img').forEach(img=>{
     gsap.fromTo(img,{yPercent:-3,scale:1.07},{yPercent:3,scale:1.07,ease:'none',
-     scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:.6}})
+     scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:true}})
    })
    gsap.from('.footer-word span',{yPercent:60,opacity:0,duration:.8,
     ease:'power3.out',stagger:.045,immediateRender:false,clearProps:'transform,opacity',
@@ -1106,7 +1105,7 @@ export default function App(){
     const dist=()=>Math.max(0,track.scrollWidth-pin.clientWidth)
     gsap.to(track,{x:()=>-dist(),ease:'none',
      scrollTrigger:{trigger:pin,start:'top 20%',end:()=>'+='+dist(),
-      scrub:.7,pin:true,anticipatePin:1,invalidateOnRefresh:true}})
+      scrub:true,pin:true,anticipatePin:1,invalidateOnRefresh:true}})
    })
   },root)
   ScrollTrigger.refresh()

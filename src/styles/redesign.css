@@ -59,9 +59,8 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .liquid:focus-visible::before,.liquid:active::before{
  transform:translate(-50%,-50%) scale(1.3);
  transition:transform .55s cubic-bezier(.4,0,.2,1)}
-.btn.magnetic{z-index:1;will-change:transform;transition:color .5s cubic-bezier(.4,0,.2,1),box-shadow .5s}
+.btn.magnetic{z-index:1;transition:color .5s cubic-bezier(.4,0,.2,1),box-shadow .5s}
 .btn.magnetic:hover,.btn.magnetic:focus-visible{z-index:2}
-.btn.magnetic .btn-label{will-change:transform}
 .btn.magnetic:active{transform:none}
 .btn,.pill{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
  height:2.75rem;padding:0 1.5rem;border-radius:999px;font-weight:600;
@@ -94,21 +93,26 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .loader-cols{position:absolute;inset:0;display:flex}
 .loader-col{flex:1;position:relative;will-change:transform;
  backface-visibility:hidden}
-.col-solid,.col-soft{position:absolute;pointer-events:none}
+.col-solid{position:absolute;pointer-events:none}
 .col-solid{inset:0;background:var(--loader-menu-bg)}
-/* Blur without animating filter: a pre-blurred copy fades in
-   over the solid bar in the second half of the move, then
-   both layers fade smoothly to zero before the columns
-   finish, so the blur never vanishes in one step. Only
-   opacity animates, on the compositor. */
-.col-soft{inset:-26px -8px;background:var(--loader-menu-bg);
- filter:blur(22px);opacity:0;will-change:opacity}
+/* Blur and fade, lightweight: the columns themselves only
+   transform, their solid fill fades late, and ONE veil layer
+   over them carries the blur. The veil fades in during the
+   second half of the reveal, so the departing columns and
+   the page behind them soften, then it fades back to zero
+   before the columns finish, so nothing vanishes in one
+   step. One backdrop layer at 10px, opacity only, instead
+   of a blurred copy inside every column. */
+.loader-veil{position:absolute;inset:0;pointer-events:none;opacity:0;
+ visibility:hidden;background:rgba(17,17,16,.2);
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.loader.lifting .loader-veil{animation:loader-veil 1.15s ease-in-out 1 both}
+@keyframes loader-veil{0%,32%{opacity:0;visibility:hidden}
+ 45%{visibility:visible}62%{opacity:1;visibility:visible}
+ 100%{opacity:0;visibility:hidden}}
 .loader-cols.lifting .col-solid{
  animation:col-solid .95s ease-in-out var(--gd,0s) 1 both}
-.loader-cols.lifting .col-soft{
- animation:col-soft .95s ease-in-out var(--gd,0s) 1 both}
-@keyframes col-solid{0%,45%{opacity:1}100%{opacity:0}}
-@keyframes col-soft{0%,40%{opacity:0}68%{opacity:.9}100%{opacity:0}}
+@keyframes col-solid{0%,55%{opacity:1}100%{opacity:0}}
 .loader-logo{height:2.5rem;width:auto;display:block;filter:invert(1) hue-rotate(180deg)}
 .loader-in{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;
  padding:1rem var(--gutter) 2rem}
@@ -121,7 +125,7 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
 .loader-line i{position:absolute;left:0;top:0;height:2px;background:var(--orange)}
 .loader-bottom{display:flex;justify-content:flex-end;align-items:flex-end}
 .loader-count{font-weight:700;font-size:clamp(88px,15vw,168px);line-height:.82;
- letter-spacing:-.045em;font-variant-numeric:tabular-nums;will-change:transform}
+ letter-spacing:-.045em;font-variant-numeric:tabular-nums}
 .loader-count i{font-style:normal;color:var(--orange);font-size:.34em;letter-spacing:0;
  margin-left:.08em}
 @media(max-width:680px){
@@ -138,7 +142,7 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:300;
  padding:1rem var(--gutter);
  transition:background .35s,box-shadow .35s,padding .35s var(--ease)}
 .topbar.scrolled{background:rgba(250,249,246,.88);
- -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
  box-shadow:0 1px 0 var(--line)}
 .topbar.menu-open{background:transparent;box-shadow:none;color:var(--bg);
  -webkit-backdrop-filter:none;backdrop-filter:none}
@@ -236,14 +240,14 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  text-transform:uppercase;color:var(--hero-grey)}
 .hero-eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
 .hero-title{margin-top:2rem;font-size:clamp(3rem,7.2vw,6.5rem);
- line-height:.98;letter-spacing:-.045em;font-weight:750;will-change:transform}
+ line-height:.98;letter-spacing:-.045em;font-weight:750}
 .hero-accent{color:var(--orange);position:relative}
 .hero-accent::after{content:'';position:absolute;left:.02em;right:.02em;
  bottom:.04em;height:.055em;background:var(--ink);border-radius:999px;
  transform:scaleX(0);transform-origin:left;transition:transform .55s var(--ease)}
 .hero-title:hover .hero-accent::after{transform:scaleX(1)}
 .hero-line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
-.hero-line>span{display:block;will-change:transform}
+.hero-line>span{display:block}
 .hero-row{display:grid;grid-template-columns:minmax(0,34rem) auto;align-items:end;
  justify-content:space-between;gap:2rem 4rem;margin-top:2.5rem}
 .hero-sub{font-size:1.125rem;line-height:1.6;color:var(--hero-grey);max-width:34rem}
@@ -304,7 +308,7 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .m-word{opacity:.13}
 .m-word.hot{color:var(--orange);font-family:var(--serif);font-style:italic;font-weight:300}
 @media(prefers-reduced-motion:reduce){
- .col-soft{display:none}.m-word{opacity:1}}
+ .loader-veil{display:none}.m-word{opacity:1}}
 
 /* floor signature, drawn line + live record readout */
 .floor-board{display:grid;grid-template-columns:1.55fr .75fr;margin-top:3.2rem;
@@ -463,7 +467,7 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .member-photo{position:relative;width:100%;padding:0;border-radius:1.6rem;
  overflow:hidden;text-align:left;background:#ECEAE4}
 .member-photo img{width:100%;aspect-ratio:4/3.4;object-fit:cover;
- filter:grayscale(1);transition:filter .6s}
+ filter:grayscale(1)}
 .member-photo:hover img{filter:grayscale(0)}
 .member-photo span{position:absolute;left:1rem;bottom:1rem;background:var(--bg);
  color:var(--ink);border-radius:999px;padding:.55rem 1.1rem;font-size:.82rem;
@@ -644,7 +648,7 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .work-card.wide{grid-column:span 7}
 .work-card.offset{margin-top:3.2rem}
 .work-media{aspect-ratio:16/9;border-radius:1.35rem}
-.work-media-inner{display:block;width:100%;height:100%;will-change:transform}
+.work-media-inner{display:block;width:100%;height:100%}
 .work-media img{object-fit:cover;transition:transform .8s var(--ease)}
 .work-card:hover .work-media img,.work-card:focus-visible .work-media img{transform:scale(1.055)}
 .work-view{position:absolute;right:1rem;bottom:1rem;display:inline-flex;align-items:center;gap:.5rem;
@@ -693,7 +697,7 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .case-thumbs button:hover{transform:translateY(-3px)}
 .case-thumbs button.on{border-color:var(--orange)}
 .case-thumbs img{width:100%;aspect-ratio:16/9;object-fit:contain}
-.case-thumbs span{position:absolute;left:.6rem;bottom:.6rem;background:var(--ink);color:#fff;
+.case-thumbs .case-thumb-num{position:absolute;left:.6rem;bottom:.6rem;background:var(--ink);color:#fff;
  font-family:var(--mono);font-size:.65rem;border-radius:999px;padding:.25rem .6rem}
 .case-next{position:relative;overflow:hidden}
 .case-next img{position:absolute;right:0;top:0;height:100%;width:38%;object-fit:cover;
@@ -775,7 +779,7 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 /* case study scroll parallax text + micro interactions:
    title/lede/meta/kickers/captions drift at different
    speeds via data-parallax, small hover/press details */
-.case-px{display:block;will-change:transform}
+.case-px{display:block}
 .case-back-arrow{display:inline-block;transition:transform .4s cubic-bezier(.22,1,.36,1)}
 .case-back:hover .case-back-arrow,.case-back:focus-visible .case-back-arrow{transform:translateX(-5px)}
 .case-meta-item dt{position:relative;width:max-content;padding-bottom:.35rem}
@@ -791,9 +795,8 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .case-chips li{cursor:default;transition:background .3s,color .3s,border-color .3s}
 .case-chips li:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .case-viewer-bar button{transition:background .3s,border-color .3s,transform .18s}
-.case-thumbs button.on{border-color:transparent}
-.case-thumb-ring{position:absolute;inset:0;border:2px solid var(--orange);
- border-radius:1rem;pointer-events:none;z-index:2}
+.case-thumbs button.on{border-color:var(--orange);
+ box-shadow:inset 0 0 0 1px var(--orange)}
 .case-next-arrow{display:inline-flex;transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .case-next:hover .case-next-arrow,.case-next:focus-visible .case-next-arrow{transform:translate(5px,-5px)}
 @media (prefers-reduced-motion:reduce){
@@ -806,7 +809,6 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
    no permanent will-change layers, button in the same
    system as the rest of the site, aligned to the grid */
 .loader-col{contain:layout paint}
-.col-soft{inset:-18px -6px;filter:blur(14px)}
 .loader-count{will-change:auto}
 .case-px{will-change:auto}
 .case-title-inner{opacity:0}
