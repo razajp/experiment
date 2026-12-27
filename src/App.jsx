@@ -495,13 +495,15 @@ function useRevealInView(ready){
  },[ready,inView])
  return [ref,inView]
 }
-function Reveal({ready,delay=0,y=34,className,children,as='div'}){
+function Reveal({ready,delay=0,y=34,x=0,clip=false,className,children,as='div',...rest}){
  const [ref,inView]=useRevealInView(ready)
  const M=motion[as]||motion.div
  const show=reduced()||(ready&&inView)
- return <M ref={ref} className={className}
-  initial={reduced()?false:{opacity:0,y}}
-  animate={show?{opacity:1,y:0}:{opacity:0,y}}
+ const hidden={opacity:0,y,x,...(clip?{clipPath:'inset(10% 4% 10% 4% round 1.5rem)'}:{})}
+ const shown={opacity:1,y:0,x:0,...(clip?{clipPath:'inset(0% 0% 0% 0% round 1.5rem)'}:{})}
+ return <M ref={ref} className={className} {...rest}
+  initial={reduced()?false:hidden}
+  animate={show?shown:hidden}
   transition={{duration:.85,delay:reduced()?0:delay,ease:EASE}}>
   {children}
  </M>
@@ -594,9 +596,11 @@ function Work({ready}){
 function CaseStudy({p,index,ready}){
  const next=projects[(index+1)%projects.length]
  const [shot,setShot]=useState(0)
+ const [dir,setDir]=useState(1)
  const [zoom,setZoom]=useState(false)
  const total=p.shots.length
- const step=d=>setShot(v=>(v+d+total)%total)
+ const step=d=>{setDir(d);setShot(v=>(v+d+total)%total)}
+ const goShot=i=>{setDir(i>=shot?1:-1);setShot(i)}
  useEffect(()=>{
   if(!zoom)return
   const prev=document.body.style.overflow
@@ -610,62 +614,87 @@ function CaseStudy({p,index,ready}){
   addEventListener('keydown',key)
   return ()=>{removeEventListener('keydown',key);document.body.style.overflow=prev;window.__sparkLenis?.start()}
  },[zoom,total])
- const rise=delay=>({
-  initial:reduced()?false:{opacity:0,y:24},
-  animate:ready?{opacity:1,y:0}:{},
-  transition:{delay,duration:.7,ease:EASE},
+ const rise=(delay,y=24,x=0)=>({
+  initial:reduced()?false:{opacity:0,y,x},
+  animate:ready?{opacity:1,y:0,x:0}:{},
+  transition:{delay:reduced()?0:delay,duration:reduced()?0:.75,ease:EASE},
  })
  return <main className="case">
   <div className="wrap">
-   <motion.div {...rise(0)}>
-    <a className="case-back" href="#work">← All work</a>
-    <p className="case-code">P.{pad(index+1)} · Case study</p>
-    <h1 className="case-title">{p.name}</h1>
-    <p className="case-lede">{p.desc}</p>
-    <dl className="case-meta">
-     <div><dt>Category</dt><dd>{p.cat}</dd></div>
-     <div><dt>What we built</dt><dd>{p.deliver.join(', ')}</dd></div>
-     <div><dt>Tools</dt><dd>{p.stack.join(', ')}</dd></div>
-     <a className="case-meta-cta" href="#contact">Start a project <Arrow/></a>
-    </dl>
-   </motion.div>
-   <motion.figure className="case-cover" {...rise(.12)}>
-    <img src={p.cover} alt={p.name+', '+p.cat} decoding="async"/>
+   <motion.a className="case-back" href="#work" {...rise(0,0,-18)}>← All work</motion.a>
+   <motion.p className="case-code" {...rise(.06,14)}>P.{pad(index+1)} · Case study</motion.p>
+   <h1 className="case-title"><span className="case-title-mask">
+    <motion.span className="case-title-inner"
+     initial={reduced()?false:{yPercent:112,rotate:1.4}}
+     animate={ready?{yPercent:0,rotate:0}:{}}
+     transition={{delay:reduced()?0:.1,duration:reduced()?0:.95,ease:EASE}}>
+     {p.name}
+    </motion.span></span></h1>
+   <motion.p className="case-lede" {...rise(.24,26)}>{p.desc}</motion.p>
+   <dl className="case-meta">
+    {[['Category',p.cat],['What we built',p.deliver.join(', ')],['Tools',p.stack.join(', ')]]
+     .map(([k,v],i)=><motion.div key={k} {...rise(.34+i*.09,20)}>
+      <dt>{k}</dt><dd>{v}</dd></motion.div>)}
+    <motion.a className="case-meta-cta" href="#contact" {...rise(.62,20)}>
+     Start a project <Arrow/></motion.a>
+   </dl>
+   <motion.figure className="case-cover"
+    initial={reduced()?false:{opacity:0,clipPath:'inset(12% 5% 12% 5% round 1.4rem)'}}
+    animate={ready?{opacity:1,clipPath:'inset(0% 0% 0% 0% round 1.4rem)'}:{}}
+    transition={{delay:reduced()?0:.5,duration:reduced()?0:1.05,ease:EASE}}>
+    <motion.span className="case-cover-inner"
+     initial={reduced()?false:{scale:1.14}}
+     animate={ready?{scale:1}:{}}
+     transition={{delay:reduced()?0:.5,duration:reduced()?0:1.25,ease:EASE}}>
+     <img src={p.cover} alt={p.name+', '+p.cat} decoding="async"/>
+    </motion.span>
    </motion.figure>
    <div className="case-cols">
-    <section data-reveal>
+    <Reveal ready={ready} as="section" x={-42} y={10}>
      <p className="case-kicker">01 · The problem</p>
-     <h2>What was hard</h2>
+     <h2 data-parallax="8">What was hard</h2>
      <p>{p.problem}</p>
-    </section>
-    <section data-reveal>
+    </Reveal>
+    <Reveal ready={ready} as="section" x={42} y={10} delay={.12}>
      <p className="case-kicker">02 · What we built</p>
-     <h2>What we made</h2>
+     <h2 data-parallax="8">What we made</h2>
      <p>{p.about}</p>
-    </section>
+    </Reveal>
    </div>
-   <section className="case-features" data-reveal>
-    <p className="case-kicker">03 · Key features</p>
-    <h2>Inside the product</h2>
-    <ul className="ticks case-ticks">{p.deliver.map(d=><li key={d}>{d}</li>)}</ul>
-    <ul className="chips">{p.stack.map(t=><li key={t}>{t}</li>)}</ul>
+   <section className="case-features">
+    <Reveal ready={ready} y={30}>
+     <p className="case-kicker">03 · Key features</p>
+     <h2 data-parallax="8">Inside the product</h2>
+    </Reveal>
+    <ul className="ticks case-ticks">{p.deliver.map((d,i)=>
+     <Reveal key={d} ready={ready} as="li" y={18} delay={i*.07}>{d}</Reveal>)}</ul>
+    <ul className="chips">{p.stack.map((t,i)=>
+     <Reveal key={t} ready={ready} as="li" y={14} delay={.1+i*.06}>{t}</Reveal>)}</ul>
    </section>
-   {total>0&&<Reveal ready={ready} as="section" className="case-gallery" y={44}>
-    <div className="case-gallery-head">
+   {total>0&&<section className="case-gallery">
+    <Reveal ready={ready} className="case-gallery-head" y={30}>
      <div>
       <p className="case-kicker">04 · Screens</p>
-      <h2>See it working</h2>
+      <h2 data-parallax="8">See it working</h2>
      </div>
-     <p className="case-screen-count">Screen {pad(shot+1)} / {pad(total)}<span>Click a screen to zoom</span></p>
-    </div>
-    <div className="case-viewer">
+     <p className="case-screen-count">
+      <AnimatePresence mode="wait" initial={false}>
+       <motion.span key={shot} className="case-count-num"
+        initial={reduced()?false:{opacity:0,y:8*dir}}
+        animate={{opacity:1,y:0}} exit={reduced()?{opacity:0}:{opacity:0,y:-8*dir}}
+        transition={{duration:.3,ease:EASE}}>Screen {pad(shot+1)} / {pad(total)}</motion.span>
+      </AnimatePresence>
+      <span>Click a screen to zoom</span></p>
+    </Reveal>
+    <Reveal ready={ready} className="case-viewer" y={44} clip>
      <AnimatePresence mode="wait">
       <motion.button key={shot} type="button" className="case-screen"
        onClick={()=>setZoom(true)}
        aria-label={'Zoom '+p.name+' screen '+(shot+1)}
-       initial={reduced()||!ready?false:{opacity:0,x:24}} animate={{opacity:1,x:0}}
-       exit={reduced()?{opacity:0}:{opacity:0,x:-24}}
-       transition={{duration:.4,ease:EASE}}>
+       initial={reduced()||!ready?false:{opacity:0,x:44*dir,scale:.985}}
+       animate={{opacity:1,x:0,scale:1}}
+       exit={reduced()?{opacity:0}:{opacity:0,x:-44*dir,scale:.985}}
+       transition={{duration:.42,ease:EASE}}>
        <img src={p.shots[shot]} alt={p.name+' screen '+(shot+1)} decoding="async"/>
        <span className="case-zoom">Zoom +</span>
       </motion.button>
@@ -675,16 +704,19 @@ function CaseStudy({p,index,ready}){
       <span>{p.name} screen {shot+1} of {total}</span>
       <button type="button" onClick={()=>step(1)} aria-label="Next screen">Next →</button>
      </div>
-    </div>
+    </Reveal>
     <div className="case-thumbs" role="group" aria-label="Choose a screen">
-     {p.shots.map((g,i)=><button key={g} type="button"
+     {p.shots.map((g,i)=><Reveal key={g} ready={ready} as="button" type="button"
+       y={22} delay={.12+i*.08}
+       whileHover={reduced()?undefined:{y:-3}}
+       whileTap={reduced()?undefined:{scale:.97}}
        className={i===shot?'on':''} aria-pressed={i===shot}
-       aria-label={'Show screen '+(i+1)} onClick={()=>setShot(i)}>
+       aria-label={'Show screen '+(i+1)} onClick={()=>goShot(i)}>
       <img src={g} alt="" loading="lazy" decoding="async"/>
       <span>{pad(i+1)}</span>
-     </button>)}
+     </Reveal>)}
     </div>
-   </Reveal>}
+   </section>}
    <Reveal ready={ready} y={40}>
    <a className="case-next" href={'#work/'+next.slug}>
     <span>Next project · P.{pad((index+1)%projects.length+1)}</span>
@@ -706,7 +738,15 @@ function CaseStudy({p,index,ready}){
    <motion.figure initial={reduced()?false:{scale:.96,y:16}}
      animate={{scale:1,y:0}} exit={reduced()?{opacity:0}:{scale:.97,y:10}}
      transition={{duration:.4,ease:EASE}} onClick={e=>e.stopPropagation()}>
-    <img src={p.shots[shot]} alt={p.name+' screen '+(shot+1)}/>
+    <span className="lightbox-media">
+     <AnimatePresence mode="wait" initial={false}>
+      <motion.img key={shot} src={p.shots[shot]} alt={p.name+' screen '+(shot+1)}
+       initial={reduced()?false:{opacity:0,x:36*dir}}
+       animate={{opacity:1,x:0}}
+       exit={reduced()?{opacity:0}:{opacity:0,x:-36*dir}}
+       transition={{duration:.38,ease:EASE}}/>
+     </AnimatePresence>
+    </span>
     <figcaption>
      <span>{p.name} · Screen {shot+1} of {total}</span>
      <span className="lightbox-actions">

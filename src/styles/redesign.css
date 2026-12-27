@@ -750,3 +750,24 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .case-meta-cta{justify-self:start}
  .case-cover img{aspect-ratio:16/10}
 }
+
+/* case study animations: masked title, cover settle,
+   count roll, next card hover, lightbox slide */
+.case-title-mask{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.case-title-inner{display:block;transform-origin:0 100%}
+.case-cover-inner{display:block}
+.case-cover-inner img{display:block}
+.case-count-num{display:block}
+.case-next strong{transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.case-next:hover strong{transform:translateX(.5rem)}
+.case-next small{transition:transform .55s cubic-bezier(.22,1,.36,1) .04s}
+.case-next:hover small{transform:translateX(.5rem)}
+.case-viewer-bar button:active{transform:scale(.96)}
+.case-thumbs button{transition:border-color .35s}
+.case-thumbs button:hover{transform:none}
+.lightbox-media{display:block;overflow:hidden;border-radius:1.1rem;background:#ECEAE4}
+.lightbox-media img{display:block;border-radius:0}
+@media (prefers-reduced-motion:reduce){
+ .case-next strong,.case-next small{transition:none}
+ .case-next:hover strong,.case-next:hover small{transform:none}
+}
