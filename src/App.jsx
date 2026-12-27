@@ -1119,8 +1119,101 @@ function Contact({ready}){
  </section>
 }
 
+/* One light Three.js moment only: tiny sparks rising behind the
+   footer wordmark. Lazy loaded when the footer is near, paused
+   offscreen, skipped for reduced motion, capped DPR/particles. */
+function FooterSparks(){
+ const hostRef=useRef(null)
+ useEffect(()=>{
+  if(reduced())return
+  const host=hostRef.current
+  if(!host)return
+  let disposed=false,started=false,cleanup=()=>{}
+  const start=async()=>{
+   if(started||disposed)return
+   started=true
+   const {Scene,PerspectiveCamera,WebGLRenderer,Color,BufferGeometry,BufferAttribute,PointsMaterial,Points}=await import('three')
+   if(disposed)return
+   const mobile=window.innerWidth<720
+   const count=mobile?110:260
+   const scene=new Scene()
+   const camera=new PerspectiveCamera(45,1,.1,100)
+   camera.position.z=18
+   const renderer=new WebGLRenderer({alpha:true,antialias:false,powerPreference:'low-power'})
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.25:1.6))
+   renderer.domElement.className='footer-sparks-canvas'
+   renderer.domElement.setAttribute('aria-hidden','true')
+   host.appendChild(renderer.domElement)
+   const positions=new Float32Array(count*3)
+   const colors=new Float32Array(count*3)
+   const speeds=new Float32Array(count)
+   const orange=new Color('#e8481f')
+   const paper=new Color('#faf9f6')
+   for(let i=0;i<count;i++){
+    positions[i*3]=(Math.random()-.5)*30
+    positions[i*3+1]=(Math.random()-.5)*10
+    positions[i*3+2]=(Math.random()-.5)*5
+    const c=Math.random()<.72?orange:paper
+    colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b
+    speeds[i]=.12+Math.random()*.35
+   }
+   const geometry=new BufferGeometry()
+   geometry.setAttribute('position',new BufferAttribute(positions,3))
+   geometry.setAttribute('color',new BufferAttribute(colors,3))
+   const material=new PointsMaterial({size:mobile?.075:.09,vertexColors:true,transparent:true,opacity:.58,depthWrite:false})
+   const points=new Points(geometry,material)
+   scene.add(points)
+   let raf=0,visible=true,last=performance.now(),mx=0,my=0,tx=0,ty=0
+   const resize=()=>{
+    const w=host.clientWidth||1,h=host.clientHeight||1
+    renderer.setSize(w,h,false)
+    camera.aspect=w/h;camera.updateProjectionMatrix()
+   }
+   const frame=now=>{
+    if(disposed)return
+    const dt=Math.min(.05,(now-last)/1000);last=now
+    if(visible){
+     const pos=geometry.attributes.position.array
+     for(let i=0;i<count;i++){
+      pos[i*3+1]+=speeds[i]*dt
+      pos[i*3]+=Math.sin(now*.00035+i)*.0016
+      if(pos[i*3+1]>5.4){pos[i*3+1]=-5.4;pos[i*3]=(Math.random()-.5)*30}
+     }
+     geometry.attributes.position.needsUpdate=true
+     mx+=(tx-mx)*.035;my+=(ty-my)*.035
+     points.rotation.y=mx*.08;points.rotation.x=my*.05
+     renderer.render(scene,camera)
+    }
+    raf=requestAnimationFrame(frame)
+   }
+   const onPointer=e=>{
+    tx=(e.clientX/window.innerWidth-.5)*2
+    ty=(e.clientY/window.innerHeight-.5)*2
+   }
+   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting},{threshold:.02})
+   io.observe(host)
+   const ro=new ResizeObserver(resize);ro.observe(host);resize()
+   window.addEventListener('pointermove',onPointer,{passive:true})
+   raf=requestAnimationFrame(frame)
+   cleanup=()=>{
+    cancelAnimationFrame(raf);io.disconnect();ro.disconnect()
+    window.removeEventListener('pointermove',onPointer)
+    geometry.dispose();material.dispose();renderer.dispose()
+    renderer.domElement.remove()
+   }
+  }
+  const io=new IntersectionObserver(([entry])=>{
+   if(entry.isIntersecting){io.disconnect();start()}
+  },{rootMargin:'500px 0px'})
+  io.observe(host)
+  return ()=>{disposed=true;io.disconnect();cleanup()}
+ },[])
+ return <div className="footer-sparks" ref={hostRef} aria-hidden="true"/>
+}
+
 function Footer(){
  return <footer className="footer footer-reel">
+  <FooterSparks/>
   <div className="wrap">
    <div className="footer-top">
     <div className="footer-col footer-contact">
