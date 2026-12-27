@@ -265,16 +265,24 @@ function Menu({open,setOpen}){
   })
  }
  const main=[['Home','#top'],['Approach','#approach'],['Services','#services'],['Work','#work'],['Studio','#studio'],['Contact','#contact']]
+ const linkV=reduced()?{hidden:{opacity:0},show:{opacity:1}}
+  :{hidden:{opacity:0,y:44},show:{opacity:1,y:0,
+    transition:{duration:.62,ease:EASE}}}
+ const listV={hidden:{},show:{transition:{
+  delayChildren:reduced()?0:.3,staggerChildren:reduced()?0:.07}}}
  return <AnimatePresence>{open&&<motion.div className="menu-backdrop"
    initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
    transition={{duration:.3,ease:EASE}} onClick={()=>setOpen(false)}>
   <motion.div className="menu" role="dialog" aria-modal="true" aria-label="Menu"
-   initial={reduced()?{opacity:0}:{opacity:0,y:-28,scale:.96}}
-   animate={{opacity:1,y:0,scale:1}}
-   exit={reduced()?{opacity:0}:{opacity:0,y:-16,scale:.97}}
-   transition={reduced()?{duration:.2}:{type:'spring',stiffness:260,damping:27,mass:.9}}
+   initial={reduced()?{opacity:0}
+    :{clipPath:'ellipse(0% 0% at calc(100% - 5.5rem) 2.75rem)'}}
+   animate={reduced()?{opacity:1}
+    :{clipPath:'ellipse(155% 155% at calc(100% - 5.5rem) 2.75rem)'}}
+   exit={reduced()?{opacity:0}
+    :{clipPath:'ellipse(0% 0% at calc(100% - 5.5rem) 2.75rem)'}}
+   transition={reduced()?{duration:.2}:{duration:.72,ease:EASE}}
    onClick={e=>e.stopPropagation()}>
-  <div className="menu-top">
+  <motion.div className="menu-top" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:reduced()?0:.32,duration:.4,ease:EASE}}>
    <button className="brand menu-brand" aria-label="SparkPair home" onClick={()=>go('#top')}>
     <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair logo"/>
    </button>
@@ -287,36 +295,39 @@ function Menu({open,setOpen}){
      <Roll text="Close"/><i className="dots"><b/><b/></i>
     </button>
    </div>
-  </div>
+  </motion.div>
   <div className="menu-in">
-   <p className="menu-label">{view==='main'?'Navigation':view==='services'?'Services 01 to 08':'Work P.01 to P.10'}</p>
+   <motion.p className="menu-label" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:reduced()?0:.38,duration:.4,ease:EASE}}>{view==='main'?'Navigation':view==='services'?'Services 01 to 08':'Work P.01 to P.10'}</motion.p>
    <AnimatePresence mode="wait">
     {view==='main'&&<motion.nav key="m" className="menu-links"
-      initial={{opacity:0,x:40}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-60}}
-      transition={{duration:.45,ease:EASE}}>
-     {main.map(([label,href])=><button key={label} onClick={()=>go(href)}><Roll text={label}/><Arrow/></button>)}
-     <div className="menu-subnav">
+      variants={listV} initial="hidden" animate="show"
+      exit={{opacity:0,x:-60,transition:{duration:.3,ease:EASE}}}>
+     {main.map(([label,href])=><motion.button key={label} variants={linkV}
+       onClick={()=>go(href)}><Roll text={label}/><Arrow/></motion.button>)}
+     <motion.div className="menu-subnav" variants={linkV}>
       <button onClick={()=>setView('services')}>All services <span>08 →</span></button>
       <button onClick={()=>setView('work')}>All work <span>10 →</span></button>
-     </div>
+     </motion.div>
     </motion.nav>}
     {view!=='main'&&<motion.nav key={view} className="menu-links small"
-      initial={{opacity:0,x:60}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-40}}
-      transition={{duration:.45,ease:EASE}}>
-     <button className="menu-back" onClick={()=>setView('main')}>← Back</button>
+      variants={listV} initial="hidden" animate="show"
+      exit={{opacity:0,x:-40,transition:{duration:.3,ease:EASE}}}>
+     <motion.button className="menu-back" variants={linkV}
+       onClick={()=>setView('main')}>← Back</motion.button>
      {(view==='services'
        ?services.map(s=>[s.n+'  '+s.t,'#services'])
        :projects.map((p,i)=>['P.'+pad(i+1)+'  '+p.name,'#work/'+p.slug]))
-      .map(([label,href])=><button key={label} onClick={()=>go(href)}><Roll text={label}/><Arrow/></button>)}
+      .map(([label,href])=><motion.button key={label} variants={linkV}
+        onClick={()=>go(href)}><Roll text={label}/><Arrow/></motion.button>)}
     </motion.nav>}
    </AnimatePresence>
-   <aside className="menu-meta">
+   <motion.aside className="menu-meta" initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{delay:reduced()?0:.62,duration:.55,ease:EASE}}>
     <p className="menu-tag">Hard work behind the screen, <em>easy for users.</em></p>
     <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a>
     <a href="tel:+923165825495">+92 316 5825495</a>
     <span>Working worldwide</span>
     <Clock/>
-   </aside>
+   </motion.aside>
   </div>
   </motion.div>
  </motion.div>}</AnimatePresence>
