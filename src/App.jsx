@@ -302,16 +302,21 @@ function Menu({open,setOpen,origin,onOrigin}){
     touches the panel: it fades in over the first 25% of the
     .72s open, and on close it holds until 75% of the ellipse
     shrink, then fades out over the last 25% instead of
-    vanishing in one jump when the panel finishes. */
+    vanishing in one jump when the panel finishes.
+    Open and close share one duration and one symmetric
+    ease-in-out: the old ease-out made opening cover most of
+    the screen almost instantly, then closing linger in a
+    long slow tail near the button. */
  const menuDur=reduced()?.2:.72
+ const menuEase=[.65,0,.35,1]
  return <AnimatePresence>{open&&<motion.div className="menu-shell"
    exit={{transition:{duration:menuDur}}}
    onClick={()=>closeMenu()}>
   <motion.div className="menu-overlay" aria-hidden="true"
    initial={{opacity:0}} animate={{opacity:1}}
    exit={{opacity:0,transition:{delay:menuDur*.75,
-    duration:menuDur*.25,ease:EASE}}}
-   transition={{duration:menuDur*.25,ease:EASE}}/>
+    duration:menuDur*.25,ease:menuEase}}}
+   transition={{duration:menuDur*.25,ease:menuEase}}/>
   <motion.div className="menu" role="dialog" aria-modal="true" aria-label="Menu"
    style={{'--menu-origin-x':origin.x,'--menu-origin-y':origin.y}}
    initial={reduced()?{opacity:0}
@@ -320,7 +325,7 @@ function Menu({open,setOpen,origin,onOrigin}){
     :{clipPath:'ellipse(155% 155% at var(--menu-origin-x) var(--menu-origin-y))'}}
    exit={reduced()?{opacity:0}
     :{clipPath:'ellipse(0% 0% at var(--menu-origin-x) var(--menu-origin-y))'}}
-   transition={{duration:menuDur,ease:EASE}}
+   transition={{duration:menuDur,ease:menuEase}}
    onClick={e=>e.stopPropagation()}>
   <div className="menu-top">
    <button className="brand menu-brand" aria-label="SparkPair home" onClick={()=>go('#top')}>
