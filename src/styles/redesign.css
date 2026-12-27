@@ -425,12 +425,12 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .case-shots{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:1.6rem}
 .case-shots figure{border-radius:1.1rem;overflow:hidden;background:#ECEAE4}
 .case-shots img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
-.case-next{display:grid;gap:.4rem;background:var(--ink);color:var(--bg);
- border-radius:1.4rem;padding:2.4rem;margin-top:4.5rem}
-.case-next span{font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;
+.case-next{display:grid;align-content:start;gap:1rem;background:var(--ink);color:var(--bg);
+ border-radius:1.5rem;padding:3.25rem 2.5rem;min-height:20rem;margin-top:4.5rem}
+.case-next span{font-family:var(--mono);font-size:.875rem;letter-spacing:.125rem;
  text-transform:uppercase;color:var(--orange)}
-.case-next strong{font-size:clamp(2rem,5vw,4rem);letter-spacing:-.03em;line-height:1.02}
-.case-next small{color:rgba(250,249,246,.62)}
+.case-next strong{font-size:clamp(2.4rem,5.6vw,4.5rem);letter-spacing:-.03em;line-height:1.02}
+.case-next small{color:rgba(250,249,246,.75);font-size:1rem;line-height:1.5;max-width:38.75rem}
 .case-cta{display:grid;gap:1.1rem;justify-items:start;margin-top:4.5rem}
 
 /* download, flat orange chapter */
@@ -700,13 +700,13 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .case-thumbs .case-thumb-num{position:absolute;left:.6rem;bottom:.6rem;background:var(--ink);color:#fff;
  font-family:var(--mono);font-size:.65rem;border-radius:999px;padding:.25rem .6rem}
 .case-next{position:relative;overflow:hidden}
-.case-next img{position:absolute;right:2rem;top:1.6rem;height:calc(100% - 3.2rem);
- width:34%;object-fit:cover;object-position:top;border-radius:1rem;
- opacity:.45;transform:rotate(2.5deg);
+.case-next img{position:absolute;right:4.1%;top:22.2%;height:auto;aspect-ratio:491.6/301.5;
+ width:39.4%;object-fit:cover;object-position:top;border-radius:1rem;
+ opacity:1;transform:rotate(-2.5deg);
  transition:opacity .5s,transform .8s var(--ease)}
-.case-next:hover img,.case-next:focus-visible img{opacity:.7;
- transform:rotate(0deg) scale(1.03)}
-.case-next>*{position:relative;z-index:1;max-width:58%}
+.case-next:hover img,.case-next:focus-visible img{opacity:1;
+ transform:rotate(0deg) scale(1.02)}
+.case-next>*{position:relative;z-index:1;max-width:52%}
 .lightbox{position:fixed;inset:0;z-index:200;background:rgba(17,17,16,.94);
  display:grid;place-items:center;padding:clamp(1rem,4vw,3rem)}
 .lightbox figure{width:min(78rem,100%);display:grid;gap:1rem}
