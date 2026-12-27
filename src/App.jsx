@@ -62,8 +62,11 @@ function Loader({assets,minTime,onDone}){
   unique.forEach(src=>preloadImage(src).then(()=>{if(!cancelled)bump()}))
   const fonts=(document.fonts
    ?Promise.all([
-     document.fonts.load('700 16px Inter'),
-     document.fonts.load('400 16px Inter'),
+     document.fonts.load('700 16px "Plus Jakarta Sans"'),
+     document.fonts.load('800 16px "Plus Jakarta Sans"'),
+     document.fonts.load('600 16px "Plus Jakarta Sans"'),
+     document.fonts.load('italic 300 16px "Plus Jakarta Sans"'),
+     document.fonts.load('400 16px "Plus Jakarta Sans"'),
      document.fonts.load('400 12px "Geist Mono"'),
      document.fonts.ready,
     ]).catch(()=>{})
