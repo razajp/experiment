@@ -270,10 +270,20 @@ function Menu({open,setOpen}){
     transition:{duration:.62,ease:EASE}}}
  const listV={hidden:{},show:{transition:{
   delayChildren:reduced()?0:.3,staggerChildren:reduced()?0:.07}}}
- return <AnimatePresence>{open&&<motion.div className="menu-backdrop"
-   initial={{opacity:1}} animate={{opacity:1}} exit={{opacity:1}}
-   transition={{duration:reduced()?.2:.72,ease:EASE}}
+ /* Overlay is its own layer behind the panel so its fade never
+    touches the panel: it fades in over the first 25% of the
+    .72s open, and on close it holds until 75% of the ellipse
+    shrink, then fades out over the last 25% instead of
+    vanishing in one jump when the panel finishes. */
+ const menuDur=reduced()?.2:.72
+ return <AnimatePresence>{open&&<motion.div className="menu-shell"
+   exit={{transition:{duration:menuDur}}}
    onClick={()=>setOpen(false)}>
+  <motion.div className="menu-overlay" aria-hidden="true"
+   initial={{opacity:0}} animate={{opacity:1}}
+   exit={{opacity:0,transition:{delay:menuDur*.75,
+    duration:menuDur*.25,ease:EASE}}}
+   transition={{duration:menuDur*.25,ease:EASE}}/>
   <motion.div className="menu" role="dialog" aria-modal="true" aria-label="Menu"
    initial={reduced()?{opacity:0}
     :{clipPath:'ellipse(0% 0% at calc(100% - 5.5rem) 2.375rem)'}}
@@ -281,7 +291,7 @@ function Menu({open,setOpen}){
     :{clipPath:'ellipse(155% 155% at calc(100% - 5.5rem) 2.375rem)'}}
    exit={reduced()?{opacity:0}
     :{clipPath:'ellipse(0% 0% at calc(100% - 5.5rem) 2.375rem)'}}
-   transition={reduced()?{duration:.2}:{duration:.72,ease:EASE}}
+   transition={{duration:menuDur,ease:EASE}}
    onClick={e=>e.stopPropagation()}>
   <div className="menu-top">
    <button className="brand menu-brand" aria-label="SparkPair home" onClick={()=>go('#top')}>
