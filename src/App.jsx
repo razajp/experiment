@@ -186,7 +186,8 @@ function Loader({assets,minTime,onDone}){
 }
 
 /* BytesPlatform menu mechanics: pill pair, dots morph to X,
-   ellipse reveal from the corner, per-letter roll, sub-lists. */
+   ellipse reveal from the Menu button itself, per-letter
+   roll, sub-lists. */
 function Roll({text}){
  return <span className="roll" aria-label={text}>{text.split('').map((c,i)=>
   <span className="roll-c" key={i} style={{'--d':(i*16)+'ms'}}>
@@ -245,16 +246,43 @@ function WordsReveal({text,ready,delay=0,as='span',className,...rest}){
   </span>)}
  </M>
 }
-function Menu({open,setOpen}){
+/* The ellipse grows from the exact centre of the Menu/Close
+   pill, not a fixed corner guess. Coordinates are converted
+   from viewport space into the black panel's own box (the
+   shell padding is 14px, 12px under 900px), so the origin
+   stays glued to the button at every width. */
+function menuOriginFrom(el){
+ if(!el)return null
+ const r=el.getBoundingClientRect()
+ const pad=matchMedia('(max-width:900px)').matches?12:14
+ return {x:(r.left+r.width/2-pad)+'px',
+  y:(r.top+r.height/2-pad)+'px'}
+}
+function Menu({open,setOpen,origin,onOrigin}){
  const [view,setView]=useState('main')
+ const closeRef=useRef(null)
+ const closeMenu=el=>{
+  const o=menuOriginFrom(el||closeRef.current)
+  if(o)onOrigin(o)
+  setOpen(false)
+ }
  useEffect(()=>{
   if(open)setView('main')
-  const esc=e=>{if(e.key==='Escape')setOpen(false)}
+  const esc=e=>{if(e.key==='Escape')closeMenu()}
   addEventListener('keydown',esc)
   return ()=>removeEventListener('keydown',esc)
  },[open])
+ /* Keep the origin on the Close pill if the viewport changes
+    while the menu is open, so closing still shrinks back
+    into the button wherever it now sits. */
+ useEffect(()=>{
+  if(!open)return
+  const f=()=>{const o=menuOriginFrom(closeRef.current);if(o)onOrigin(o)}
+  addEventListener('resize',f)
+  return ()=>removeEventListener('resize',f)
+ },[open])
  const go=href=>{
-  setOpen(false)
+  closeMenu()
   if(href.startsWith('#work/')){location.hash=href;return}
   if(location.hash.startsWith('#work/')){location.hash=href;return}
   requestAnimationFrame(()=>{
@@ -278,19 +306,20 @@ function Menu({open,setOpen}){
  const menuDur=reduced()?.2:.72
  return <AnimatePresence>{open&&<motion.div className="menu-shell"
    exit={{transition:{duration:menuDur}}}
-   onClick={()=>setOpen(false)}>
+   onClick={()=>closeMenu()}>
   <motion.div className="menu-overlay" aria-hidden="true"
    initial={{opacity:0}} animate={{opacity:1}}
    exit={{opacity:0,transition:{delay:menuDur*.75,
     duration:menuDur*.25,ease:EASE}}}
    transition={{duration:menuDur*.25,ease:EASE}}/>
   <motion.div className="menu" role="dialog" aria-modal="true" aria-label="Menu"
+   style={{'--menu-origin-x':origin.x,'--menu-origin-y':origin.y}}
    initial={reduced()?{opacity:0}
-    :{clipPath:'ellipse(0% 0% at calc(100% - 5.5rem) 2.375rem)'}}
+    :{clipPath:'ellipse(0% 0% at var(--menu-origin-x) var(--menu-origin-y))'}}
    animate={reduced()?{opacity:1}
-    :{clipPath:'ellipse(155% 155% at calc(100% - 5.5rem) 2.375rem)'}}
+    :{clipPath:'ellipse(155% 155% at var(--menu-origin-x) var(--menu-origin-y))'}}
    exit={reduced()?{opacity:0}
-    :{clipPath:'ellipse(0% 0% at calc(100% - 5.5rem) 2.375rem)'}}
+    :{clipPath:'ellipse(0% 0% at var(--menu-origin-x) var(--menu-origin-y))'}}
    transition={{duration:menuDur,ease:EASE}}
    onClick={e=>e.stopPropagation()}>
   <div className="menu-top">
@@ -301,8 +330,8 @@ function Menu({open,setOpen}){
     <button className="pill btn-light liquid" {...liquidProps} onClick={()=>go('#contact')}>
      <span className="btn-label"><Roll text="Start a project"/><i className="dot"/></span>
     </button>
-    <button className="pill pill-menu open liquid" {...liquidProps}
-     aria-label="Close menu" onClick={()=>setOpen(false)}>
+    <button ref={closeRef} className="pill pill-menu open liquid" {...liquidProps}
+     aria-label="Close menu" onClick={e=>closeMenu(e.currentTarget)}>
      <Roll text="Close"/><i className="dots"><b/><b/></i>
     </button>
    </div>
@@ -346,6 +375,13 @@ function Menu({open,setOpen}){
 function TopBar({ready}){
  const [scrolled,setScrolled]=useState(false)
  const [open,setOpen]=useState(false)
+ const [menuOrigin,setMenuOrigin]=useState(
+  {x:'calc(100% - 5.5rem)',y:'2.375rem'})
+ const toggleMenu=e=>{
+  const o=menuOriginFrom(e.currentTarget)
+  if(o)setMenuOrigin(o)
+  setOpen(!open)
+ }
  const [active,setActive]=useState('')
  useEffect(()=>{
   const f=()=>setScrolled(scrollY>40)
@@ -384,12 +420,13 @@ function TopBar({ready}){
      <span className="btn-label"><Roll text="Start a project"/><i className="dot"/></span>
     </a>
     <button className={'pill pill-menu liquid'+(open?' open':'')} {...liquidProps} aria-expanded={open}
-     aria-label={open?'Close menu':'Open menu'} onClick={()=>setOpen(!open)}>
+     aria-label={open?'Close menu':'Open menu'} onClick={toggleMenu}>
      <Roll key={open?'close':'menu'} text={open?'Close':'Menu'}/><i className="dots"><b/><b/></i>
     </button>
    </div>
   </motion.header>
-  <Menu open={open} setOpen={setOpen}/>
+  <Menu open={open} setOpen={setOpen}
+   origin={menuOrigin} onOrigin={setMenuOrigin}/>
  </>
 }
 
