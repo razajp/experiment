@@ -406,7 +406,11 @@ function Hero({ready}){
      <p className="hero-available"><i/>Available for new projects</p>
     </motion.div>
    </div>
-   <motion.figure className="hero-visual" {...fade(.82)}>
+   <motion.figure className="hero-visual"
+    initial={reduced()?false:{opacity:0,y:80}}
+    animate={ready?{opacity:1,y:0}:{opacity:0,y:80}}
+    transition={reduced()?{duration:0}
+     :{delay:.82,type:'spring',stiffness:110,damping:16,mass:1}}>
     <span className="hero-visual-pill"><i/>GarmentsOS PRO · Live product</span>
     <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
     <figcaption><span>One clear screen for orders, stock and accounts</span><span>Built by SparkPair</span></figcaption>
