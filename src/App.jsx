@@ -448,21 +448,81 @@ function Services(){
 
 /* Selected work: editorial grid, alternating rhythm, filter
    chips with layout animation, real images only. */
+
+/* Entrance gated on the loader: IntersectionObserver fires
+   even under the loader overlay, so whileInView alone plays
+   hidden behind it and once:true means it never replays.
+   Here inView is remembered, but the animation only starts
+   when ready (loader reveal done) AND in view. Scrolling
+   into view later works the same way. */
+function Reveal({ready,delay=0,y=34,className,children,as='div'}){
+ const ref=useRef(null)
+ const inView=useInView(ref,{once:true,margin:'-40px'})
+ const M=motion[as]||motion.div
+ const show=reduced()||(ready&&inView)
+ return <M ref={ref} className={className}
+  initial={reduced()?false:{opacity:0,y}}
+  animate={show?{opacity:1,y:0}:{opacity:0,y}}
+  transition={{duration:.85,delay:reduced()?0:delay,ease:EASE}}>
+  {children}
+ </M>
+}
+function WorkCard({p,pos,ready}){
+ const ref=useRef(null)
+ const inView=useInView(ref,{once:true,margin:'-40px'})
+ const show=reduced()||(ready&&inView)
+ const d=(pos%2)*.12
+ return <motion.a layout ref={ref}
+  className={'work-card'+(pos%4===0||pos%4===3?' wide':'')+(pos%2===1?' offset':'')}
+  href={'#work/'+p.slug} aria-label={'Open '+p.name+' case study'}
+  initial={reduced()?false:{opacity:0,y:44}}
+  animate={show?{opacity:1,y:0}:{opacity:0,y:44}}
+  exit={{opacity:0,scale:.96,y:16}}
+  transition={{duration:.8,delay:reduced()?0:d,ease:EASE,
+   layout:{duration:.65,ease:EASE}}}>
+  <motion.span className="work-media"
+   initial={reduced()?false:{clipPath:'inset(12% 6% 12% 6% round 1.35rem)'}}
+   animate={show?{clipPath:'inset(0% 0% 0% 0% round 1.35rem)'}
+    :{clipPath:'inset(12% 6% 12% 6% round 1.35rem)'}}
+   transition={{duration:1,delay:reduced()?0:d,ease:EASE}}>
+   <motion.img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"
+    initial={reduced()?false:{scale:1.14}}
+    animate={show?{scale:1}:{scale:1.14}}
+    transition={{duration:1.15,delay:reduced()?0:d,ease:EASE}}/>
+   <span className="work-code">P.{pad(p.i+1)}</span>
+   <span className="work-view">View case study <Arrow/></span>
+  </motion.span>
+  <motion.span className="work-body"
+   initial={reduced()?false:{opacity:0,y:20}}
+   animate={show?{opacity:1,y:0}:{opacity:0,y:20}}
+   transition={{duration:.75,delay:reduced()?0:d+.18,ease:EASE}}>
+   <span className="work-top"><strong>{p.name}</strong><Arrow/></span>
+   <span className="work-meta-row"><span className="work-cat">{p.cat}</span>
+    <span className="work-group">{workGroups[p.slug]}</span></span>
+   <span className="work-desc">{p.desc}</span>
+  </motion.span>
+ </motion.a>
+}
 const workGroups={
  'garmentsos-pro':'Operations','textradeos':'Operations','garmentsos':'Operations',
  'embroideryos':'Operations','aquaflow':'Operations','novainvoice':'Management',
  'edusaas':'Management','ad-duha':'Management','equilibrium':'Management',
  'sidcup-family-golf':'Customer facing',
 }
-function Work(){
+function Work({ready}){
  const [filter,setFilter]=useState('All work')
  const filters=['All work','Operations','Management','Customer facing']
  const shown=projects.map((p,i)=>({...p,i})).filter(p=>filter==='All work'||workGroups[p.slug]===filter)
  return <section className="chapter" id="work">
   <div className="wrap">
+   <Reveal ready={ready} y={40}>
    <SectionHead no="03" note="Selected work P.01 to P.10"
     title={<>Selected <em>work</em></>}/>
+   </Reveal>
+   <Reveal ready={ready} delay={.12}>
    <p className="chapter-lede">See some products we have built. Open any project to read the full case study and see the screens.</p>
+   </Reveal>
+   <Reveal ready={ready} delay={.2} y={22}>
    <div className="work-filters" role="group" aria-label="Filter work">
     {filters.map(f=><button key={f} aria-pressed={filter===f}
       className={filter===f?'on':''} onClick={()=>setFilter(f)}>
@@ -472,27 +532,10 @@ function Work(){
       <small>{f==='All work'?projects.length:projects.filter(p=>workGroups[p.slug]===f).length}</small>
      </button>)}
    </div>
+   </Reveal>
    <motion.div className="work-grid" layout>
     <AnimatePresence mode="popLayout">
-    {shown.map((p,pos)=><motion.a layout key={p.slug}
-      className={'work-card'+(pos%4===0||pos%4===3?' wide':'')+(pos%2===1?' offset':'')}
-      href={'#work/'+p.slug} aria-label={'Open '+p.name+' case study'}
-      initial={reduced()?false:{opacity:0,y:28}}
-      whileInView={{opacity:1,y:0}} exit={{opacity:0,scale:.97}}
-      viewport={{once:true,margin:'-60px'}}
-      transition={{duration:.65,delay:(pos%2)*.08,ease:EASE}}>
-     <span className="work-media">
-      <img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"/>
-      <span className="work-code">P.{pad(p.i+1)}</span>
-      <span className="work-view">View case study <Arrow/></span>
-     </span>
-     <span className="work-body">
-      <span className="work-top"><strong>{p.name}</strong><Arrow/></span>
-      <span className="work-meta-row"><span className="work-cat">{p.cat}</span>
-       <span className="work-group">{workGroups[p.slug]}</span></span>
-      <span className="work-desc">{p.desc}</span>
-     </span>
-    </motion.a>)}
+    {shown.map((p,pos)=><WorkCard key={p.slug} p={p} pos={pos} ready={ready}/>)}
     </AnimatePresence>
    </motion.div>
   </div>
@@ -562,7 +605,7 @@ function CaseStudy({p,index,ready}){
     <ul className="ticks case-ticks">{p.deliver.map(d=><li key={d}>{d}</li>)}</ul>
     <ul className="chips">{p.stack.map(t=><li key={t}>{t}</li>)}</ul>
    </section>
-   {total>0&&<section className="case-gallery">
+   {total>0&&<Reveal ready={ready} as="section" className="case-gallery" y={44}>
     <div className="case-gallery-head">
      <div>
       <p className="case-kicker">04 · Screens</p>
@@ -596,18 +639,20 @@ function CaseStudy({p,index,ready}){
       <span>{pad(i+1)}</span>
      </button>)}
     </div>
-   </section>}
+   </Reveal>}
+   <Reveal ready={ready} y={40}>
    <a className="case-next" href={'#work/'+next.slug}>
     <span>Next project · P.{pad((index+1)%projects.length+1)}</span>
     <strong>{next.name} <Arrow/></strong>
     <small>{next.cat} · {next.desc}</small>
     <img src={next.cover} alt="" loading="lazy" decoding="async"/>
    </a>
-   <div className="case-cta">
+   </Reveal>
+   <Reveal ready={ready} className="case-cta" y={36}>
     <h2>Want something like this?</h2>
     <p>Tell us about your product. We will reply with clear next steps.</p>
     <FillButton href="#contact" variant="accent">Start a project <Arrow/></FillButton>
-   </div>
+   </Reveal>
   </div>
   <AnimatePresence>{zoom&&<motion.div className="lightbox" role="dialog"
     aria-modal="true" aria-label={p.name+' screen '+(shot+1)}
@@ -973,7 +1018,7 @@ export default function App(){
     <Marquee/>
     <Floor/>
     <Services/>
-    <Work/>
+    <Work ready={loaded}/>
     <Studio/>
     <Faq/>
     <Contact/>
