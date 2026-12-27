@@ -71,8 +71,11 @@ function Loader({assets,minTime,onDone}){
   const finish=()=>{
    if(cancelled||finished)return
    finished=true
-   setCount(100);setLift(true);onDone()
-   setTimeout(()=>{if(!cancelled)setGone(true)},skip?350:1450)
+   setCount(100);setLift(true)
+   /* Page animations wait for the reveal itself: columns take
+      .95s plus up to .275s stagger, so onDone (the ready gate
+      for every page animation) fires only once they are gone. */
+   setTimeout(()=>{if(!cancelled){setGone(true);onDone()}},skip?320:1280)
   }
   const tick=setInterval(()=>{
    shown+=Math.max(1,Math.round((target-shown)*.35))
@@ -199,7 +202,7 @@ function TopBar({ready}){
   <motion.header className={'topbar'+(scrolled&&!open?' scrolled':'')+(open?' menu-open':'')}
    initial={reduced()?false:{y:-28,opacity:0}}
    animate={ready?{y:0,opacity:1}:{}}
-   transition={{delay:.35,duration:.95,ease:EASE}}>
+   transition={{delay:.05,duration:.8,ease:EASE}}>
    <a href="#top" className="brand" aria-label="SparkPair home" onClick={()=>setOpen(false)}>
     <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair logo"/>
    </a>
@@ -257,22 +260,22 @@ function Hero({ready}){
  return <section className="hero" id="top" onPointerMove={onMove}
   onPointerLeave={()=>{mx.set(0);my.set(0)}}>
   <div className="wrap hero-in">
-   <motion.p className="hero-eyebrow" {...fade(.34)}>
+   <motion.p className="hero-eyebrow" {...fade(.05)}>
     <i/>Digital agency · Working worldwide
    </motion.p>
    <motion.h1 className="hero-title" style={{x:hx,y:hy}}
     aria-label="Complex engineering, made simple to use.">
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.46)}>Complex engineering,</motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.59)}>made <span className="hero-accent">simple</span></motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.72)}>to use.</motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.16)}>Complex engineering,</motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.28)}>made <span className="hero-accent">simple</span></motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.4)}>to use.</motion.span></span>
    </motion.h1>
    <div className="hero-row">
-    <motion.p className="hero-sub" {...fade(1)}>
+    <motion.p className="hero-sub" {...fade(.58)}>
      SparkPair is a digital agency. We build websites, web apps,
      mobile apps, online stores and smart business systems.
      The work behind the screen can be hard. Using it should feel easy.
     </motion.p>
-    <motion.div className="hero-cta" {...fade(1.1)}>
+    <motion.div className="hero-cta" {...fade(.68)}>
      <div className="hero-cta-row">
       <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
       <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
@@ -282,7 +285,7 @@ function Hero({ready}){
    </div>
    <nav className="hero-index" aria-label="Our services">
     {heroServices.map(([n,t],i)=>
-     <motion.a key={n} href="#services" className="hero-index-row" {...fade(1.22+i*.09)}>
+     <motion.a key={n} href="#services" className="hero-index-row" {...fade(.8+i*.07)}>
       <span className="hero-index-n">{n}</span>
       <span className="hero-index-t">{t}</span>
       <Arrow/>
@@ -292,7 +295,7 @@ function Hero({ready}){
  </section>
 }
 
-function Manifesto(){
+function Manifesto({ready}){
  const text='A simple product still needs strong work behind it. We handle the data, steps, connections and automation, so your users get one clear and modern experience.'
  const hot=new Set(['simple','experience'])
  return <section className="manifesto">
@@ -302,31 +305,31 @@ function Manifesto(){
     {text.split(' ').map((w,i)=><span key={i} aria-hidden="true"
       className={'m-word'+(hot.has(w.replace(/[^a-z]/gi,''))?' hot':'')}>{w} </span>)}
    </p>
-   <Stats/>
+   <Stats ready={ready}/>
   </div>
  </section>
 }
 
-function Count({to,suffix}){
+function Count({to,suffix,ready}){
  const ref=useRef(null),inView=useInView(ref,{once:true,margin:'-60px'})
  const [n,setN]=useState(reduced()?to:0)
  useEffect(()=>{
-  if(!inView||reduced())return
+  if(!ready||!inView||reduced())return
   const c=animate(0,to,{duration:1.4,ease:[.22,1,.36,1],onUpdate:v=>setN(Math.round(v))})
   return ()=>c.stop()
- },[inView,to])
+ },[ready,inView,to])
  return <span ref={ref}>{n}{suffix}</span>
 }
-function Stats(){
+function Stats({ready}){
  const items=[[150,'+','Projects delivered'],[8,'','Services, one team'],[10,'','Products shown here'],[2,'','Founders you talk to']]
  return <div className="stats">{items.map(([n,suf,label])=>
-  <div className="stat" key={label}><strong><Count to={n} suffix={suf}/></strong><span>{label}</span></div>)}
+  <div className="stat" key={label}><strong><Count to={n} suffix={suf} ready={ready}/></strong><span>{label}</span></div>)}
  </div>
 }
-function Marquee(){
+function Marquee({ready}){
  const words=['Websites','Web apps','Mobile apps','Ecommerce','Business systems','AI automation','UI/UX design','Growth support']
  const row=[...words,...words]
- return <div className="marquee" aria-hidden="true"><div className="marquee-track">
+ return <div className={"marquee"+(ready?" ready":"")} aria-hidden="true"><div className="marquee-track">
   {row.map((w,i)=><span key={i}>{w}<i/></span>)}
  </div></div>
 }
@@ -357,27 +360,30 @@ const stages=[
   d:'We track results, support your team and keep making the product faster and more useful.',
   fields:[['RESULTS','TRACKED'],['SUPPORT','ONGOING'],['NEXT STEPS','PLANNED']]},
 ]
-function Floor(){
+function Floor({ready}){
+ const boardRef=useRef(null)
+ const boardInView=useInView(boardRef,{once:true,margin:'-80px'})
  const [active,setActive]=useState(0)
  const [paused,setPaused]=useState(false)
  useEffect(()=>{
-  if(reduced()||paused)return
+  if(!ready||reduced()||paused)return
   const i=setInterval(()=>setActive(v=>(v+1)%stages.length),3200)
   return ()=>clearInterval(i)
- },[paused])
+ },[ready,paused])
  const s=stages[active]
  return <section className="chapter floor" id="approach">
   <div className="wrap">
    <SectionHead no="01" note="How we work. Tap a step"
     title={<>Hard work, <em>made easy.</em></>}/>
-   <div className="floor-board"
+   <div className="floor-board" ref={boardRef}
     onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}>
     <div className="floor-main">
      <svg className="floor-svg" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
       <path className="thread-bg" d="M40 160 C 220 40, 340 200, 500 110 S 780 30, 960 130"/>
       <motion.path className="thread" d="M40 160 C 220 40, 340 200, 500 110 S 780 30, 960 130"
-       initial={{pathLength:0}} whileInView={{pathLength:1}}
-       viewport={{once:true,margin:'-80px'}} transition={{duration:1.8,ease:'easeInOut'}}/>
+       initial={{pathLength:0}}
+       animate={{pathLength:ready&&boardInView?1:0}}
+       transition={{duration:1.8,ease:'easeInOut'}}/>
      </svg>
      <motion.div className="lot-card" animate={{left:(4+active*23)+'%'}}
       transition={{type:'spring',stiffness:120,damping:18}}>
@@ -392,7 +398,7 @@ function Floor(){
      </div>
      <AnimatePresence mode="wait">
       <motion.p className="floor-detail" key={active}
-       initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}}
+       initial={ready?{opacity:0,y:14}:false} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}}
        transition={{duration:.4,ease:EASE}}>
        <strong>{s.name}.</strong> {s.d}
       </motion.p>
@@ -401,7 +407,7 @@ function Floor(){
     <aside className="floor-readout" aria-live="polite">
      <p className="readout-head"><span>Behind the screen</span><b>{pad(active+1)} / {pad(stages.length)}</b></p>
      <AnimatePresence mode="wait">
-      <motion.dl key={active} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}}
+      <motion.dl key={active} initial={ready?{opacity:0,y:12}:false} animate={{opacity:1,y:0}}
        exit={{opacity:0,y:-8}} transition={{duration:.35,ease:EASE}}>
        {s.fields.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </motion.dl>
@@ -618,7 +624,7 @@ function CaseStudy({p,index,ready}){
       <motion.button key={shot} type="button" className="case-screen"
        onClick={()=>setZoom(true)}
        aria-label={'Zoom '+p.name+' screen '+(shot+1)}
-       initial={reduced()?false:{opacity:0,x:24}} animate={{opacity:1,x:0}}
+       initial={reduced()||!ready?false:{opacity:0,x:24}} animate={{opacity:1,x:0}}
        exit={reduced()?{opacity:0}:{opacity:0,x:-24}}
        transition={{duration:.4,ease:EASE}}>
        <img src={p.shots[shot]} alt={p.name+' screen '+(shot+1)} decoding="async"/>
@@ -1014,9 +1020,9 @@ export default function App(){
    ?<CaseStudy key={route.slug} p={projects[route.index]} index={route.index} ready={loaded}/>
    :<main>
     <Hero ready={loaded}/>
-    <Manifesto/>
-    <Marquee/>
-    <Floor/>
+    <Manifesto ready={loaded}/>
+    <Marquee ready={loaded}/>
+    <Floor ready={loaded}/>
     <Services/>
     <Work ready={loaded}/>
     <Studio/>

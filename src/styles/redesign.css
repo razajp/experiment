@@ -622,7 +622,8 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  text-transform:uppercase;color:var(--grey)}
 .marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
  margin-top:5rem;padding:1.05rem 0;mask-image:none}
-.marquee-track{display:flex;width:max-content;animation:marquee 30s linear infinite}
+.marquee-track{display:flex;width:max-content;animation:marquee 30s linear infinite;animation-play-state:paused}
+.marquee.ready .marquee-track{animation-play-state:running}
 .marquee:hover .marquee-track{animation-play-state:paused}
 .marquee-track span{display:inline-flex;align-items:center;gap:2.2rem;padding-right:2.2rem;
  font-size:1.05rem;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
