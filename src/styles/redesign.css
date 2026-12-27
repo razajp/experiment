@@ -572,3 +572,62 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .faq-item[open] summary span{transform:rotate(45deg)}
 .faq-item p{color:var(--grey);max-width:44rem;padding:0 .6rem 1.6rem}
 .footer-links{display:flex;gap:1.2rem;flex-wrap:wrap}
+
+/* details pass, li.on.ai style micro-interactions, quiet only:
+   scroll progress, active nav, smooth FAQ, gliding chip pill,
+   small hover and press states. No cursor follower or trail. */
+.scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:180;
+ background:var(--orange);transform-origin:left;pointer-events:none}
+.topbar-nav a.on{color:var(--ink)}
+.topbar-nav a.on::after{transform:scaleX(1);transform-origin:left}
+.topbar.menu-open .topbar-nav a.on{color:var(--bg)}
+.hero-gl-parallax{position:absolute;inset:0;pointer-events:none;z-index:0;will-change:transform,opacity}
+.faq-head{width:100%;display:flex;justify-content:space-between;align-items:center;
+ gap:1rem;padding:1.4rem .6rem;text-align:left;transition:padding .35s var(--ease),color .3s}
+.faq-head:hover{padding-left:1rem;color:var(--orange)}
+.faq-head:active{transform:scale(.995)}
+.faq-item h3{transition:transform .35s var(--ease)}
+.faq-head:hover h3{transform:translateX(2px)}
+.faq-head span{font-size:1.5rem;color:var(--orange);flex:none;
+ transition:transform .45s var(--ease)}
+.faq-item.on .faq-head span{transform:rotate(45deg)}
+.faq-body{overflow:hidden}
+.need-chips button{position:relative;isolation:isolate;overflow:hidden;
+ transition:color .3s,border-color .3s,transform .18s}
+.need-chips button:active{transform:scale(.96)}
+.need-chips button.on{background:transparent;border-color:var(--orange);color:#fff}
+.chip-pill{position:absolute;inset:0;background:var(--orange);border-radius:999px;z-index:-1}
+.chip-label{position:relative;z-index:1}
+.chips li{transition:transform .25s var(--ease),border-color .25s,color .25s}
+.chips li:hover{transform:translateY(-2px);border-color:var(--orange)}
+.dark-chips li:hover{color:#fff}
+.acc-link svg,.menu-meta a,.contact-meta a,.footer-links a{transition:transform .3s var(--ease),color .3s}
+.acc-link:hover{color:var(--orange)}
+.acc-link:hover svg{transform:translate(3px,-3px)}
+.acc-head:active,.index-head:active{transform:scale(.995)}
+.detail-thumbs button{transition:opacity .3s,transform .3s var(--ease),box-shadow .3s}
+.detail-thumbs button:hover{transform:translateY(-3px)}
+.detail-thumbs button:active{transform:scale(.96)}
+.member-photo span{transition:transform .35s var(--ease),background .3s,color .3s}
+.member-photo:hover span{transform:translateY(-3px);background:var(--ink);color:var(--bg)}
+.member-photo:active span{transform:scale(.97)}
+.footer-links a{position:relative;padding-bottom:.15rem}
+.footer-links a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1.5px;
+ background:var(--orange);transform:scaleX(0);transform-origin:right;
+ transition:transform .35s var(--ease)}
+.footer-links a:hover{color:var(--ink)}
+.footer-links a:hover::after{transform:scaleX(1);transform-origin:left}
+.contact-meta a:hover,.menu-meta a:hover{transform:translateX(4px)}
+.node{transition:transform .25s var(--ease)}
+.node:hover{transform:translateY(-2px)}
+.node:active{transform:scale(.97)}
+.starter input,.starter textarea{transition:border-color .3s,box-shadow .3s}
+.starter input:focus,.starter textarea:focus{border-color:var(--orange);
+ box-shadow:0 0 0 3px rgba(232,72,31,.18);outline:none}
+@media(prefers-reduced-motion:reduce){
+ .scroll-progress{display:none}
+ .faq-head,.faq-head span,.need-chips button,.chips li,.detail-thumbs button,
+ .member-photo span,.footer-links a::after,.node{transition:none}
+ .faq-head:hover{padding-left:.6rem}
+ .chips li:hover,.detail-thumbs button:hover,.node:hover{transform:none}
+}

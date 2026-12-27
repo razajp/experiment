@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
-import {motion,AnimatePresence,useScroll,useTransform,useMotionValue,useSpring} from 'framer-motion'
+import {motion,AnimatePresence,useScroll,useTransform,useMotionValue,useSpring,useVelocity} from 'framer-motion'
 import {services,projects,team,processSteps} from './data.js'
 import {FillButton,Arrow,reduced,liquidProps} from './components/widgets.jsx'
 import {GlImage} from './components/gl.jsx'
@@ -147,13 +147,29 @@ function Menu({open,setOpen}){
   </div>
  </motion.div>}</AnimatePresence>
 }
+function ScrollProgress({ready}){
+ const {scrollYProgress}=useScroll()
+ const scaleX=useSpring(scrollYProgress,{stiffness:120,damping:28,mass:.4})
+ if(reduced())return null
+ return <motion.div className="scroll-progress" style={{scaleX}}
+  animate={{opacity:ready?1:0}} aria-hidden="true"/>
+}
 function TopBar({ready}){
  const [scrolled,setScrolled]=useState(false)
  const [open,setOpen]=useState(false)
+ const [active,setActive]=useState('')
  useEffect(()=>{
   const f=()=>setScrolled(scrollY>40)
   f();addEventListener('scroll',f,{passive:true})
   return ()=>removeEventListener('scroll',f)
+ },[])
+ useEffect(()=>{
+  const ids=['services','work','studio','contact']
+  const io=new IntersectionObserver(es=>{
+   es.forEach(e=>{if(e.isIntersecting)setActive(e.target.id)})
+  },{rootMargin:'-38% 0px -52% 0px'})
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)})
+  return ()=>io.disconnect()
  },[])
  useEffect(()=>{
   document.body.style.overflow=open?'hidden':''
@@ -169,7 +185,9 @@ function TopBar({ready}){
    </a>
    <nav className="topbar-nav" aria-label="Sections">
     {[['Services','#services'],['Work','#work'],['Studio','#studio'],['Contact','#contact']].map(([l,h])=>
-     <a key={l} href={h} onClick={()=>setOpen(false)}>{l}</a>)}
+     <a key={l} href={h} className={active===h.slice(1)?'on':''}
+      aria-current={active===h.slice(1)?'true':undefined}
+      onClick={()=>setOpen(false)}>{l}</a>)}
    </nav>
    <div className="topbar-right">
     <a className="pill pill-dark liquid" href="#contact" {...liquidProps} onClick={()=>setOpen(false)}>
@@ -329,6 +347,10 @@ function Hero({ready}){
  const hx=useSpring(mx,{stiffness:45,damping:16})
  const hy=useSpring(my,{stiffness:45,damping:16})
  const pointer=useRef({x:-9999,y:-9999,active:false})
+ const heroRef=useRef(null)
+ const {scrollYProgress:heroScroll}=useScroll({target:heroRef,offset:['start start','end start']})
+ const glY=useTransform(heroScroll,[0,1],[0,reduced()?0:72])
+ const glOpacity=useTransform(heroScroll,[0,1],[1,reduced()?1:.35])
  const onMove=e=>{
   pointer.current={x:e.clientX,y:e.clientY,active:true}
   if(reduced()||!matchMedia('(hover:hover) and (pointer:fine)').matches)return
@@ -345,9 +367,9 @@ function Hero({ready}){
   animate:ready?{y:'0%',rotate:0,filter:'blur(0px)'}:{},
   transition:{duration:1.05,delay,ease:EASE},
  })
- return <section className="hero" id="top" onPointerMove={onMove}
+ return <section className="hero" id="top" ref={heroRef} onPointerMove={onMove}
   onPointerLeave={()=>{mx.set(0);my.set(0);pointer.current.active=false}}>
-  <HeroGl pointer={pointer}/>
+  <motion.div className="hero-gl-parallax" style={{y:glY,opacity:glOpacity}} aria-hidden="true"><HeroGl pointer={pointer}/></motion.div>
   <div className="wrap hero-in">
    <motion.p className="hero-eyebrow" {...fade(.34)}>
     <i/>Digital agency · Working worldwide
@@ -544,6 +566,9 @@ function Work(){
  const mx=useMotionValue(0),my=useMotionValue(0)
  const sx=useSpring(mx,{stiffness:220,damping:26,mass:.5})
  const sy=useSpring(my,{stiffness:220,damping:26,mass:.5})
+ const vx=useVelocity(sx)
+ const tiltRaw=useTransform(vx,[-900,-250,0,250,900],[-4,-1.6,0,1.6,4])
+ const tilt=useSpring(tiltRaw,{stiffness:160,damping:18,mass:.5})
  const move=e=>{
   const r=box.current.getBoundingClientRect()
   mx.set(e.clientX-r.left);my.set(e.clientY-r.top)
@@ -554,9 +579,8 @@ function Work(){
     title={<>Selected <em>work</em></>}/>
    <p className="chapter-lede" data-reveal>See some products we have built. Hover to preview. Tap a row to see screens, features and tools used.</p>
    <div className="index" ref={box} onMouseMove={move} onMouseLeave={()=>setHover(null)}>
-    <motion.div className="index-preview" style={{x:sx,y:sy}} aria-hidden="true"
-     animate={{opacity:hover===null?0:1,scale:hover===null?.9:1,
-      rotate:hover===null?0:(hover%2?2.5:-2.5)}}
+    <motion.div className="index-preview" style={{x:sx,y:sy,rotate:reduced()?0:tilt}} aria-hidden="true"
+     animate={{opacity:hover===null?0:1,scale:hover===null?.9:1}}
      transition={{duration:.35,ease:EASE}}>
      <GlImage src={projects[hover??last].cover} alt="" className="preview-gl" strength={1.1}/>
      <span>P.{pad((hover??last)+1)}: {projects[hover??last].name}</span>
@@ -641,15 +665,29 @@ const faqs=[
  ['Do you help after launch?','Yes. We provide support, speed and SEO help, analytics and new features after launch, so your product keeps getting better.'],
 ]
 function Faq(){
+ const [open,setOpen]=useState(0)
  return <section className="chapter faq" id="faq">
   <div className="wrap">
    <SectionHead no="05" note="Common questions"
     title={<>Questions, <em>answered.</em></>}/>
    <div className="faq-list">
-    {faqs.map(([q,a])=><details key={q} className="faq-item">
-     <summary><h3>{q}</h3><span aria-hidden="true">+</span></summary>
-     <p>{a}</p>
-    </details>)}
+    {faqs.map(([q,a],i)=>{
+     const on=open===i
+     return <div key={q} className={'faq-item'+(on?' on':'')}>
+      <button className="faq-head" aria-expanded={on}
+       onClick={()=>setOpen(on?-1:i)}>
+       <h3>{q}</h3><span aria-hidden="true">+</span>
+      </button>
+      <AnimatePresence initial={false}>
+       {on&&<motion.div className="faq-body"
+         initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}}
+         exit={{height:0,opacity:0}}
+         transition={{duration:reduced()?0:.45,ease:EASE}}>
+        <p>{a}</p>
+       </motion.div>}
+      </AnimatePresence>
+     </div>
+    })}
    </div>
   </div>
  </section>
@@ -673,7 +711,11 @@ function Contact(){
      <p className="starter-label">I need…</p>
      <div className="need-chips">
       {services.map(s=><button key={s.n} aria-pressed={need===s.t}
-        className={need===s.t?'on':''} onClick={()=>setNeed(s.t)}>{s.t}</button>)}
+        className={need===s.t?'on':''} onClick={()=>setNeed(s.t)}>
+        {need===s.t&&<motion.span className="chip-pill" layoutId="need-pill"
+         transition={reduced()?{duration:0}:{type:'spring',stiffness:420,damping:34,mass:.7}}/>}
+        <span className="chip-label">{s.t}</span>
+       </button>)}
      </div>
      <input value={name} onChange={e=>setName(e.target.value)}
       placeholder="Your name / business" aria-label="Your name or business"/>
@@ -765,6 +807,9 @@ export default function App(){
      immediateRender:false,
      scrollTrigger:{trigger:box,start:'top 84%',once:true}})
    })
+   gsap.from('.faq-item',{y:24,opacity:0,duration:.75,ease:'power3.out',stagger:.07,
+    immediateRender:false,
+    scrollTrigger:{trigger:'.faq-list',start:'top 86%',once:true}})
    gsap.to('.contact-arrow',{x:6,y:-6,duration:1.6,yoyo:true,repeat:-1,
     ease:'sine.inOut',display:'inline-block'})
    /* parallax inside frames: download shot, founder portraits */
@@ -792,6 +837,7 @@ export default function App(){
  },[loaded])
  return <div ref={root} className="app">
   <Loader onDone={()=>setLoaded(true)}/>
+  <ScrollProgress ready={loaded}/>
   <TopBar ready={loaded}/>
   <main>
    <Hero ready={loaded}/>
