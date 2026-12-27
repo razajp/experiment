@@ -159,14 +159,9 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
 .topbar.scrolled{background:rgba(250,249,246,.88);
  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
  box-shadow:0 1px 0 var(--line)}
-.topbar.menu-open{background:transparent;box-shadow:none;color:var(--bg);
- -webkit-backdrop-filter:none;backdrop-filter:none}
-.topbar.menu-open .brand img{filter:invert(1) hue-rotate(180deg)}
-.topbar.menu-open .topbar-nav a{color:rgba(250,249,246,.62)}
-.topbar.menu-open .topbar-nav a:hover{color:var(--bg)}
-.topbar.menu-open .pill-dark{background:var(--bg);color:var(--ink)}
-.topbar.menu-open .pill-dark:hover,
-.topbar.menu-open .pill-dark:focus-visible{color:#fff}
+.topbar.menu-open{background:rgba(250,249,246,.88);
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+ box-shadow:0 1px 0 var(--line)}
 .brand{display:inline-flex;align-items:center;justify-self:start;flex:none}
 .brand img{height:2.5rem;width:auto;display:block}
 .topbar-nav{display:flex;align-items:center;gap:2rem;justify-self:center}
@@ -192,28 +187,36 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
  background:var(--ink);transition:transform .45s var(--ease),border-radius .3s,background .3s,width .3s}
 .pill-menu .dots b:first-child{left:0;transform:translateY(-50%)}
 .pill-menu .dots b:last-child{right:0;transform:translateY(-50%)}
-/* menu open on ink: Start and Close sit solid paper, fill orange */
-.topbar.menu-open .pill-menu{background:var(--bg);color:var(--ink);
- box-shadow:inset 0 0 0 1px var(--bg);--fill:var(--orange)}
+/* menu open: Close pill sits solid ink over the floating panel */
+.topbar.menu-open .pill-menu{background:var(--ink);color:var(--bg);
+ box-shadow:inset 0 0 0 1px var(--ink);--fill:var(--orange)}
 .topbar.menu-open .pill-menu:hover,.topbar.menu-open .pill-menu:focus-visible{
  color:#fff;box-shadow:inset 0 0 0 1px var(--orange)}
 .pill-menu.open .dots b{width:16px;height:2px;border-radius:2px;left:-1px;right:auto;
- background:var(--ink)}
+ background:var(--bg)}
 .pill-menu.open:hover .dots b,.pill-menu.open:focus-visible .dots b{background:#fff}
 .pill-menu.open .dots b:first-child{transform:translateY(-50%) rotate(45deg)}
 .pill-menu.open .dots b:last-child{transform:translateY(-50%) rotate(-45deg)}
 
-/* menu, full page, ellipse from the corner */
-.menu{position:fixed;inset:0;z-index:160;background:var(--loader-menu-bg);color:var(--bg);overflow-y:auto}
-.menu-in{width:100%;padding:7rem var(--gutter) 3rem;
+/* menu, floating modal panel under the navbar */
+.menu-backdrop{position:fixed;inset:0;z-index:160;
+ background:rgba(17,17,16,.38);
+ -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+ display:grid;justify-items:center;align-items:start;
+ padding:5.75rem var(--gutter) 1.5rem;overflow-y:auto}
+.menu{width:min(72rem,100%);max-height:calc(100svh - 7.25rem);
+ overflow-y:auto;background:var(--loader-menu-bg);color:var(--bg);
+ border-radius:1.75rem;box-shadow:0 2rem 5rem rgba(17,17,16,.35);
+ transform-origin:top right}
+.menu-in{width:100%;padding:2.5rem;
  display:grid;grid-template-columns:minmax(0,2fr) minmax(16rem,1fr);
- column-gap:4rem;row-gap:2rem;min-height:100%}
+ column-gap:4rem;row-gap:1.75rem}
 .menu-label{grid-column:1/-1;font-family:var(--mono);font-size:.6875rem;
  letter-spacing:.22em;text-transform:uppercase;color:rgba(250,249,246,.5)}
 .menu-links{display:grid;align-content:start;justify-items:start}
 .menu-links>button{display:flex;align-items:center;gap:1rem;text-align:left;color:var(--bg);
- font-size:min(clamp(2.5rem,5vw,4rem),9vh);font-weight:700;letter-spacing:-.04em;
- line-height:1.08;padding:.5rem 0;width:fit-content;max-width:100%;transition:color .3s}
+ font-size:min(clamp(2.25rem,4.4vw,3.5rem),8.5vh);font-weight:700;letter-spacing:-.04em;
+ line-height:1.08;padding:.35rem 0;width:fit-content;max-width:100%;transition:color .3s}
 .menu-links>button svg{opacity:0;transform:translate(-8px,8px);transition:.3s;flex:none}
 .menu-links>button:hover{color:var(--orange)}
 .menu-links>button:hover svg{opacity:1;transform:none;color:var(--orange)}
@@ -227,7 +230,7 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
 .menu-links .menu-back{font-family:var(--mono);font-size:.8rem;letter-spacing:.2em;
  text-transform:uppercase;color:var(--orange)}
 .menu-sub{font-family:var(--mono);font-size:.85rem;color:var(--orange);letter-spacing:.1em}
-.roll{display:inline-flex;overflow:hidden;--roll-h:1.08em}
+.roll{display:inline-flex;overflow:hidden;--roll-h:1.22em;margin-block:-.07em}
 .roll-c{display:inline-flex;flex-direction:column;height:var(--roll-h);overflow:hidden}
 .roll-c>span{line-height:var(--roll-h);
  transition:transform .44s var(--ease);transition-delay:var(--d)}
@@ -547,7 +550,9 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .hero-index{grid-template-columns:1fr 1fr}
  .floor-board{grid-template-columns:1fr}
  .floor-readout{order:2}
- .menu-in{grid-template-columns:1fr;padding-top:7rem;row-gap:2rem}
+ .menu-backdrop{padding:5.25rem 1rem 1rem}
+ .menu{max-height:calc(100svh - 6.25rem);border-radius:1.5rem}
+ .menu-in{grid-template-columns:1fr;padding:1.75rem;row-gap:1.75rem}
  .menu-meta{align-content:start;justify-self:start}
  .acc-tags{display:none}
  .work-grid,.case-cols,.case-shots{grid-template-columns:1fr}
@@ -596,7 +601,6 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
    chip pill, colour and underline hovers. */
 .topbar-nav a.on{color:var(--ink)}
 .topbar-nav a.on::after{transform:scaleX(1);transform-origin:left}
-.topbar.menu-open .topbar-nav a.on{color:var(--bg)}
 .faq-head{width:100%;display:flex;justify-content:space-between;align-items:center;
  gap:1rem;padding:1.4rem .6rem;text-align:left;transition:color .3s}
 .faq-head:hover{color:var(--orange)}
@@ -878,7 +882,7 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .ltr-mask{display:inline-block;overflow:hidden;vertical-align:bottom;
  padding-bottom:.14em;margin-bottom:-.14em}
 .ltr-in{display:inline-block}
-.ltr-reveal .roll-c{--roll-h:1.14em}
+.ltr-reveal .roll-c{--roll-h:1.22em}
 .roll-hover:hover .roll-c>span{transform:translateY(calc(-1*var(--roll-h)))}
 .w-mask{display:inline-block;overflow:hidden;vertical-align:bottom;
  padding-bottom:.16em;margin-bottom:-.16em}
