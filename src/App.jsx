@@ -124,6 +124,58 @@ function Roll({text}){
    <span>{c===' '?'\u00a0':c}</span><span>{c===' '?'\u00a0':c}</span>
   </span>)}</span>
 }
+/* Text reveal system, one action everywhere: headings rise
+   letter by letter from a mask (and roll on hover, same as
+   button text), body/meta/kicker text rises word by word.
+   Transform only, gated on ready + in view, plain text when
+   reduced motion is on. */
+function useShow(ready){
+ const [ref,inView]=useRevealInView(ready)
+ return [ref,reduced()||(ready&&inView)]
+}
+function LetterReveal({parts,ready,delay=0,hover=false}){
+ const [ref,show]=useShow(ready)
+ const plain=parts.map(([t])=>t).join(' ')
+ if(reduced())return <span>{parts.map(([t,em],i)=>
+  <span key={i}>{em?<em>{t}</em>:t}{i<parts.length-1?' ':''}</span>)}</span>
+ const words=parts.flatMap(([t,em])=>t.split(' ').filter(Boolean).map(w=>[w,em]))
+ let idx=0
+ return <span ref={ref} className={'ltr-reveal'+(hover?' roll-hover':'')}
+  aria-label={plain}>
+  {words.map(([word,em],wi)=><span key={wi} aria-hidden="true"
+    className={'ltr-word'+(em?' ltr-em':'')}>
+   {word.split('').map((c,ci)=>{
+    const n=idx++
+    return <span className="ltr-mask" key={ci}>
+     <motion.span className="ltr-in"
+      initial={{yPercent:118}}
+      animate={show?{yPercent:0}:{yPercent:118}}
+      transition={{duration:.65,delay:delay+Math.min(n,24)*.022,ease:EASE}}>
+      {hover
+       ?<span className="roll-c" style={{'--d':(n*14)+'ms'}}>
+         <span>{c}</span><span>{c}</span></span>
+       :c}
+     </motion.span></span>})}
+   {wi<words.length-1?'\u00a0':''}
+  </span>)}
+ </span>
+}
+function WordsReveal({text,ready,delay=0,as='span',className,...rest}){
+ const [ref,show]=useShow(ready)
+ const M=motion[as]||motion.span
+ if(reduced())return <M className={className} {...rest}>{text}</M>
+ const words=text.split(' ')
+ const step=words.length>24?.012:.03
+ return <M ref={ref} className={className} aria-label={text} {...rest}>
+  {words.map((w,i)=><span key={i} aria-hidden="true" className="w-mask">
+   <motion.span className="w-in"
+    initial={{yPercent:115,opacity:0}}
+    animate={show?{yPercent:0,opacity:1}:{yPercent:115,opacity:0}}
+    transition={{duration:.6,delay:delay+i*step,ease:EASE}}>{w}</motion.span>
+   {i<words.length-1?'\u00a0':''}
+  </span>)}
+ </M>
+}
 function Menu({open,setOpen}){
  const [view,setView]=useState('main')
  useEffect(()=>{
@@ -274,11 +326,8 @@ function Hero({ready}){
     <span className="hero-line" aria-hidden="true"><motion.span {...line(.4)}>to use.</motion.span></span>
    </motion.h1>
    <div className="hero-row">
-    <motion.p className="hero-sub" {...fade(.58)}>
-     SparkPair is a digital agency. We build websites, web apps,
-     mobile apps, online stores and smart business systems.
-     The work behind the screen can be hard. Using it should feel easy.
-    </motion.p>
+    <WordsReveal as="p" className="hero-sub" ready={ready} delay={.55}
+     text="SparkPair is a digital agency. We build websites, web apps, mobile apps, online stores and smart business systems. The work behind the screen can be hard. Using it should feel easy."/>
     <motion.div className="hero-cta" {...fade(.68)}>
      <div className="hero-cta-row">
       <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
@@ -304,7 +353,7 @@ function Manifesto({ready}){
  const hot=new Set(['simple','experience'])
  return <section className="manifesto">
   <div className="wrap">
-   <p className="sec-tag" data-reveal><span>00</span> Our approach</p>
+   <p className="sec-tag"><span>00</span><WordsReveal as="em" text="Our approach" ready={ready} delay={.08}/></p>
    <p className="manifesto-text" data-parallax="20" aria-label={text}>
     {text.split(' ').map((w,i)=><span key={i} aria-hidden="true"
       className={'m-word'+(hot.has(w.replace(/[^a-z]/gi,''))?' hot':'')}>{w} </span>)}
@@ -337,10 +386,11 @@ function Marquee({ready}){
   {row.map((w,i)=><span key={i}>{w}<i/></span>)}
  </div></div>
 }
-function SectionHead({no,title,note,light}){
+function SectionHead({no,title,note,light,ready}){
  return <div className={'sec-head'+(light?' light':'')}>
-  <p className="sec-tag" data-reveal><span>{no}</span>{note&&<em>{note}</em>}</p>
-  <h2 data-mask><span>{title}</span></h2>
+  <p className="sec-tag"><span>{no}</span>
+   {note&&<WordsReveal as="em" text={note} ready={ready} delay={.08}/>}</p>
+  <h2><LetterReveal parts={title} ready={ready} delay={.05} hover/></h2>
  </div>
 }
 
@@ -377,8 +427,8 @@ function Floor({ready}){
  const s=stages[active]
  return <section className="chapter floor" id="approach">
   <div className="wrap">
-   <SectionHead no="01" note="How we work. Tap a step"
-    title={<>Hard work, <em>made easy.</em></>}/>
+   <SectionHead no="01" note="How we work. Tap a step" ready={ready}
+    title={[['Hard work,'],['made easy.',true]]}/>
    <div className="floor-board" ref={boardRef}
     onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}>
     <div className="floor-main">
@@ -423,20 +473,21 @@ function Floor({ready}){
  </section>
 }
 
-function Services(){
+function Services({ready}){
  const [open,setOpen]=useState(2)
  return <section className="chapter dark" id="services">
   <div className="wrap">
-   <SectionHead no="02" note="Eight services, one team" light
-    title={<>Our <em>services</em></>}/>
-   <p className="chapter-lede light" data-parallax="16">We plan, design, build, automate and support digital products. Open a service to learn more.</p>
+   <SectionHead no="02" note="Eight services, one team" light ready={ready}
+    title={[['Our'],['services',true]]}/>
+   <WordsReveal as="p" className="chapter-lede light" data-parallax="16" ready={ready} delay={.15}
+    text="We plan, design, build, automate and support digital products. Open a service to learn more."/>
    <div className="acc">
     {services.map((s,i)=>{
      const on=open===i
      return <div className={'acc-row'+(on?' on':'')} key={s.n}>
       <button className="acc-head" aria-expanded={on} onClick={()=>setOpen(on?-1:i)}>
        <span className="acc-n">{s.n}</span>
-       <span className="acc-t">{s.t}</span>
+       <span className="acc-t"><Roll text={s.t}/></span>
        <span className="acc-tags">{s.tags.join(' · ')}</span>
        <span className="acc-plus">{on?'−':'+'}</span>
       </button>
@@ -444,7 +495,7 @@ function Services(){
        {on&&<motion.div className="acc-body"
          initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}}
          exit={{height:0,opacity:0}} transition={{duration:.5,ease:EASE}}>
-        <h3 className="acc-h">{s.t} services</h3><p>{s.d}</p>
+        <h3 className="acc-h">{s.t} services</h3><WordsReveal as="p" text={s.d} ready={ready}/>
         <ul className="chips dark-chips">{s.tags.map(t=><li key={t}>{t}</li>)}</ul>
         <a className="acc-link" href="#contact">Ask about {s.t.toLowerCase()} <Arrow/></a>
        </motion.div>}
@@ -544,7 +595,7 @@ function WorkCard({p,pos,ready}){
    initial={reduced()?false:{opacity:0,y:20}}
    animate={show?{opacity:1,y:0}:{opacity:0,y:20}}
    transition={{duration:.75,delay:reduced()?0:d+.18,ease:EASE}}>
-   <span className="work-top"><strong>{p.name}</strong><Arrow/></span>
+   <span className="work-top"><strong><Roll text={p.name}/></strong><Arrow/></span>
    <span className="work-meta-row"><span className="work-cat">{p.cat}</span>
     <span className="work-group">{workGroups[p.slug]}</span></span>
    <span className="work-desc">{p.desc}</span>
@@ -563,13 +614,10 @@ function Work({ready}){
  const shown=projects.map((p,i)=>({...p,i})).filter(p=>filter==='All work'||workGroups[p.slug]===filter)
  return <section className="chapter" id="work">
   <div className="wrap">
-   <Reveal ready={ready} y={40}>
-   <SectionHead no="03" note="Selected work P.01 to P.10"
-    title={<>Selected <em>work</em></>}/>
-   </Reveal>
-   <Reveal ready={ready} delay={.12}>
-   <p className="chapter-lede">See some products we have built. Open any project to read the full case study and see the screens.</p>
-   </Reveal>
+   <SectionHead no="03" note="Selected work P.01 to P.10" ready={ready}
+    title={[['Selected'],['work',true]]}/>
+   <WordsReveal as="p" className="chapter-lede" ready={ready} delay={.15}
+    text="See some products we have built. Open any project to read the full case study and see the screens."/>
    <Reveal ready={ready} delay={.2} y={22}>
    <div className="work-filters" role="group" aria-label="Filter work">
     {filters.map(f=><button key={f} aria-pressed={filter===f}
@@ -643,19 +691,18 @@ function CaseStudy({p,index,ready}){
     <span className="case-back-arrow" aria-hidden="true">←</span> All work</motion.a>
    <motion.p className="case-code" {...rise(.04,10)}>
     <span className="case-px" data-parallax="5">P.{pad(index+1)} · Case study</span></motion.p>
-   <h1 className="case-title"><span className="case-title-mask">
-    <motion.span className="case-title-inner"
-     initial={reduced()?false:{yPercent:112,rotate:1.2,opacity:0}}
-     animate={ready?{yPercent:0,rotate:0,opacity:1}:{yPercent:112,rotate:1.2,opacity:0}}
-     transition={{delay:reduced()?0:.07,duration:reduced()?0:.72,ease:EASE}}>
-     {p.name}
-    </motion.span></span></h1>
-   <motion.p className="case-lede" {...rise(.17,16)}>
-    <span className="case-px" data-parallax="7">{p.desc}</span></motion.p>
+   <h1 className="case-title">
+    <LetterReveal parts={[[p.name]]} ready={ready} delay={.07} hover/>
+   </h1>
+   <p className="case-lede">
+    <WordsReveal as="span" className="case-px" data-parallax="7"
+     text={p.desc} ready={ready} delay={.3}/></p>
    <dl className="case-meta">
     {[['Category',p.cat],['What we built',p.deliver.join(', ')],['Tools',p.stack.join(', ')]]
      .map(([k,v],i)=><motion.div key={k} className="case-meta-item" {...rise(.25+i*.05,12)}>
-      <dt>{k}</dt><dd className="case-px" data-parallax={3+i}>{v}</dd></motion.div>)}
+      <WordsReveal as="dt" text={k} ready={ready} delay={.35+i*.06}/>
+      <WordsReveal as="dd" className="case-px" data-parallax={3+i}
+       text={v} ready={ready} delay={.42+i*.06}/></motion.div>)}
     <motion.div className="case-meta-action" {...rise(.41,12)}>
      <FillButton href="#contact" variant="accent">Start a project <Arrow/></FillButton>
     </motion.div>
@@ -672,22 +719,25 @@ function CaseStudy({p,index,ready}){
     </motion.span>
    </motion.figure>
    <div className="case-cols">
-    <Reveal ready={ready} as="section" x={-42} y={10}>
-     <p className="case-kicker" data-parallax="6">01 · The problem</p>
-     <h2 data-parallax="8">What was hard</h2>
-     <p data-parallax="5">{p.problem}</p>
-    </Reveal>
-    <Reveal ready={ready} as="section" x={42} y={10} delay={.12}>
-     <p className="case-kicker" data-parallax="6">02 · What we built</p>
-     <h2 data-parallax="8">What we made</h2>
-     <p data-parallax="5">{p.about}</p>
-    </Reveal>
+    <section>
+     <WordsReveal as="p" className="case-kicker" data-parallax="6"
+      text="01 · The problem" ready={ready}/>
+     <h2 data-parallax="8"><LetterReveal parts={[['What was hard']]} ready={ready} delay={.06} hover/></h2>
+     <WordsReveal as="p" data-parallax="5" text={p.problem} ready={ready} delay={.18}/>
+    </section>
+    <section>
+     <WordsReveal as="p" className="case-kicker" data-parallax="6"
+      text="02 · What we built" ready={ready} delay={.1}/>
+     <h2 data-parallax="8"><LetterReveal parts={[['What we made']]} ready={ready} delay={.16} hover/></h2>
+     <WordsReveal as="p" data-parallax="5" text={p.about} ready={ready} delay={.28}/>
+    </section>
    </div>
    <section className="case-features">
-    <Reveal ready={ready} y={30}>
-     <p className="case-kicker" data-parallax="6">03 · Key features</p>
-     <h2 data-parallax="8">Inside the product</h2>
-    </Reveal>
+    <div>
+     <WordsReveal as="p" className="case-kicker" data-parallax="6"
+      text="03 · Key features" ready={ready}/>
+     <h2 data-parallax="8"><LetterReveal parts={[['Inside the product']]} ready={ready} delay={.06} hover/></h2>
+    </div>
     <ul className="ticks case-ticks">{p.deliver.map((d,i)=>
      <CaseTick key={d} ready={ready} delay={i*.07}>{d}</CaseTick>)}</ul>
     <ul className="chips case-chips">{p.stack.map((t,i)=>
@@ -698,8 +748,9 @@ function CaseStudy({p,index,ready}){
    {total>0&&<section className="case-gallery">
     <Reveal ready={ready} className="case-gallery-head" y={30}>
      <div>
-      <p className="case-kicker" data-parallax="6">04 · Screens</p>
-      <h2 data-parallax="8">See it working</h2>
+      <WordsReveal as="p" className="case-kicker" data-parallax="6"
+       text="04 · Screens" ready={ready}/>
+      <h2 data-parallax="8"><LetterReveal parts={[['See it working']]} ready={ready} delay={.06} hover/></h2>
      </div>
      <p className="case-screen-count">
       <AnimatePresence mode="wait" initial={false}>
@@ -744,14 +795,15 @@ function CaseStudy({p,index,ready}){
    <Reveal ready={ready} y={36} clip className="case-next-wrap">
    <a className="case-next" href={'#work/'+next.slug}>
     <span>Next project · P.{pad((index+1)%projects.length+1)}</span>
-    <strong>{next.name} <span className="case-next-arrow"><Arrow/></span></strong>
+    <strong><Roll text={next.name}/> <span className="case-next-arrow"><Arrow/></span></strong>
     <small>{next.cat} · {next.desc}</small>
     <img src={next.cover} alt="" loading="lazy" decoding="async"/>
    </a>
    </Reveal>
    <Reveal ready={ready} className="case-cta" y={36}>
-    <h2>Want something like this?</h2>
-    <p>Tell us about your product. We will reply with clear next steps.</p>
+    <h2><LetterReveal parts={[['Want something like this?']]} ready={ready} hover/></h2>
+    <WordsReveal as="p" ready={ready} delay={.15}
+     text="Tell us about your product. We will reply with clear next steps."/>
     <FillButton href="#contact" variant="accent">Start a project <Arrow/></FillButton>
    </Reveal>
   </div>
@@ -784,13 +836,14 @@ function CaseStudy({p,index,ready}){
  </main>
 }
 
-function Studio(){
+function Studio({ready}){
  const [open,setOpen]=useState(null)
  return <section className="chapter" id="studio">
   <div className="wrap">
-   <SectionHead no="04" note="Meet the founders"
-    title={<>Meet our <em>team</em></>}/>
-   <p className="chapter-lede" data-parallax="16">You talk to the same people who build your product. Here is how we work:</p>
+   <SectionHead no="04" note="Meet the founders" ready={ready}
+    title={[['Meet our'],['team',true]]}/>
+   <WordsReveal as="p" className="chapter-lede" data-parallax="16" ready={ready} delay={.15}
+    text="You talk to the same people who build your product. Here is how we work:"/>
   </div>
   <div className="process-pin">
    <div className="process-track">
@@ -814,10 +867,10 @@ function Studio(){
       <span>{open===i?'Close bio':'Read bio'} <Arrow/></span>
      </button>
      <div className="member-head">
-      <h3>{m.name}</h3>
+      <h3><LetterReveal parts={[[m.name]]} ready={ready} hover/></h3>
       <span className="member-idx">{pad(i+1)} / {pad(team.length)}</span>
      </div>
-     <p className="member-role">{m.role}</p>
+     <WordsReveal as="p" className="member-role" text={m.role} ready={ready} delay={.1}/>
      <AnimatePresence initial={false}>
       {open===i&&<motion.div className="member-bio"
         initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}}
@@ -840,26 +893,26 @@ const faqs=[
  ['Can you improve our current website or software?','Yes. We can review your current product, fix slow or confusing parts, add new features and connect it with other tools.'],
  ['Do you help after launch?','Yes. We provide support, speed and SEO help, analytics and new features after launch, so your product keeps getting better.'],
 ]
-function Faq(){
+function Faq({ready}){
  const [open,setOpen]=useState(0)
  return <section className="chapter faq" id="faq">
   <div className="wrap">
-   <SectionHead no="05" note="Common questions"
-    title={<>Questions, <em>answered.</em></>}/>
+   <SectionHead no="05" note="Common questions" ready={ready}
+    title={[['Questions,'],['answered.',true]]}/>
    <div className="faq-list">
     {faqs.map(([q,a],i)=>{
      const on=open===i
      return <div key={q} className={'faq-item'+(on?' on':'')}>
       <button className="faq-head" aria-expanded={on}
        onClick={()=>setOpen(on?-1:i)}>
-       <h3>{q}</h3><span aria-hidden="true">+</span>
+       <h3><Roll text={q}/></h3><span aria-hidden="true">+</span>
       </button>
       <AnimatePresence initial={false}>
        {on&&<motion.div className="faq-body"
          initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}}
          exit={{height:0,opacity:0}}
          transition={{duration:reduced()?0:.45,ease:EASE}}>
-        <p>{a}</p>
+        <WordsReveal as="p" text={a} ready={ready}/>
        </motion.div>}
       </AnimatePresence>
      </div>
@@ -869,7 +922,7 @@ function Faq(){
  </section>
 }
 
-function Contact(){
+function Contact({ready}){
  const [need,setNeed]=useState('Websites')
  const [name,setName]=useState('')
  const [msg,setMsg]=useState('')
@@ -878,9 +931,11 @@ function Contact(){
    (name?'Name / business: '+name+'\n':'')+(msg?'\n'+msg+'\n':'')+'\nSent from sparkpair.dev')
  return <section className="chapter dark contact" id="contact">
   <div className="wrap">
-   <p className="sec-tag light" data-reveal><span>06</span><em>Start your project</em></p>
-   <h2 className="contact-title" data-mask data-parallax="24">
-    <span>LET'S <em>talk</em><span className="contact-arrow">↗</span></span>
+   <p className="sec-tag light"><span>06</span>
+    <WordsReveal as="em" text="Start your project" ready={ready} delay={.08}/></p>
+   <h2 className="contact-title" data-parallax="24">
+    <LetterReveal parts={[["LET'S"],['talk',true]]} ready={ready} delay={.05} hover/>
+    <span className="contact-arrow">↗</span>
    </h2>
    <div className="contact-grid">
     <div className="starter">
@@ -1034,10 +1089,6 @@ export default function App(){
     gsap.fromTo(el,{y:12*pAmt},{y:-12*pAmt,ease:'none',
      scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:true}})
    })
-   gsap.utils.toArray('.chapter-lede').forEach(el=>{
-    gsap.from(el,{opacity:0,duration:.9,ease:'power2.out',immediateRender:false,
-     scrollTrigger:{trigger:el,start:'top 90%',once:true}})
-   })
    /* manifesto: words light up as you read down the page */
    gsap.to('.m-word',{opacity:1,stagger:.06,ease:'none',
     scrollTrigger:{trigger:'.manifesto-text',start:'top 82%',end:'bottom 45%',scrub:true}})
@@ -1129,11 +1180,11 @@ export default function App(){
     <Manifesto ready={loaded}/>
     <Marquee ready={loaded}/>
     <Floor ready={loaded}/>
-    <Services/>
+    <Services ready={loaded}/>
     <Work ready={loaded}/>
-    <Studio/>
-    <Faq/>
-    <Contact/>
+    <Studio ready={loaded}/>
+    <Faq ready={loaded}/>
+    <Contact ready={loaded}/>
    </main>}
   <Footer/>
  </div>
