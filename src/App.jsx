@@ -635,39 +635,39 @@ function CaseStudy({p,index,ready}){
  const rise=(delay,y=24,x=0)=>({
   initial:reduced()?false:{opacity:0,y,x},
   animate:ready?{opacity:1,y:0,x:0}:{opacity:0,y,x},
-  transition:{delay:reduced()?0:delay,duration:reduced()?0:.62,ease:EASE},
+  transition:{delay:reduced()?0:delay,duration:reduced()?0:.55,ease:EASE},
  })
  return <main className="case">
   <div className="wrap">
    <motion.a className="case-back" href="#work" {...rise(0,0,-18)}>
     <span className="case-back-arrow" aria-hidden="true">←</span> All work</motion.a>
-   <motion.p className="case-code" {...rise(.05,12)}>
+   <motion.p className="case-code" {...rise(.04,10)}>
     <span className="case-px" data-parallax="5">P.{pad(index+1)} · Case study</span></motion.p>
    <h1 className="case-title"><span className="case-title-mask">
     <motion.span className="case-title-inner"
      initial={reduced()?false:{yPercent:112,rotate:1.2,opacity:0}}
      animate={ready?{yPercent:0,rotate:0,opacity:1}:{yPercent:112,rotate:1.2,opacity:0}}
-     transition={{delay:reduced()?0:.08,duration:reduced()?0:.8,ease:EASE}}>
+     transition={{delay:reduced()?0:.07,duration:reduced()?0:.72,ease:EASE}}>
      {p.name}
     </motion.span></span></h1>
-   <motion.p className="case-lede" {...rise(.16,20)}>
+   <motion.p className="case-lede" {...rise(.17,16)}>
     <span className="case-px" data-parallax="7">{p.desc}</span></motion.p>
    <dl className="case-meta">
     {[['Category',p.cat],['What we built',p.deliver.join(', ')],['Tools',p.stack.join(', ')]]
-     .map(([k,v],i)=><motion.div key={k} className="case-meta-item" {...rise(.22+i*.06,16)}>
+     .map(([k,v],i)=><motion.div key={k} className="case-meta-item" {...rise(.25+i*.05,12)}>
       <dt>{k}</dt><dd className="case-px" data-parallax={3+i}>{v}</dd></motion.div>)}
-    <motion.div className="case-meta-action" {...rise(.4,16)}>
+    <motion.div className="case-meta-action" {...rise(.41,12)}>
      <FillButton href="#contact" variant="accent">Start a project <Arrow/></FillButton>
     </motion.div>
    </dl>
    <motion.figure className="case-cover"
-    initial={reduced()?false:{opacity:0,clipPath:'inset(12% 5% 12% 5% round 1.4rem)'}}
-    animate={ready?{opacity:1,clipPath:'inset(0% 0% 0% 0% round 1.4rem)'}:{opacity:0,clipPath:'inset(12% 5% 12% 5% round 1.4rem)'}}
-    transition={{delay:reduced()?0:.36,duration:reduced()?0:.85,ease:EASE}}>
+    initial={reduced()?false:{opacity:0,clipPath:'inset(7% 3% 7% 3% round 1.4rem)'}}
+    animate={ready?{opacity:1,clipPath:'inset(0% 0% 0% 0% round 1.4rem)'}:{opacity:0,clipPath:'inset(7% 3% 7% 3% round 1.4rem)'}}
+    transition={{delay:reduced()?0:.38,duration:reduced()?0:.78,ease:EASE}}>
     <motion.span className="case-cover-inner"
-     initial={reduced()?false:{scale:1.1}}
-     animate={ready?{scale:1}:{scale:1.1}}
-     transition={{delay:reduced()?0:.36,duration:reduced()?0:1,ease:EASE}}>
+     initial={reduced()?false:{scale:1.06}}
+     animate={ready?{scale:1}:{scale:1.06}}
+     transition={{delay:reduced()?0:.38,duration:reduced()?0:.9,ease:EASE}}>
      <img src={p.cover} alt={p.name+', '+p.cat} decoding="async"/>
     </motion.span>
    </motion.figure>
@@ -741,7 +741,7 @@ function CaseStudy({p,index,ready}){
      </Reveal>)}
     </div>
    </section>}
-   <Reveal ready={ready} y={40}>
+   <Reveal ready={ready} y={36} clip className="case-next-wrap">
    <a className="case-next" href={'#work/'+next.slug}>
     <span>Next project · P.{pad((index+1)%projects.length+1)}</span>
     <strong>{next.name} <span className="case-next-arrow"><Arrow/></span></strong>

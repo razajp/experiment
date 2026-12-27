@@ -826,3 +826,29 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .case-meta-action{justify-self:start;margin-top:.4rem}
 }
 @media(prefers-reduced-motion:reduce){.case-title-inner{opacity:1}}
+
+/* refined first look + next card, lightweight transform/opacity only */
+.case{padding-top:8.2rem}
+.case-back{margin-bottom:2.6rem}
+.case-code{display:flex;align-items:center;gap:.8rem}
+.case-code::after{content:'';height:1px;width:3.5rem;background:var(--orange);opacity:.65}
+.case-title{margin-top:.9rem}
+.case-lede{margin-top:1.15rem;max-width:42rem}
+.case-meta{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.case-cover{margin-top:2.6rem;box-shadow:0 1.4rem 3.5rem rgba(17,17,16,.08)}
+.loader-veil{background:rgba(17,17,16,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.loader.lifting .loader-veil{animation-duration:1.22s}
+@keyframes loader-veil{0%,36%{opacity:0;visibility:hidden}48%{visibility:visible}64%{opacity:.9;visibility:visible}88%{opacity:.28;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes col-solid{0%,60%{opacity:1}100%{opacity:0}}
+.case-next-wrap{margin-top:4.5rem}
+.case-next{margin-top:0;transition:background .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
+.case-next img{box-shadow:0 1.2rem 2.8rem rgba(0,0,0,.28);transition:transform .75s cubic-bezier(.22,1,.36,1),box-shadow .75s ease}
+.case-next:hover,.case-next:focus-visible{background:#171716}
+.case-next:hover img,.case-next:focus-visible img{transform:rotate(-1deg) translateY(-6px) scale(1.015);box-shadow:0 1.7rem 3.4rem rgba(0,0,0,.34)}
+.case-next:active{transform:scale(.997)}
+.case-next:hover strong,.case-next:focus-visible strong{transform:translateX(.35rem)}
+.case-next:hover small,.case-next:focus-visible small{transform:translateX(.35rem)}
+.case-next>span{transition:letter-spacing .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
+.case-next:hover>span,.case-next:focus-visible>span{letter-spacing:.16rem;transform:translateX(.35rem)}
+@media(max-width:680px){.case{padding-top:7rem}.case-back{margin-bottom:2rem}.case-cover{margin-top:2rem}}
+@media(prefers-reduced-motion:reduce){.case-next,.case-next img,.case-next>span{transition:none}.case-next:hover img,.case-next:focus-visible img{transform:rotate(-2.5deg)}.case-next:hover>span{transform:none}}
