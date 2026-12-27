@@ -150,48 +150,19 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
 }
 
 /* topbar, logo left, links truly centred, actions right.
-   Apple Liquid Glass, not glassmorphism: a thick lens panel
-   with low blur, high saturation, a specular rim that is
-   brightest at the top, and SVG displacement refraction at
-   the edges in Chromium. Blur-only fallback elsewhere.
-   Content positions never move, so the menu modal top row
-   still matches the navbar exactly. */
+   Plain and clean: transparent over the hero, plain paper
+   with a container-aligned hairline once scrolled. Content
+   positions never move, so the menu modal top row still
+   matches the navbar exactly. */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:170;display:grid;
  grid-template-columns:1fr auto 1fr;align-items:center;gap:1.5rem;
- padding:1.875rem var(--gutter);background:transparent}
-.topbar>.liquid-svg{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
-.topbar::before{content:'';position:absolute;pointer-events:none;
- left:calc(var(--gutter) - 1rem);right:calc(var(--gutter) - 1rem);
- top:1rem;bottom:1rem;border-radius:1.75rem;
- background:rgba(250,249,246,.34);
- -webkit-backdrop-filter:blur(3px) saturate(165%) brightness(1.06);
- backdrop-filter:blur(3px) saturate(165%) brightness(1.06);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.85),
-  inset 0 -1px 0 rgba(255,255,255,.28),
-  inset 1px 0 0 rgba(255,255,255,.38),
-  inset -1px 0 0 rgba(255,255,255,.38),
-  inset 0 0 0 1px rgba(17,17,16,.07),
-  0 1rem 2.5rem rgba(17,17,16,.10);
- transition:background .35s var(--ease),box-shadow .35s var(--ease)}
-@supports (backdrop-filter:url(#spark-liquid-glass)){
- .topbar::before{backdrop-filter:url(#spark-liquid-glass) blur(3px) saturate(165%) brightness(1.06)}
-}
+ padding:1.875rem var(--gutter);background:transparent;
+ transition:background .35s var(--ease)}
+.topbar.scrolled{background:var(--bg)}
 .topbar::after{content:'';position:absolute;pointer-events:none;
- left:calc(var(--gutter) - 1rem);right:calc(var(--gutter) - 1rem);
- top:1rem;bottom:1rem;border-radius:1.75rem;padding:1px;
- background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.18) 38%,rgba(17,17,16,.08) 78%,rgba(255,255,255,.45));
- -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
- -webkit-mask-composite:xor;mask-composite:exclude}
-.topbar.scrolled::before{background:rgba(250,249,246,.58);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.95),
-  inset 0 -1px 0 rgba(255,255,255,.34),
-  inset 1px 0 0 rgba(255,255,255,.45),
-  inset -1px 0 0 rgba(255,255,255,.45),
-  inset 0 0 0 1px rgba(17,17,16,.09),
-  0 1.25rem 3rem rgba(17,17,16,.14)}
-@media(prefers-reduced-transparency:reduce){
- .topbar::before{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
-}
+ left:var(--gutter);right:var(--gutter);bottom:0;height:1px;
+ background:rgba(17,17,16,.12);opacity:0;transition:opacity .35s var(--ease)}
+.topbar.scrolled::after{opacity:1}
 .topbar>*{position:relative;z-index:1}
 .brand{display:inline-flex;align-items:center;justify-self:start;flex:none}
 .brand img{height:2.5rem;width:auto;display:block}

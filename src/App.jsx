@@ -411,13 +411,6 @@ function TopBar({ready}){
    initial={reduced()?false:{y:-28,opacity:0}}
    animate={ready?{y:0,opacity:1}:{}}
    transition={{delay:.05,duration:.8,ease:EASE}}>
-   <svg className="liquid-svg" width="0" height="0" aria-hidden="true"><defs>
-    <filter id="spark-liquid-glass" x="-5%" y="-20%" width="110%" height="140%">
-     <feTurbulence type="fractalNoise" baseFrequency="0.004 0.035" numOctaves="1" seed="7" result="noise"/>
-     <feGaussianBlur in="noise" stdDeviation="2.4" result="soft"/>
-     <feDisplacementMap in="SourceGraphic" in2="soft" scale="4" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-   </defs></svg>
    <a href="#top" className="brand" aria-label="SparkPair home" onClick={()=>setOpen(false)}>
     <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair logo"/>
    </a>
