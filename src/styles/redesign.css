@@ -11,7 +11,7 @@
  --ease:cubic-bezier(.22,1,.36,1);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:auto;overflow-x:clip;overflow-anchor:none}
+html{scroll-behavior:auto;overflow-x:clip;overflow-anchor:none;scrollbar-gutter:stable}
 html.spark-loading,html.spark-loading body{overflow:hidden!important;overscroll-behavior:none}
 html.lenis{scroll-behavior:auto}
 /* scrollbar hidden site-wide; wheel/touch/keys/Lenis still scroll */
@@ -126,13 +126,15 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
 .loader-line i{position:absolute;left:0;top:0;height:2px;background:var(--orange)}
 .loader-bottom{display:flex;justify-content:flex-end;align-items:flex-end}
 .loader-count{display:flex;align-items:flex-start;font-weight:700;
- font-size:clamp(88px,15vw,168px);line-height:.92;
+ font-size:clamp(88px,15svw,168px);line-height:.92;
  letter-spacing:-.045em;font-variant-numeric:tabular-nums}
 /* Odometer digits: always three, each column rolls upward.
    The mask and every step are exactly .92em. The old .82em
    step was shorter than the glyph ink, so the bottom tip of
    the digit above peeked over the current digit. */
-.odo{display:inline-block;height:.92em;overflow:hidden;contain:paint}
+/* Fixed digit slot: every column is the same width whatever
+   digit or font is showing, so the counter never changes size. */
+.odo{display:inline-block;width:.6em;height:.92em;overflow:hidden;contain:paint;text-align:center}
 .odo-track{display:flex;flex-direction:column;
  transform:translateY(calc(var(--d,0)*-.92em));
  transition:transform .28s cubic-bezier(.22,1,.36,1)}
@@ -144,7 +146,7 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
 @media(max-width:680px){
  .loader-in{padding-bottom:1.5rem}
  .loader-logo{height:2.25rem}
- .loader-count{font-size:clamp(76px,24vw,112px)}
+ .loader-count{font-size:clamp(76px,24svw,112px)}
 }
 
 /* topbar, logo left, links truly centred, actions right.
