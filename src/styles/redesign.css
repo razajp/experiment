@@ -159,13 +159,13 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
 .topbar{position:fixed;top:0;left:0;right:0;z-index:170;display:grid;
  grid-template-columns:1fr auto 1fr;align-items:center;gap:1.5rem;
  padding:1.875rem var(--gutter);background:transparent}
-.liquid-svg{position:absolute;width:0;height:0;overflow:hidden}
+.topbar>.liquid-svg{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
 .topbar::before{content:'';position:absolute;pointer-events:none;
  left:calc(var(--gutter) - 1rem);right:calc(var(--gutter) - 1rem);
  top:1rem;bottom:1rem;border-radius:1.75rem;
  background:rgba(250,249,246,.34);
- -webkit-backdrop-filter:blur(6px) saturate(180%) brightness(1.06);
- backdrop-filter:blur(6px) saturate(180%) brightness(1.06);
+ -webkit-backdrop-filter:blur(3px) saturate(165%) brightness(1.06);
+ backdrop-filter:blur(3px) saturate(165%) brightness(1.06);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),
   inset 0 -1px 0 rgba(255,255,255,.28),
   inset 1px 0 0 rgba(255,255,255,.38),
@@ -174,7 +174,7 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
   0 1rem 2.5rem rgba(17,17,16,.10);
  transition:background .35s var(--ease),box-shadow .35s var(--ease)}
 @supports (backdrop-filter:url(#spark-liquid-glass)){
- .topbar::before{backdrop-filter:url(#spark-liquid-glass) blur(2px) saturate(180%) brightness(1.06)}
+ .topbar::before{backdrop-filter:url(#spark-liquid-glass) blur(3px) saturate(165%) brightness(1.06)}
 }
 .topbar::after{content:'';position:absolute;pointer-events:none;
  left:calc(var(--gutter) - 1rem);right:calc(var(--gutter) - 1rem);
