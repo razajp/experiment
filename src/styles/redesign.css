@@ -220,21 +220,31 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
  box-shadow:inset 0 0 0 1px var(--orange)}
 .menu-top .pill-menu .dots b{background:var(--ink)}
 .menu-top .pill-menu:hover .dots b{background:#fff}
+/* Links sit in the right column, directly under Menu/Close, so
+   the cursor drops straight down instead of crossing the page.
+   Contact meta balances the left, bottom aligned. */
 .menu-in{width:100%;flex:1;padding:2rem 2.5rem 2.5rem;
- display:grid;grid-template-columns:minmax(0,2fr) minmax(16rem,1fr);
- column-gap:4rem;row-gap:1.75rem;align-content:space-between}
-.menu-label{grid-column:1/-1;font-family:var(--mono);font-size:.6875rem;
+ display:grid;grid-template-columns:minmax(16rem,1fr) minmax(0,1.35fr);
+ grid-template-areas:"meta label" "meta links";
+ column-gap:4rem;row-gap:1.25rem;align-content:space-between}
+.menu-label{grid-area:label;text-align:right;padding-right:.75rem;
+ font-family:var(--mono);font-size:.6875rem;
  letter-spacing:.22em;text-transform:uppercase;color:rgba(250,249,246,.5)}
-.menu-links{display:grid;align-content:start;justify-items:start}
-.menu-links>button{display:flex;align-items:center;gap:1rem;text-align:left;color:var(--bg);
+.menu-links{grid-area:links;display:grid;align-content:start;justify-items:stretch}
+.menu-links>button{display:flex;align-items:center;justify-content:flex-end;
+ gap:1rem;text-align:right;color:var(--bg);border-radius:1rem;
  font-size:min(clamp(2.75rem,5.2vw,4.75rem),10.5vh);font-weight:700;letter-spacing:-.04em;
- line-height:1.08;padding:.35rem 0;width:fit-content;max-width:100%;transition:color .3s}
+ line-height:1.08;padding:.45rem .75rem;width:100%;max-width:100%;
+ transition:color .3s,background .3s}
+.menu-links>button:hover{background:rgba(250,249,246,.05)}
 .menu-links>button svg{opacity:0;transform:translate(-8px,8px);transition:.3s;flex:none}
 .menu-links>button:hover{color:var(--orange)}
 .menu-links>button:hover svg{opacity:1;transform:none;color:var(--orange)}
-.menu-subnav{display:flex;flex-wrap:wrap;gap:1rem 2rem;margin-top:2rem;
- padding-top:1rem;border-top:1px solid var(--line-l)}
+.menu-subnav{display:flex;flex-wrap:wrap;justify-content:flex-end;
+ gap:1rem 2rem;margin-top:2rem;padding:1rem .75rem 0;
+ border-top:1px solid var(--line-l)}
 .menu-subnav button{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;
+ padding:.65rem 0;
  text-transform:uppercase;color:rgba(250,249,246,.72);transition:color .3s}
 .menu-subnav button span{color:var(--orange)}
 .menu-subnav button:hover{color:var(--bg)}
@@ -251,8 +261,8 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  transform:translateY(calc(-1*var(--roll-h)))}
 /* button text roll, same action as menu links, sized for buttons */
 .btn .roll,.pill .roll{--roll-h:1.3em}
-.menu-meta{display:grid;align-content:end;gap:.5rem;font-weight:600;
- justify-self:end;width:min(20rem,100%)}
+.menu-meta{grid-area:meta;display:grid;align-content:end;gap:.5rem;
+ font-weight:600;justify-self:start;width:min(20rem,100%)}
 .menu-tag{font-size:1.25rem;font-weight:650;letter-spacing:-.02em;line-height:1.3;
  margin-bottom:1rem}
 .menu-tag em{font-style:normal;color:var(--orange)}
@@ -565,7 +575,11 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .menu-backdrop{padding:.75rem}
  .menu{border-radius:1.5rem}
  .menu-top{padding:1rem 1.25rem 0}
- .menu-in{grid-template-columns:1fr;padding:1.75rem 1.25rem 1.5rem;row-gap:1.75rem}
+ .menu-in{grid-template-columns:1fr;grid-template-areas:"label" "links" "meta";
+  padding:1.75rem 1.25rem 1.5rem;row-gap:1.75rem}
+ .menu-label{text-align:left;padding-right:0}
+ .menu-links>button{justify-content:flex-start;text-align:left;padding-left:0}
+ .menu-subnav{justify-content:flex-start;padding-left:0;padding-right:0}
  .menu-meta{align-content:start;justify-self:start}
  .acc-tags{display:none}
  .work-grid,.case-cols,.case-shots{grid-template-columns:1fr}
