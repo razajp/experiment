@@ -336,6 +336,11 @@ function Hero({ready}){
      <p className="hero-available"><i/>Available for new projects</p>
     </motion.div>
    </div>
+   <motion.figure className="hero-visual" {...fade(.82)}>
+    <span className="hero-visual-pill"><i/>GarmentsOS PRO · Live product</span>
+    <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} alt="GarmentsOS PRO dashboard made by SparkPair"/>
+    <figcaption><span>One clear screen for orders, stock and accounts</span><span>Built by SparkPair</span></figcaption>
+   </motion.figure>
    <nav className="hero-index" aria-label="Our services">
     {heroServices.map(([n,t],i)=>
      <motion.a key={n} href="#services" className="hero-index-row" {...fade(.8+i*.07)}>
