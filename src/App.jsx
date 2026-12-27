@@ -593,6 +593,23 @@ function Work({ready}){
    #work/garmentsos-pro. Browser back returns to the grid.
    Screens are shown whole, never cropped, in a large viewer
    with thumbnails and a lightbox. */
+/* Feature tick that draws itself when it scrolls in. */
+function CaseTick({ready,delay,children}){
+ const [ref,inView]=useRevealInView(ready)
+ const show=reduced()||(ready&&inView)
+ return <motion.li ref={ref}
+  initial={reduced()?false:{opacity:0,y:18}}
+  animate={show?{opacity:1,y:0}:{opacity:0,y:18}}
+  transition={{duration:.7,delay:reduced()?0:delay,ease:EASE}}>
+  <svg className="tick-mark" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+   <motion.path d="M2.5 8.5 6 12 13.5 3.5" fill="none" stroke="currentColor"
+    strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
+    initial={reduced()?false:{pathLength:0}}
+    animate={show?{pathLength:1}:{pathLength:0}}
+    transition={{duration:.5,delay:reduced()?0:delay+.18,ease:EASE}}/>
+  </svg><span>{children}</span>
+ </motion.li>
+}
 function CaseStudy({p,index,ready}){
  const next=projects[(index+1)%projects.length]
  const [shot,setShot]=useState(0)
@@ -621,20 +638,23 @@ function CaseStudy({p,index,ready}){
  })
  return <main className="case">
   <div className="wrap">
-   <motion.a className="case-back" href="#work" {...rise(0,0,-18)}>← All work</motion.a>
-   <motion.p className="case-code" {...rise(.06,14)}>P.{pad(index+1)} · Case study</motion.p>
-   <h1 className="case-title"><span className="case-title-mask">
+   <motion.a className="case-back" href="#work" {...rise(0,0,-18)}>
+    <span className="case-back-arrow" aria-hidden="true">←</span> All work</motion.a>
+   <motion.p className="case-code" {...rise(.06,14)}>
+    <span className="case-px" data-parallax="5">P.{pad(index+1)} · Case study</span></motion.p>
+   <h1 className="case-title" data-parallax="12"><span className="case-title-mask">
     <motion.span className="case-title-inner"
      initial={reduced()?false:{yPercent:112,rotate:1.4}}
      animate={ready?{yPercent:0,rotate:0}:{}}
      transition={{delay:reduced()?0:.1,duration:reduced()?0:.95,ease:EASE}}>
      {p.name}
     </motion.span></span></h1>
-   <motion.p className="case-lede" {...rise(.24,26)}>{p.desc}</motion.p>
+   <motion.p className="case-lede" {...rise(.24,26)}>
+    <span className="case-px" data-parallax="7">{p.desc}</span></motion.p>
    <dl className="case-meta">
     {[['Category',p.cat],['What we built',p.deliver.join(', ')],['Tools',p.stack.join(', ')]]
-     .map(([k,v],i)=><motion.div key={k} {...rise(.34+i*.09,20)}>
-      <dt>{k}</dt><dd>{v}</dd></motion.div>)}
+     .map(([k,v],i)=><motion.div key={k} className="case-meta-item" {...rise(.34+i*.09,20)}>
+      <dt>{k}</dt><dd className="case-px" data-parallax={3+i}>{v}</dd></motion.div>)}
     <motion.a className="case-meta-cta" href="#contact" {...rise(.62,20)}>
      Start a project <Arrow/></motion.a>
    </dl>
@@ -651,30 +671,32 @@ function CaseStudy({p,index,ready}){
    </motion.figure>
    <div className="case-cols">
     <Reveal ready={ready} as="section" x={-42} y={10}>
-     <p className="case-kicker">01 · The problem</p>
+     <p className="case-kicker" data-parallax="6">01 · The problem</p>
      <h2 data-parallax="8">What was hard</h2>
-     <p>{p.problem}</p>
+     <p data-parallax="5">{p.problem}</p>
     </Reveal>
     <Reveal ready={ready} as="section" x={42} y={10} delay={.12}>
-     <p className="case-kicker">02 · What we built</p>
+     <p className="case-kicker" data-parallax="6">02 · What we built</p>
      <h2 data-parallax="8">What we made</h2>
-     <p>{p.about}</p>
+     <p data-parallax="5">{p.about}</p>
     </Reveal>
    </div>
    <section className="case-features">
     <Reveal ready={ready} y={30}>
-     <p className="case-kicker">03 · Key features</p>
+     <p className="case-kicker" data-parallax="6">03 · Key features</p>
      <h2 data-parallax="8">Inside the product</h2>
     </Reveal>
     <ul className="ticks case-ticks">{p.deliver.map((d,i)=>
-     <Reveal key={d} ready={ready} as="li" y={18} delay={i*.07}>{d}</Reveal>)}</ul>
-    <ul className="chips">{p.stack.map((t,i)=>
-     <Reveal key={t} ready={ready} as="li" y={14} delay={.1+i*.06}>{t}</Reveal>)}</ul>
+     <CaseTick key={d} ready={ready} delay={i*.07}>{d}</CaseTick>)}</ul>
+    <ul className="chips case-chips">{p.stack.map((t,i)=>
+     <Reveal key={t} ready={ready} as="li" y={14} delay={.1+i*.06}
+      whileHover={reduced()?undefined:{y:-3}}
+      whileTap={reduced()?undefined:{scale:.96}}>{t}</Reveal>)}</ul>
    </section>
    {total>0&&<section className="case-gallery">
     <Reveal ready={ready} className="case-gallery-head" y={30}>
      <div>
-      <p className="case-kicker">04 · Screens</p>
+      <p className="case-kicker" data-parallax="6">04 · Screens</p>
       <h2 data-parallax="8">See it working</h2>
      </div>
      <p className="case-screen-count">
@@ -684,7 +706,7 @@ function CaseStudy({p,index,ready}){
         animate={{opacity:1,y:0}} exit={reduced()?{opacity:0}:{opacity:0,y:-8*dir}}
         transition={{duration:.3,ease:EASE}}>Screen {pad(shot+1)} / {pad(total)}</motion.span>
       </AnimatePresence>
-      <span>Click a screen to zoom</span></p>
+      <span data-parallax="4">Click a screen to zoom</span></p>
     </Reveal>
     <Reveal ready={ready} className="case-viewer" y={44} clip>
      <AnimatePresence mode="wait">
@@ -701,7 +723,7 @@ function CaseStudy({p,index,ready}){
      </AnimatePresence>
      <div className="case-viewer-bar">
       <button type="button" onClick={()=>step(-1)} aria-label="Previous screen">← Prev</button>
-      <span>{p.name} screen {shot+1} of {total}</span>
+      <span className="case-viewer-caption" data-parallax="4">{p.name} screen {shot+1} of {total}</span>
       <button type="button" onClick={()=>step(1)} aria-label="Next screen">Next →</button>
      </div>
     </Reveal>
@@ -713,6 +735,8 @@ function CaseStudy({p,index,ready}){
        className={i===shot?'on':''} aria-pressed={i===shot}
        aria-label={'Show screen '+(i+1)} onClick={()=>goShot(i)}>
       <img src={g} alt="" loading="lazy" decoding="async"/>
+      {i===shot&&<motion.span className="case-thumb-ring" layoutId="case-thumb-ring"
+       transition={reduced()?{duration:0}:{type:'spring',stiffness:420,damping:34,mass:.7}}/>}
       <span>{pad(i+1)}</span>
      </Reveal>)}
     </div>
@@ -720,7 +744,7 @@ function CaseStudy({p,index,ready}){
    <Reveal ready={ready} y={40}>
    <a className="case-next" href={'#work/'+next.slug}>
     <span>Next project · P.{pad((index+1)%projects.length+1)}</span>
-    <strong>{next.name} <Arrow/></strong>
+    <strong>{next.name} <span className="case-next-arrow"><Arrow/></span></strong>
     <small>{next.cat} · {next.desc}</small>
     <img src={next.cover} alt="" loading="lazy" decoding="async"/>
    </a>

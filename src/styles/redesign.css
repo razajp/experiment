@@ -771,3 +771,33 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .case-next strong,.case-next small{transition:none}
  .case-next:hover strong,.case-next:hover small{transform:none}
 }
+
+/* case study scroll parallax text + micro interactions:
+   title/lede/meta/kickers/captions drift at different
+   speeds via data-parallax, small hover/press details */
+.case-px{display:block;will-change:transform}
+.case-back-arrow{display:inline-block;transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.case-back:hover .case-back-arrow,.case-back:focus-visible .case-back-arrow{transform:translateX(-5px)}
+.case-meta-item dt{position:relative;width:max-content;padding-bottom:.35rem}
+.case-meta-item dt::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;
+ background:var(--orange);transform:scaleX(0);transform-origin:right;
+ transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.case-meta-item:hover dt::after{transform:scaleX(1);transform-origin:left}
+.case-meta-item dd{transition:color .3s}
+.case-meta-item:hover dd{color:var(--orange)}
+.case-ticks li::before{content:none}
+.case-ticks li{display:flex;align-items:flex-start;gap:.6rem;padding-left:0}
+.tick-mark{flex:none;color:var(--orange);margin-top:.18rem}
+.case-chips li{cursor:default;transition:background .3s,color .3s,border-color .3s}
+.case-chips li:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.case-viewer-bar button{transition:background .3s,border-color .3s,transform .18s}
+.case-thumbs button.on{border-color:transparent}
+.case-thumb-ring{position:absolute;inset:0;border:2px solid var(--orange);
+ border-radius:1rem;pointer-events:none;z-index:2}
+.case-next-arrow{display:inline-flex;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.case-next:hover .case-next-arrow,.case-next:focus-visible .case-next-arrow{transform:translate(5px,-5px)}
+@media (prefers-reduced-motion:reduce){
+ .case-back-arrow,.case-meta-item dt::after,.case-next-arrow{transition:none}
+ .case-back:hover .case-back-arrow,.case-next:hover .case-next-arrow{transform:none}
+ .case-meta-item:hover dt::after{transform:scaleX(1)}
+}
