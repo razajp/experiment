@@ -801,3 +801,21 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .case-back:hover .case-back-arrow,.case-next:hover .case-next-arrow{transform:none}
  .case-meta-item:hover dt::after{transform:scaleX(1)}
 }
+
+/* case reveal performance + clean meta row: cheap blur,
+   no permanent will-change layers, button in the same
+   system as the rest of the site, aligned to the grid */
+.loader-col{contain:layout paint}
+.col-soft{inset:-18px -6px;filter:blur(14px)}
+.loader-count{will-change:auto}
+.case-px{will-change:auto}
+.case-title-inner{opacity:0}
+.case-meta{align-items:center;gap:clamp(1.4rem,3vw,2.6rem)}
+.case-meta-item{min-width:0}
+.case-meta dd{line-height:1.45}
+.case-meta-action{justify-self:end}
+@media(max-width:900px){
+ .case-meta{align-items:start}
+ .case-meta-action{justify-self:start;margin-top:.4rem}
+}
+@media(prefers-reduced-motion:reduce){.case-title-inner{opacity:1}}

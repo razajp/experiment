@@ -531,7 +531,7 @@ function WorkCard({p,pos,ready}){
        itself: a CSS transform transition on the same node
        Framer animates made the entrance lag and read static. */}
    <motion.span className="work-media-inner"
-    initial={reduced()?false:{scale:1.14}}
+    initial={reduced()?false:{scale:1.1}}
     animate={show?{scale:1}:{scale:1.14}}
     transition={{duration:1.15,delay:reduced()?0:d,ease:EASE}}>
     <img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"/>
@@ -633,39 +633,40 @@ function CaseStudy({p,index,ready}){
  },[zoom,total])
  const rise=(delay,y=24,x=0)=>({
   initial:reduced()?false:{opacity:0,y,x},
-  animate:ready?{opacity:1,y:0,x:0}:{},
-  transition:{delay:reduced()?0:delay,duration:reduced()?0:.75,ease:EASE},
+  animate:ready?{opacity:1,y:0,x:0}:{opacity:0,y,x},
+  transition:{delay:reduced()?0:delay,duration:reduced()?0:.62,ease:EASE},
  })
  return <main className="case">
   <div className="wrap">
    <motion.a className="case-back" href="#work" {...rise(0,0,-18)}>
     <span className="case-back-arrow" aria-hidden="true">←</span> All work</motion.a>
-   <motion.p className="case-code" {...rise(.06,14)}>
+   <motion.p className="case-code" {...rise(.05,12)}>
     <span className="case-px" data-parallax="5">P.{pad(index+1)} · Case study</span></motion.p>
-   <h1 className="case-title" data-parallax="12"><span className="case-title-mask">
+   <h1 className="case-title"><span className="case-title-mask">
     <motion.span className="case-title-inner"
-     initial={reduced()?false:{yPercent:112,rotate:1.4}}
-     animate={ready?{yPercent:0,rotate:0}:{}}
-     transition={{delay:reduced()?0:.1,duration:reduced()?0:.95,ease:EASE}}>
+     initial={reduced()?false:{yPercent:112,rotate:1.2,opacity:0}}
+     animate={ready?{yPercent:0,rotate:0,opacity:1}:{yPercent:112,rotate:1.2,opacity:0}}
+     transition={{delay:reduced()?0:.08,duration:reduced()?0:.8,ease:EASE}}>
      {p.name}
     </motion.span></span></h1>
-   <motion.p className="case-lede" {...rise(.24,26)}>
+   <motion.p className="case-lede" {...rise(.16,20)}>
     <span className="case-px" data-parallax="7">{p.desc}</span></motion.p>
    <dl className="case-meta">
     {[['Category',p.cat],['What we built',p.deliver.join(', ')],['Tools',p.stack.join(', ')]]
-     .map(([k,v],i)=><motion.div key={k} className="case-meta-item" {...rise(.34+i*.09,20)}>
+     .map(([k,v],i)=><motion.div key={k} className="case-meta-item" {...rise(.22+i*.06,16)}>
       <dt>{k}</dt><dd className="case-px" data-parallax={3+i}>{v}</dd></motion.div>)}
-    <motion.a className="case-meta-cta" href="#contact" {...rise(.62,20)}>
-     Start a project <Arrow/></motion.a>
+    <motion.div className="case-meta-action" {...rise(.4,16)}>
+     <FillButton href="#contact" variant="accent">Start a project <Arrow/></FillButton>
+    </motion.div>
    </dl>
    <motion.figure className="case-cover"
     initial={reduced()?false:{opacity:0,clipPath:'inset(12% 5% 12% 5% round 1.4rem)'}}
-    animate={ready?{opacity:1,clipPath:'inset(0% 0% 0% 0% round 1.4rem)'}:{}}
-    transition={{delay:reduced()?0:.5,duration:reduced()?0:1.05,ease:EASE}}>
+    animate={ready?{opacity:1,clipPath:'inset(0% 0% 0% 0% round 1.4rem)'}:{opacity:0,clipPath:'inset(12% 5% 12% 5% round 1.4rem)'}}
+    transition={{delay:reduced()?0:.36,duration:reduced()?0:.85,ease:EASE}}>
     <motion.span className="case-cover-inner"
-     initial={reduced()?false:{scale:1.14}}
-     animate={ready?{scale:1}:{}}
-     transition={{delay:reduced()?0:.5,duration:reduced()?0:1.25,ease:EASE}}>
+     initial={reduced()?false:{scale:1.1}}
+     animate={ready?{scale:1}:{scale:1.1}}
+     transition={{delay:reduced()?0:.36,duration:reduced()?0:1,ease:EASE}}>
      <img src={p.cover} alt={p.name+', '+p.cat} decoding="async"/>
     </motion.span>
    </motion.figure>
@@ -1007,8 +1008,10 @@ export default function App(){
    if(!document.querySelector('.menu'))document.body.style.overflow=''
   }
   if(!loaded||reduced()||!root.current)return
-  const mm=gsap.matchMedia()
-  const ctx=gsap.context(()=>{
+  let mm,ctx
+  const setupTimer=setTimeout(()=>{
+  mm=gsap.matchMedia()
+  ctx=gsap.context(()=>{
    /* tags rise, heads mask up, each section then enters its
       own way below, so scrolling keeps changing the motion */
    gsap.utils.toArray('[data-reveal]').forEach(el=>{
@@ -1107,7 +1110,8 @@ export default function App(){
    })
   },root)
   ScrollTrigger.refresh()
-  return ()=>{ctx.revert();mm.revert()}
+  },560)
+  return ()=>{clearTimeout(setupTimer);ctx?.revert();mm?.revert()}
  },[loaded,route])
  const logo=`${import.meta.env.BASE_URL}images/spark-pair6.png`
  const pageAssets=route
