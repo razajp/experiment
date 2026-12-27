@@ -282,7 +282,7 @@ function Menu({open,setOpen}){
     :{clipPath:'ellipse(0% 0% at calc(100% - 5.5rem) 2.75rem)'}}
    transition={reduced()?{duration:.2}:{duration:.72,ease:EASE}}
    onClick={e=>e.stopPropagation()}>
-  <motion.div className="menu-top" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:reduced()?0:.32,duration:.4,ease:EASE}}>
+  <div className="menu-top">
    <button className="brand menu-brand" aria-label="SparkPair home" onClick={()=>go('#top')}>
     <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair logo"/>
    </button>
@@ -295,7 +295,7 @@ function Menu({open,setOpen}){
      <Roll text="Close"/><i className="dots"><b/><b/></i>
     </button>
    </div>
-  </motion.div>
+  </div>
   <div className="menu-in">
    <motion.p className="menu-label" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:reduced()?0:.38,duration:.4,ease:EASE}}>{view==='main'?'Navigation':view==='services'?'Services 01 to 08':'Work P.01 to P.10'}</motion.p>
    <AnimatePresence mode="wait">
