@@ -556,80 +556,58 @@ function SectionHead({no,title,note,light,ready}){
  </div>
 }
 
-/* Signature, anatomy-style: the object is the explanation. A lot
-   card travels a drawn production line; the readout beside it is
-   the record the system keeps at that stage. */
+/* How we work: clean editorial steps. One numbered row per
+   stage, simple copy, and the result the client can expect.
+   No board, no readout panel, no decoration. */
 const stages=[
- {name:'Understand',status:'Needs are clear',
-  d:'We first learn who will use the product, how they work, what data they need and which tools must connect.',
-  fields:[['USERS','UNDERSTOOD'],['WORK STEPS','WRITTEN DOWN'],['RISKS','CLEAR']]},
- {name:'Design',status:'Easy to use',
-  d:'We turn hard needs into clear steps and modern screens. People should understand it without a manual.',
-  fields:[['USER FLOW','CLEAR STEPS'],['SCREENS','MODERN DESIGN'],['LEARNING TIME','VERY LOW']]},
- {name:'Build',status:'Building now',
-  d:'We build the website, app, server and connections as one product. It stays fast, safe and ready to grow.',
-  fields:[['SCREENS','ALL DEVICES'],['SERVER','READY TO GROW'],['TOOLS','CONNECTED']]},
- {name:'Automate',status:'Tools connected',
-  d:'Smart rules, alerts, AI and other tools do repeated work in the background, so your team saves time.',
-  fields:[['AUTOMATION','ON'],['AI','USED WHERE HELPFUL'],['MANUAL WORK','LESS']]},
- {name:'Launch',status:'Ready to use',
-  d:'We track results, support your team and keep making the product faster and more useful.',
-  fields:[['RESULTS','TRACKED'],['SUPPORT','ONGOING'],['NEXT STEPS','PLANNED']]},
+ {name:'Understand',status:'First, we listen',
+  d:'We learn who will use the product, how they work today, what data they need and which tools must connect.',
+  outcome:'A clear plan before design starts.'},
+ {name:'Design',status:'Clear screens',
+  d:'We turn hard needs into clear steps and modern screens. People should understand the product without a manual.',
+  outcome:'Screens your team can use with ease.'},
+ {name:'Build',status:'One product',
+  d:'We build the website, app, server and connections together. The product stays fast, safe and ready to grow.',
+  outcome:'One fast product for every device.'},
+ {name:'Automate',status:'Less manual work',
+  d:'Smart rules, alerts, AI and connected tools handle repeated work in the background, so your team saves time.',
+  outcome:'Less manual work every day.'},
+ {name:'Launch',status:'Support continues',
+  d:'We launch with your team, track results, fix problems fast and keep making the product more useful.',
+  outcome:'Support, tracking and steady improvements.'},
 ]
-function Floor({ready}){
- const boardRef=useRef(null)
- const boardInView=useInView(boardRef,{once:true,margin:'-80px'})
- const [active,setActive]=useState(0)
- const [paused,setPaused]=useState(false)
- useEffect(()=>{
-  if(!ready||reduced()||paused)return
-  const i=setInterval(()=>setActive(v=>(v+1)%stages.length),3200)
-  return ()=>clearInterval(i)
- },[ready,paused])
- const s=stages[active]
- return <section className="chapter floor" id="approach">
+function ApproachStep({stage,index,ready}){
+ const [ref,show]=useShow(ready)
+ return <motion.article ref={ref} className="approach-step"
+  initial={reduced()?false:{opacity:0,y:28}}
+  animate={show?{opacity:1,y:0}:{opacity:0,y:28}}
+  transition={{duration:.75,delay:index*.06,ease:EASE}}>
+  <span className="approach-n">{pad(index+1)}</span>
+  <div className="approach-title">
+   <h3><LetterReveal parts={[[stage.name]]} ready={ready} delay={.04} hover/></h3>
+   <WordsReveal as="p" className="approach-status" text={stage.status}
+    ready={ready} delay={.1}/>
+  </div>
+  <WordsReveal as="p" className="approach-copy" text={stage.d}
+   ready={ready} delay={.12}/>
+  <div className="approach-outcome">
+   <span>Result</span>
+   <WordsReveal as="p" text={stage.outcome} ready={ready} delay={.16}/>
+  </div>
+ </motion.article>
+}
+function Approach({ready}){
+ return <section className="chapter approach" id="approach">
   <div className="wrap">
-   <SectionHead no="01" note="How we work. Tap a step" ready={ready}
-    title={[['Hard work,'],['made easy.',true]]}/>
-   <div className="floor-board" ref={boardRef}
-    onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}>
-    <div className="floor-main">
-     <svg className="floor-svg" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
-      <path className="thread-bg" d="M40 160 C 220 40, 340 200, 500 110 S 780 30, 960 130"/>
-      <motion.path className="thread" d="M40 160 C 220 40, 340 200, 500 110 S 780 30, 960 130"
-       initial={{pathLength:0}}
-       animate={{pathLength:ready&&boardInView?1:0}}
-       transition={{duration:1.8,ease:'easeInOut'}}/>
-     </svg>
-     <motion.div className="lot-card" animate={{left:(4+active*23)+'%'}}
-      transition={{type:'spring',stiffness:120,damping:18}}>
-      <span>YOUR PRODUCT</span><strong>{s.status}</strong>
-     </motion.div>
-     <div className="floor-nodes">
-      {stages.map((st,i)=><button key={st.name}
-        className={'node'+(i===active?' on':'')+(i<active?' done':'')}
-        aria-pressed={i===active} onClick={()=>setActive(i)}>
-       <i/><span>{pad(i+1)}</span><strong>{st.name}</strong>
-      </button>)}
-     </div>
-     <AnimatePresence mode="wait">
-      <motion.p className="floor-detail" key={active}
-       initial={ready?{opacity:0,y:14}:false} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}}
-       transition={{duration:.4,ease:EASE}}>
-       <strong>{s.name}.</strong> {s.d}
-      </motion.p>
-     </AnimatePresence>
-    </div>
-    <aside className="floor-readout" aria-live="polite">
-     <p className="readout-head"><span>Behind the screen</span><b>{pad(active+1)} / {pad(stages.length)}</b></p>
-     <AnimatePresence mode="wait">
-      <motion.dl key={active} initial={ready?{opacity:0,y:12}:false} animate={{opacity:1,y:0}}
-       exit={{opacity:0,y:-8}} transition={{duration:.35,ease:EASE}}>
-       {s.fields.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-      </motion.dl>
-     </AnimatePresence>
-     <p className="readout-foot">One connected product. Strong inside, easy on screen.</p>
-    </aside>
+   <div className="approach-intro">
+    <SectionHead no="01" note="How we work" ready={ready}
+     title={[['From first call'],['to launch.',true]]}/>
+    <WordsReveal as="p" className="approach-lede" ready={ready} delay={.16}
+     text="Five clear steps. You always know what is happening, what comes next and who is doing the work."/>
+   </div>
+   <div className="approach-steps">
+    {stages.map((stage,i)=>
+     <ApproachStep key={stage.name} stage={stage} index={i} ready={ready}/>)}
    </div>
   </div>
  </section>
@@ -1243,17 +1221,7 @@ export default function App(){
    /* manifesto: words light up as you read down the page */
    gsap.to('.m-word',{opacity:1,stagger:.06,ease:'none',
     scrollTrigger:{trigger:'.manifesto-text',start:'top 82%',end:'bottom 45%',scrub:true}})
-   /* approach: board wipes open, nodes pop in order, readout
-      slides in from the side */
-   gsap.fromTo('.floor-board',{clipPath:'inset(0 0 100% 0)'},
-    {clipPath:'inset(0 0 0% 0)',duration:1.1,ease:'power3.inOut',clearProps:'clipPath',
-     scrollTrigger:{trigger:'.floor-board',start:'top 82%',once:true}})
-   gsap.from('.floor-nodes .node',{scale:.55,opacity:0,duration:.6,ease:'back.out(1.8)',
-    stagger:.09,delay:.35,immediateRender:false,clearProps:'transform,opacity',
-     scrollTrigger:{trigger:'.floor-board',start:'top 82%',once:true}})
-   gsap.from('.floor-readout',{x:36*pAmt,opacity:0,duration:.85,delay:.25,
-    ease:'power3.out',immediateRender:false,clearProps:'transform,opacity',
-     scrollTrigger:{trigger:'.floor-board',start:'top 82%',once:true}})
+   /* approach rows reveal in React, gated on ready + in view */
    /* services rows stagger in from the left, work rows slide
       in from the right, opposite directions on purpose */
    gsap.utils.toArray('.acc-row').forEach((el,i)=>{
@@ -1327,7 +1295,7 @@ export default function App(){
     <Hero ready={loaded}/>
     <Manifesto ready={loaded}/>
     <Marquee ready={loaded}/>
-    <Floor ready={loaded}/>
+    <Approach ready={loaded}/>
     <Services ready={loaded}/>
     <Work ready={loaded}/>
     <Studio ready={loaded}/>

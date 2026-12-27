@@ -358,45 +358,36 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 @media(prefers-reduced-motion:reduce){
  .loader-veil{display:none}.m-word{opacity:1}}
 
-/* floor signature, drawn line + live record readout */
-.floor-board{display:grid;grid-template-columns:1.55fr .75fr;margin-top:3.2rem;
- border:1px solid var(--line);border-radius:1.6rem;background:#fff;overflow:hidden}
-.floor-main{position:relative;padding:2.4rem clamp(1.2rem,3.5vw,3rem) 2.4rem}
-.floor-svg{width:100%;height:190px;display:block}
-.thread-bg{fill:none;stroke:rgba(17,17,16,.1);stroke-width:2;stroke-dasharray:3 7}
-.thread{fill:none;stroke:var(--orange);stroke-width:2.5;stroke-linecap:round}
-.lot-card{position:absolute;top:3.6rem;transform:translateX(-50%);background:var(--ink);
- color:var(--bg);border-radius:.8rem;padding:.55rem .9rem;display:grid;gap:.1rem;
- box-shadow:0 16px 36px rgba(17,17,16,.25);z-index:2}
-.lot-card span{font-family:var(--mono);font-size:.62rem;letter-spacing:.24em;color:var(--orange)}
-.lot-card strong{font-size:.85rem;white-space:nowrap}
-.floor-nodes{display:grid;grid-template-columns:repeat(5,1fr);margin-top:.6rem}
-.node{display:grid;justify-items:center;gap:.35rem;padding:.8rem .3rem;color:var(--grey);
- transition:color .3s}
-.node i{width:15px;height:15px;border-radius:50%;border:2px solid rgba(17,17,16,.3);
- background:#fff;transition:background .3s,border-color .3s,transform .35s var(--ease)}
-.node span{font-family:var(--mono);font-size:.7rem;color:var(--orange)}
-.node strong{font-size:1.02rem;letter-spacing:-.01em}
-.node:hover{color:var(--ink)}
-.node.done i{background:var(--ink);border-color:var(--ink)}
-.node.on{color:var(--ink)}
-.node.on i{background:var(--orange);border-color:var(--orange);transform:scale(1.45)}
-.floor-detail{max-width:38rem;margin:1.7rem auto 0;text-align:center;
- color:var(--grey);font-size:1.05rem;min-height:3.4em}
-.floor-detail strong{color:var(--ink)}
-.floor-readout{background:var(--ink);color:var(--bg);padding:2.2rem 1.9rem;
- display:flex;flex-direction:column}
-.readout-head{display:flex;justify-content:space-between;gap:1rem;font-family:var(--mono);
- font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(250,249,246,.55);
- padding-bottom:1.2rem;border-bottom:1px solid var(--line-l)}
-.readout-head b{color:var(--orange);font-weight:500}
-.floor-readout dl{display:grid}
-.floor-readout dl div{display:grid;gap:.15rem;padding:1.05rem 0;
- border-bottom:1px solid var(--line-l)}
-.floor-readout dt{font-family:var(--mono);font-size:.68rem;letter-spacing:.24em;
- color:rgba(250,249,246,.5)}
-.floor-readout dd{font-weight:700;letter-spacing:.02em;font-size:.95rem}
-.readout-foot{margin-top:auto;padding-top:1.4rem;color:rgba(250,249,246,.6);font-size:.92rem}
+/* how we work: clean editorial numbered rows */
+.approach-intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(17rem,.55fr);
+ gap:clamp(2rem,6vw,6rem);align-items:end}
+.approach-lede{color:var(--grey);font-size:1.05rem;line-height:1.65;
+ max-width:27rem;justify-self:end;padding-bottom:.35rem}
+.approach-steps{margin-top:3.6rem;border-bottom:1px solid var(--line)}
+.approach-step{position:relative;isolation:isolate;display:grid;
+ grid-template-columns:4.5rem minmax(12rem,.72fr) minmax(18rem,1.15fr) minmax(11rem,.62fr);
+ gap:clamp(1.2rem,3vw,3rem);align-items:start;
+ padding:2.15rem .8rem;border-top:1px solid var(--line)}
+.approach-step::before{content:'';position:absolute;inset:0;z-index:-1;
+ background:#fff;transform:scaleY(0);transform-origin:bottom;
+ transition:transform .45s var(--ease)}
+.approach-step:hover::before,.approach-step:focus-within::before{transform:scaleY(1)}
+.approach-n{font-family:var(--mono);font-size:.82rem;letter-spacing:.12em;
+ color:var(--orange);padding-top:.55rem;transition:transform .4s var(--ease)}
+.approach-title h3{font-size:clamp(1.85rem,3vw,2.65rem);line-height:1;
+ transition:transform .4s var(--ease),color .3s}
+.approach-status{margin-top:.65rem;font-family:var(--mono);font-size:.68rem;
+ letter-spacing:.2em;text-transform:uppercase;color:var(--grey)}
+.approach-copy{color:var(--grey);font-size:1rem;line-height:1.65;max-width:34rem;
+ padding-top:.35rem}
+.approach-outcome{padding-top:.35rem}
+.approach-outcome>span{display:block;margin-bottom:.45rem;font-family:var(--mono);
+ font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--orange)}
+.approach-outcome p{font-weight:650;line-height:1.45;letter-spacing:-.01em}
+.approach-step:hover .approach-n,.approach-step:focus-within .approach-n{transform:translateX(4px)}
+.approach-step:hover .approach-title h3,.approach-step:focus-within .approach-title h3{
+ transform:translateX(6px);color:var(--orange)}
+@media(hover:none){.approach-step::before{display:none}}
 
 /* services, dark accordion, orange sweep on hover */
 .acc{border-top:1px solid var(--line-l)}
@@ -578,8 +569,12 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 @media(max-width:900px){
  .contact-grid{grid-template-columns:1fr}
  .hero-index{grid-template-columns:1fr 1fr}
- .floor-board{grid-template-columns:1fr}
- .floor-readout{order:2}
+ .approach-intro{grid-template-columns:1fr;gap:1.4rem}
+ .approach-lede{justify-self:start;max-width:36rem}
+ .approach-step{grid-template-columns:3.4rem 1fr;gap:1rem 1.2rem}
+ .approach-copy,.approach-outcome{grid-column:2}
+ .approach-copy{padding-top:0}
+ .approach-outcome{padding-top:.2rem}
  .menu-shell{padding:.75rem}
  .menu{border-radius:1.5rem}
  .menu-top{margin-inline:calc(var(--gutter) - .75rem);margin-top:.875rem}
@@ -611,10 +606,10 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .acc-head{grid-template-columns:2.4rem 1fr auto;gap:.9rem}
  .acc-body>*{margin-left:.6rem}
  .team{grid-template-columns:1fr}
- .floor-svg{height:130px}
- .lot-card{top:2.8rem}
- .node strong{font-size:.8rem}
- .floor-detail{min-height:0}
+ .approach-steps{margin-top:2.6rem}
+ .approach-step{grid-template-columns:2.6rem 1fr;padding:1.65rem .25rem}
+ .approach-title h3{font-size:1.8rem}
+ .approach-n{padding-top:.35rem}
  .case{padding-top:7rem}
  .manifesto{padding-top:4.5rem}
 }
