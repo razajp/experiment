@@ -11,13 +11,14 @@
  --ease:cubic-bezier(.22,1,.36,1);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth;overflow-x:clip}
+html{scroll-behavior:auto;overflow-x:clip;overflow-anchor:none}
+html.spark-loading,html.spark-loading body{overflow:hidden!important;overscroll-behavior:none}
 html.lenis{scroll-behavior:auto}
 /* scrollbar hidden site-wide; wheel/touch/keys/Lenis still scroll */
 html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 ::-webkit-scrollbar{width:0;height:0;display:none}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);
- font-size:15px;line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased}
+ font-size:15px;line-height:1.6;overflow-x:clip;overflow-anchor:none;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--orange);color:#fff}
 a{color:inherit;text-decoration:none}
 button{font:inherit;background:none;border:0;color:inherit;cursor:pointer}

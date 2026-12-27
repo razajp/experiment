@@ -9,6 +9,9 @@ import App from './App.jsx'; import './styles/redesign.css'
    restored the scroll to. A real section anchor in the URL
    is intentional and still honoured by the app. */
 if('scrollRestoration' in history)history.scrollRestoration='manual'
-if(!location.hash||location.hash==='#top'||location.hash.startsWith('#work/'))
- scrollTo(0,0)
+document.documentElement.classList.add('spark-loading')
+/* behavior instant is essential: plain scrollTo inherits CSS
+   smooth scrolling, gets interrupted by the loader lock, and
+   leaves the refresh part-way down the page. */
+window.scrollTo({top:0,left:0,behavior:'instant'})
 createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>)

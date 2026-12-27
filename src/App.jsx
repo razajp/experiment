@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react'
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
@@ -9,6 +9,33 @@ import {FillButton,Arrow,reduced,liquidProps} from './components/widgets.jsx'
 gsap.registerPlugin(ScrollTrigger)
 const EASE=[.22,1,.36,1]
 const pad=n=>String(n).padStart(2,'0')
+const startsAtTop=()=>!location.hash||location.hash==='#top'||location.hash.startsWith('#work/')
+const pageLocked=()=>document.documentElement.classList.contains('spark-loading')
+/* Force, never animate, back to the top. Lenis needs force:true
+   while stopped, otherwise scrollTo returns early and its old
+   restored target survives until unlock. That was the refresh
+   creep: smooth native scroll interrupted by the loader lock,
+   then a stopped-Lenis reset that silently did nothing. */
+function forceTop(){
+ window.__sparkLenis?.scrollTo(0,{immediate:true,force:true})
+ window.scrollTo({top:0,left:0,behavior:'instant'})
+ document.documentElement.scrollTop=0
+ if(document.body)document.body.scrollTop=0
+}
+function lockPageScroll(){
+ document.documentElement.classList.add('spark-loading')
+ if(document.body)document.body.style.overflow='hidden'
+ window.__sparkLenis?.stop()
+ forceTop()
+}
+function unlockPageScroll(){
+ if(startsAtTop())forceTop()
+ document.documentElement.classList.remove('spark-loading')
+ if(document.body&&!document.querySelector('.menu'))document.body.style.overflow=''
+ if(startsAtTop())forceTop()
+ window.__sparkLenis?.start()
+ if(startsAtTop())forceTop()
+}
 
 function Clock(){
  const [t,setT]=useState('')
@@ -278,6 +305,7 @@ function TopBar({ready}){
   return ()=>io.disconnect()
  },[])
  useEffect(()=>{
+  if(pageLocked())return
   document.body.style.overflow=open?'hidden':''
   if(window.__sparkLenis){open?window.__sparkLenis.stop():window.__sparkLenis.start()}
  },[open])
@@ -365,7 +393,7 @@ function Hero({ready}){
    </div>
    <motion.figure className="hero-visual" {...fade(.82)}>
     <span className="hero-visual-pill"><i/>GarmentsOS PRO · Live product</span>
-    <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} alt="GarmentsOS PRO dashboard made by SparkPair"/>
+    <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
     <figcaption><span>One clear screen for orders, stock and accounts</span><span>Built by SparkPair</span></figcaption>
    </motion.figure>
    <nav className="hero-index" aria-label="Our services">
@@ -700,7 +728,7 @@ function CaseStudy({p,index,ready}){
    if(e.key==='ArrowLeft')step(-1)
   }
   addEventListener('keydown',key)
-  return ()=>{removeEventListener('keydown',key);document.body.style.overflow=prev;window.__sparkLenis?.start()}
+  return ()=>{removeEventListener('keydown',key);if(!pageLocked()){document.body.style.overflow=prev;window.__sparkLenis?.start()}}
  },[zoom,total])
  const rise=(delay,y=24,x=0)=>({
   initial:reduced()?false:{opacity:0,y,x},
@@ -1020,10 +1048,9 @@ export default function App(){
    routeRef.current=next
    setRoute(next)
    if(changed){
+    lockPageScroll()
     setLoaded(false)
     setPageTurn(n=>n+1)
-    if(next||!location.hash||location.hash==='#top'){
-    scrollTo(0,0);window.__sparkLenis?.scrollTo(0,{immediate:true})}
    }
   }
   addEventListener('hashchange',onHash)
@@ -1034,14 +1061,9 @@ export default function App(){
    ?projects[route.index].name+' Case Study | SparkPair'
    :'SparkPair | Digital Agency for Websites, Apps and Software'
   if(!loaded)return
-  if(route||!location.hash){
-   /* no anchor means top of page, even after a refresh
-      where the browser tried to restore a scroll offset */
-   if(window.__sparkLenis)window.__sparkLenis.scrollTo(0,{immediate:true})
-   else scrollTo(0,0)
-  }else if(location.hash==='#top'){
-   if(window.__sparkLenis)window.__sparkLenis.scrollTo(0,{duration:.8})
-   else scrollTo(0,0)
+  if(startsAtTop()){
+   forceTop()
+   requestAnimationFrame(forceTop)
   }else if(location.hash){
    const el=document.querySelector(location.hash)
    if(el)requestAnimationFrame(()=>{
@@ -1053,8 +1075,12 @@ export default function App(){
  const root=useRef(null)
  useEffect(()=>{
   if(reduced())return
+  forceTop()
   const lenis=new Lenis({lerp:.09,smoothWheel:true})
   window.__sparkLenis=lenis
+  lenis.stop()
+  lenis.scrollTo(0,{immediate:true,force:true})
+  forceTop()
   lenis.on('scroll',ScrollTrigger.update)
   const raf=t=>lenis.raf(t*1000)
   gsap.ticker.add(raf)
@@ -1078,17 +1104,15 @@ export default function App(){
    lenis.destroy()
   }
  },[])
+ useLayoutEffect(()=>{
+  if(!loaded)lockPageScroll()
+  else unlockPageScroll()
+ },[loaded,route])
  useEffect(()=>{
-  if(!loaded){
-   document.body.style.overflow='hidden'
-   window.__sparkLenis?.stop()
-  }else{
-   window.__sparkLenis?.start()
-   if(!document.querySelector('.menu'))document.body.style.overflow=''
-  }
   if(!loaded||reduced()||!root.current)return
   let mm,ctx
   const setupTimer=setTimeout(()=>{
+  const preSetupScroll=scrollY
   mm=gsap.matchMedia()
   ctx=gsap.context(()=>{
    /* tags rise, heads mask up, each section then enters its
@@ -1181,6 +1205,7 @@ export default function App(){
    })
   },root)
   ScrollTrigger.refresh()
+  if(startsAtTop()&&preSetupScroll<=2&&scrollY!==0)forceTop()
   },560)
   return ()=>{clearTimeout(setupTimer);ctx?.revert();mm?.revert()}
  },[loaded,route])
