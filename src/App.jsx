@@ -466,64 +466,53 @@ const heroServices=[
  ['04','AI & Automation'],
 ]
 function Hero({ready}){
- /* very subtle pointer depth on the headline only, a few px,
-    springed, so the type feels alive without ever confusing */
- const mx=useMotionValue(0),my=useMotionValue(0)
- const hx=useSpring(mx,{stiffness:45,damping:16})
- const hy=useSpring(my,{stiffness:45,damping:16})
- const onMove=e=>{
-  if(reduced()||!matchMedia('(hover:hover) and (pointer:fine)').matches)return
-  mx.set((e.clientX/innerWidth-.5)*8)
-  my.set((e.clientY/innerHeight-.5)*5)
- }
  const fade=delay=>({
-  initial:reduced()?false:{opacity:0,y:26},
+  initial:reduced()?false:{opacity:0,y:18},
   animate:ready?{opacity:1,y:0}:{},
-  transition:{duration:.9,delay,ease:EASE},
+  transition:{duration:.85,delay,ease:EASE},
  })
  const line=delay=>({
-  initial:reduced()?false:{y:'112%',rotate:1.2,skewY:2},
-  animate:ready?{y:'0%',rotate:0,skewY:0}:{},
-  transition:{duration:1.05,delay,ease:EASE},
+  initial:reduced()?false:{y:'108%'},
+  animate:ready?{y:'0%'}:{},
+  transition:{duration:1,delay,ease:EASE},
  })
- return <section className="hero" id="top" data-page-bg="#FAF9F6" onPointerMove={onMove}
-  onPointerLeave={()=>{mx.set(0);my.set(0)}}>
+ return <section className="hero" id="top" data-page-bg="#FAF9F6">
   <div className="wrap hero-in">
    <div className="hero-top">
     <motion.p className="hero-eyebrow" {...fade(.02)}>
-     <i/>Digital agency
+     <i/>Digital agency · Working worldwide
     </motion.p>
     <motion.p className="hero-available" {...fade(.1)}><i/>Available for new projects</motion.p>
    </div>
-   <motion.h1 className="hero-title" style={{x:hx,y:hy}}
-    aria-label="Complex engineering, made simple to use.">
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.14)}>Complex</motion.span></span>
-    <span className="hero-line hero-line-indent" aria-hidden="true"><motion.span {...line(.26)}>engineering, made</motion.span></span>
-    <span className="hero-line hero-line-end" aria-hidden="true"><motion.span {...line(.38)}><span className="hero-accent">simple</span> to use.</motion.span></span>
-   </motion.h1>
+   <h1 className="hero-title" aria-label="Complex engineering, made simple to use.">
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.14)}>Complex engineering,</motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.26)}>made <span className="hero-accent">simple</span> to use.</motion.span></span>
+   </h1>
    <div className="hero-row">
-    <WordsReveal as="p" className="hero-sub" ready={ready} delay={.52}
+    <WordsReveal as="p" className="hero-sub" ready={ready} delay={.46}
      text="We build websites, web apps, mobile apps, online stores and smart business systems. The work behind the screen can be hard. Using it should feel easy."/>
-    <motion.div className="hero-cta" {...fade(.64)}>
+    <motion.div className="hero-cta" {...fade(.58)}>
      <div className="hero-cta-row">
       <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
       <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
      </div>
-     <p className="hero-cta-note">Working worldwide · Founder reply</p>
+     <p className="hero-cta-note">Founder reply · No sales team</p>
     </motion.div>
    </div>
    <motion.figure className="hero-visual"
-    initial={reduced()?false:{opacity:0,y:80}}
-    animate={ready?{opacity:1,y:0}:{opacity:0,y:80}}
+    initial={reduced()?false:{opacity:0,y:56}}
+    animate={ready?{opacity:1,y:0}:{opacity:0,y:56}}
     transition={reduced()?{duration:0}
-     :{delay:.82,type:'spring',stiffness:110,damping:16,mass:1}}>
-    <span className="hero-visual-pill"><i/>GarmentsOS PRO · Live product</span>
+     :{delay:.74,type:'spring',stiffness:110,damping:16,mass:1}}>
+    <figcaption className="hero-visual-head">
+     <span><i/>GarmentsOS PRO</span><span>Live product · Built by SparkPair</span>
+    </figcaption>
     <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
-    <figcaption><span>One clear screen for orders, stock and accounts</span><span>Built by SparkPair</span></figcaption>
+    <figcaption className="hero-visual-foot"><span>One clear screen for orders, stock and accounts</span><span>Orders · Stock · Accounts</span></figcaption>
    </motion.figure>
    <nav className="hero-index" aria-label="Our services">
     {heroServices.map(([n,t],i)=>
-     <motion.a key={n} href="#services" className="hero-index-row" {...fade(.8+i*.07)}>
+     <motion.a key={n} href="#services" className="hero-index-row" {...fade(.86+i*.06)}>
       <span className="hero-index-n">{n}</span>
       <span className="hero-index-t">{t}</span>
       <Arrow/>

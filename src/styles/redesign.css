@@ -1363,3 +1363,51 @@ html,body{transition:none}
  .hero-line-end{margin-left:.6rem}
 }
 @media(prefers-reduced-motion:reduce){.hero-available i{animation:none}}
+
+
+/* Hero premium pass 28 Dec: one balanced editorial grid.
+   Two calm headline lines on the shared container edge,
+   subcopy and CTA on one baseline row, product framed by
+   quiet caption bars. No offset lines, skew or pointer drift. */
+.hero{padding-top:clamp(7.2rem,11vh,8.6rem);padding-bottom:3.5rem}
+.hero-top{padding-bottom:0;border-bottom:0}
+.hero-eyebrow,.hero-available{font-family:var(--mono);font-size:.72rem;
+ letter-spacing:.14em;text-transform:uppercase}
+.hero-title{margin-top:clamp(2rem,4vw,3.2rem);max-width:78rem;
+ font-size:clamp(3.4rem,7vw,6.9rem);line-height:.99;
+ letter-spacing:-.052em;font-weight:680}
+.hero-line{padding-bottom:.13em;margin-bottom:-.1em}
+.hero-line-indent,.hero-line-end{margin-left:0}
+.hero-accent::after{display:none}
+.hero-row{grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+ align-items:end;column-gap:clamp(2rem,6vw,6rem);
+ margin-top:clamp(1.8rem,3.2vw,2.6rem);padding-top:0;border-top:0}
+.hero-sub{max-width:32rem;font-size:1.08rem;line-height:1.62}
+.hero-cta{justify-items:end;gap:.85rem}
+.hero-cta-row{gap:1rem}
+.hero-visual{margin-top:clamp(2.6rem,4.5vw,4rem)}
+.hero-visual-head,.hero-visual-foot{display:flex;justify-content:space-between;
+ align-items:center;gap:1rem;padding:.85rem .15rem;
+ font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;
+ text-transform:uppercase;color:var(--hero-grey)}
+.hero-visual-head{border-top:1px solid rgba(17,17,16,.18)}
+.hero-visual-head span:first-child{display:inline-flex;align-items:center;
+ gap:.55rem;color:var(--ink);font-weight:600}
+.hero-visual-head i{width:.5rem;height:.5rem;border-radius:50%;background:var(--orange)}
+.hero-visual img{border-radius:1.15rem}
+.hero-visual-foot{padding-top:.9rem}
+.hero-index{margin-top:clamp(1.8rem,3.5vw,2.8rem)}
+@media(max-width:900px){
+ .hero-row{grid-template-columns:1fr;gap:1.6rem}
+ .hero-cta{justify-self:start;justify-items:start}
+ .hero-cta-row{justify-content:flex-start}
+}
+@media(max-width:700px){
+ .hero{padding-top:6.4rem;padding-bottom:2.6rem}
+ .hero-top{gap:1rem}
+ .hero-eyebrow,.hero-available{font-size:.64rem;letter-spacing:.1em}
+ .hero-title{margin-top:1.8rem;font-size:clamp(2.65rem,12.5vw,3.7rem);
+  line-height:1.02}
+ .hero-visual-head span:last-child,.hero-visual-foot span:last-child{display:none}
+ .hero-visual{margin-top:2.2rem}
+}
