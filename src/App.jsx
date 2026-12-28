@@ -465,150 +465,23 @@ const heroServices=[
  ['03','Ecommerce'],
  ['04','AI & Automation'],
 ]
-/* Hero playground 28 Dec: playful but contained. A dot field
-   warps away from the pointer, headline words lean away and
-   spring back, service chips float and dodge the cursor, and
-   clicking empty hero space pops a small spark burst. All of
-   it lives inside the hero only, no cursor follower or trail
-   follows the user down the page. Reduced motion: static. */
-function HeroPlay(){
- const ref=useRef(null)
- useEffect(()=>{
-  if(reduced())return
-  const canvas=ref.current;if(!canvas)return
-  const ctx=canvas.getContext('2d');if(!ctx)return
-  const hero=canvas.parentElement
-  let raf=0,running=false,dead=false,W=0,H=0
-  const mouse={x:-9999,y:-9999,tx:-9999,ty:-9999}
-  let sparks=[],rings=[]
-  const resize=()=>{
-   const r=canvas.getBoundingClientRect()
-   const dpr=Math.min(devicePixelRatio||1,1.5)
-   W=r.width;H=r.height
-   canvas.width=Math.max(2,Math.round(W*dpr))
-   canvas.height=Math.max(2,Math.round(H*dpr))
-   ctx.setTransform(dpr,0,0,dpr,0,0)
-  }
-  const frame=()=>{
-   if(dead||!running)return
-   mouse.x+=(mouse.tx-mouse.x)*.14
-   mouse.y+=(mouse.ty-mouse.y)*.14
-   ctx.clearRect(0,0,W,H)
-   const gap=34,R=150
-   for(let x=gap/2;x<W;x+=gap)for(let y=gap/2;y<H;y+=gap){
-    const dx=x-mouse.x,dy=y-mouse.y
-    const d=Math.hypot(dx,dy)
-    let px=x,py=y,r=1.4,hot=0
-    if(d<R&&d>0.01){
-     const f=(1-d/R)
-     px=x+dx/d*f*f*26;py=y+dy/d*f*f*26
-     r=1.4+f*2.6;hot=f
-    }
-    ctx.beginPath();ctx.arc(px,py,r,0,6.283)
-    ctx.fillStyle=hot>.25
-     ?`rgba(232,72,31,${.14+hot*.55})`
-     :'rgba(17,17,16,.13)'
-    ctx.fill()
-   }
-   rings=rings.filter(rg=>rg.a>.01)
-   for(const rg of rings){
-    rg.r+=5.5;rg.a*=.9
-    ctx.beginPath();ctx.arc(rg.x,rg.y,rg.r,0,6.283)
-    ctx.strokeStyle=`rgba(232,72,31,${rg.a})`;ctx.lineWidth=1.6;ctx.stroke()
-   }
-   sparks=sparks.filter(sp=>sp.life>0)
-   for(const sp of sparks){
-    sp.x+=sp.vx;sp.y+=sp.vy;sp.vy+=.14;sp.vx*=.985;sp.life-=.022
-    ctx.beginPath();ctx.arc(sp.x,sp.y,sp.r*sp.life,0,6.283)
-    ctx.fillStyle=sp.c;ctx.globalAlpha=Math.max(sp.life,0);ctx.fill()
-    ctx.globalAlpha=1
-   }
-   raf=requestAnimationFrame(frame)
-  }
-  const start=()=>{if(running||dead)return;resize();running=true;raf=requestAnimationFrame(frame)}
-  const stop=()=>{running=false;cancelAnimationFrame(raf)}
-  const pos=e=>{
-   const r=canvas.getBoundingClientRect()
-   return{x:e.clientX-r.left,y:e.clientY-r.top}
-  }
-  const onMove=e=>{const p=pos(e);mouse.tx=p.x;mouse.ty=p.y}
-  const onLeave=()=>{mouse.tx=-9999;mouse.ty=-9999}
-  const onDown=e=>{
-   if(e.target.closest('a,button'))return
-   const p=pos(e)
-   rings.push({x:p.x,y:p.y,r:6,a:.55})
-   for(let i=0;i<22;i++){
-    const a=Math.random()*6.283,v=1.6+Math.random()*3.6
-    sparks.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.2,
-     r:1.6+Math.random()*2.2,life:1,
-     c:Math.random()<.7?'#E8481F':'#111110'})
-   }
-  }
-  hero.addEventListener('pointermove',onMove,{passive:true})
-  hero.addEventListener('pointerleave',onLeave)
-  hero.addEventListener('pointerdown',onDown)
-  addEventListener('resize',resize)
-  const io=new IntersectionObserver(([e])=>{
-   if(e.isIntersecting)start();else stop()
-  },{threshold:.02})
-  io.observe(canvas)
-  return ()=>{dead=true;stop();io.disconnect()
-   hero.removeEventListener('pointermove',onMove)
-   hero.removeEventListener('pointerleave',onLeave)
-   hero.removeEventListener('pointerdown',onDown)
-   removeEventListener('resize',resize)}
- },[])
- return <canvas ref={ref} className="hero-play" aria-hidden="true"/>
-}
-
-const heroChips=[
- ['Websites','#services','chip-a'],
- ['Web apps','#services','chip-b'],
- ['Mobile apps','#services','chip-c'],
- ['Ecommerce','#services','chip-d'],
- ['AI automation','#services','chip-e'],
-]
-
+/* Hero calm premium 28 Dec: playground removed on Hasan's
+   word. Editorial split instead, headline left, quiet rail
+   right with copy and CTA, product visual offset below.
+   One subtle interaction only: the visual drifts a few px
+   toward the pointer and settles back. Magnetic buttons
+   stay, they are the site-wide button system. */
 function Hero({ready}){
- const rootRef=useRef(null)
- /* Words and chips lean away from the pointer, spring back.
-    Direct style writes in one rAF, transform only. */
- useEffect(()=>{
+ const vx=useMotionValue(0),vy=useMotionValue(0)
+ const sx=useSpring(vx,{stiffness:60,damping:18,mass:.6})
+ const sy=useSpring(vy,{stiffness:60,damping:18,mass:.6})
+ const onMove=e=>{
   if(reduced()||!matchMedia('(hover:hover)').matches)return
-  const root=rootRef.current;if(!root)return
-  const items=[...root.querySelectorAll('.hero-word,.hero-float-chip')]
-   .map(el=>({el,x:0,y:0,r:0,chip:el.classList.contains('hero-float-chip')}))
-  let raf=0,mx=-9999,my=-9999,active=false
-  const tick=()=>{
-   let moving=false
-   for(const it of items){
-    const b=it.el.getBoundingClientRect()
-    const cx=b.left+b.width/2,cy=b.top+b.height/2
-    const dx=cx-mx,dy=cy-my,d=Math.hypot(dx,dy)
-    const R=it.chip?190:170
-    let tx=0,ty=0,tr=0
-    if(d<R&&d>0.01){
-     const f=(1-d/R),push=it.chip?30:13
-     tx=dx/d*f*f*push;ty=dy/d*f*f*push
-     tr=(dx>0?1:-1)*f*(it.chip?7:3.2)
-    }
-    it.x+=(tx-it.x)*.12;it.y+=(ty-it.y)*.12;it.r+=(tr-it.r)*.12
-    if(Math.abs(it.x-tx)>.05||Math.abs(it.y-ty)>.05)moving=true
-    it.el.style.transform=
-     `translate(${it.x.toFixed(2)}px,${it.y.toFixed(2)}px) rotate(${it.r.toFixed(2)}deg)`
-   }
-   if(moving||active)raf=requestAnimationFrame(tick)
-   else raf=0
-  }
-  const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)}
-  const onMove=e=>{mx=e.clientX;my=e.clientY;active=true;kick()}
-  const onLeave=()=>{mx=-9999;my=-9999;active=false;kick()}
-  root.addEventListener('pointermove',onMove,{passive:true})
-  root.addEventListener('pointerleave',onLeave)
-  return ()=>{cancelAnimationFrame(raf)
-   root.removeEventListener('pointermove',onMove)
-   root.removeEventListener('pointerleave',onLeave)}
- },[ready])
+  const r=e.currentTarget.getBoundingClientRect()
+  vx.set(((e.clientX-r.left)/r.width-.5)*10)
+  vy.set(((e.clientY-r.top)/r.height-.5)*7)
+ }
+ const onLeave=()=>{vx.set(0);vy.set(0)}
  const fade=delay=>({
   initial:reduced()?false:{opacity:0,y:18},
   animate:ready?{opacity:1,y:0}:{},
@@ -619,10 +492,8 @@ function Hero({ready}){
   animate:ready?{y:'0%'}:{},
   transition:{duration:1,delay,ease:EASE},
  })
- const W=({children,accent})=>(
-  <span className={'hero-word'+(accent?' hero-accent':'')}>{children}</span>)
- return <section ref={rootRef} className="hero hero-playground" id="top" data-page-bg="#FAF9F6">
-  <HeroPlay/>
+ return <section className="hero hero-calm" id="top" data-page-bg="#FAF9F6"
+  onPointerMove={onMove} onPointerLeave={onLeave}>
   <div className="wrap hero-in">
    <div className="hero-top">
     <motion.p className="hero-eyebrow" {...fade(.02)}>
@@ -630,37 +501,26 @@ function Hero({ready}){
     </motion.p>
     <motion.p className="hero-available" {...fade(.1)}><i/>Available for new projects</motion.p>
    </div>
-   <div className="hero-stage">
-    {heroChips.map(([t,href,cls],i)=>(
-     <motion.a key={t} href={href} aria-hidden="true" tabIndex={-1}
-      className={'hero-float-chip '+cls}
-      initial={reduced()?false:{opacity:0,scale:.7}}
-      animate={ready?{opacity:1,scale:1}:{}}
-      transition={{delay:.7+i*.09,type:'spring',stiffness:260,damping:17}}>
-      {t}
-     </motion.a>))}
+   <div className="hero-main">
     <h1 className="hero-title" aria-label="Complex engineering, made simple to use.">
-     <span className="hero-line" aria-hidden="true"><motion.span {...line(.14)}>
-      <W>Complex</W> <W>engineering,</W>
-     </motion.span></span>
-     <span className="hero-line" aria-hidden="true"><motion.span {...line(.26)}>
-      <W>made</W> <span className="hero-chip"><img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} alt=""/></span> <W accent>simple</W> <W>to</W> <W>use.</W>
+     <span className="hero-line" aria-hidden="true"><motion.span {...line(.14)}>Complex</motion.span></span>
+     <span className="hero-line" aria-hidden="true"><motion.span {...line(.24)}>engineering,</motion.span></span>
+     <span className="hero-line" aria-hidden="true"><motion.span {...line(.34)}>
+      made <span className="hero-accent">simple</span> to use.
      </motion.span></span>
     </h1>
-    <motion.p className="hero-hint" {...fade(.95)}>
-     Move your cursor around. Click anywhere up here.
-    </motion.p>
-   </div>
-   <div className="hero-row">
-    <WordsReveal as="p" className="hero-sub" ready={ready} delay={.46}
-     text="We build websites, web apps, mobile apps, online stores and smart business systems. The work behind the screen can be hard. Using it should feel easy."/>
-    <motion.div className="hero-cta" {...fade(.58)}>
-     <div className="hero-cta-row">
-      <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
-      <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
+    <motion.aside className="hero-rail" {...fade(.5)}>
+     <p className="hero-rail-label">What we do</p>
+     <WordsReveal as="p" className="hero-sub" ready={ready} delay={.56}
+      text="We build websites, web apps, mobile apps, online stores and smart business systems. The work behind the screen can be hard. Using it should feel easy."/>
+     <div className="hero-cta">
+      <div className="hero-cta-row">
+       <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
+       <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
+      </div>
+      <p className="hero-cta-note">Founder reply · No sales team</p>
      </div>
-     <p className="hero-cta-note">Founder reply · No sales team</p>
-    </motion.div>
+    </motion.aside>
    </div>
    <motion.figure className="hero-visual"
     initial={reduced()?false:{opacity:0,y:56}}
@@ -670,7 +530,9 @@ function Hero({ready}){
     <figcaption className="hero-visual-head">
      <span><i/>GarmentsOS PRO</span><span>Live product · Built by SparkPair</span>
     </figcaption>
-    <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
+    <motion.div className="hero-visual-frame" style={{x:sx,y:sy}}>
+     <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
+    </motion.div>
     <figcaption className="hero-visual-foot"><span>One clear screen for orders, stock and accounts</span><span>Orders · Stock · Accounts</span></figcaption>
    </motion.figure>
    <nav className="hero-index" aria-label="Our services">
