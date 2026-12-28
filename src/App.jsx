@@ -738,20 +738,20 @@ function Work({ready}){
      </div>
     </div>
    </div>
-   <div className="work-gallery">
+   <div className="work-ledger">
     {shown.map((p,pos)=><Reveal key={p.slug} ready={ready} y={44}
-      delay={(pos%2)*.08} className={'work-piece piece-'+(pos%3)}>
-     <a className="work-piece-media" href={'#work/'+p.slug}
+      delay={(pos%2)*.08} className="work-row">
+     <a className="work-row-media" href={'#work/'+p.slug}
       aria-label={'Open '+p.name+' case study'}>
       <img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"/>
-      <span className="work-piece-open">Open case <Arrow/></span>
+      <span className="work-row-open">Open case <Arrow/></span>
      </a>
-     <div className="work-piece-meta">
-      <span className="work-piece-n">P.{pad(p.i+1)}</span>
+     <div className="work-row-meta">
+      <span className="work-row-n">P.{pad(p.i+1)}</span>
       <div>
        <h3><a href={'#work/'+p.slug}><Roll text={p.name}/></a></h3>
-       <p className="work-piece-cat">{p.cat} · {workGroups[p.slug]}</p>
-       <p className="work-piece-desc">{p.desc}</p>
+       <p className="work-row-cat">{p.cat} · {workGroups[p.slug]}</p>
+       <p className="work-row-desc">{p.desc}</p>
       </div>
       <FillButton href={'#work/'+p.slug} variant="dark">View case <Arrow/></FillButton>
      </div>
@@ -995,7 +995,7 @@ function Founder({m,i,ready}){
  </motion.article>
 }
 function Studio({ready}){
- return <section className="chapter founders" id="studio" data-page-bg="#FAF9F6">
+ return <section className="chapter founders founders-letter" id="studio" data-page-bg="#FAF9F6">
   <div className="wrap">
    <div className="founders-intro">
     <SectionHead no="04" note="Meet the founders" ready={ready}
@@ -1064,7 +1064,7 @@ function Contact({ready}){
  const href='mailto:hello@sparkpair.dev?subject='+encodeURIComponent('New project: '+need)+
   '&body='+encodeURIComponent('Hello SparkPair,\n\nI need: '+need+'\n'+
    (name?'Name / business: '+name+'\n':'')+(msg?'\n'+msg+'\n':'')+'\nSent from sparkpair.dev')
- return <section className="chapter contact" id="contact" data-page-bg="#E8481F">
+ return <section className="chapter contact contact-light" id="contact" data-page-bg="#FFFFFF">
   <div className="wrap">
    <div className="contact-panel">
     <div className="contact-copy">
