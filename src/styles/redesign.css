@@ -1649,3 +1649,54 @@ html,body{transition:none}
 @media(prefers-reduced-motion:reduce){
  .work-row,.work-row-media img,.work-row-open{transition:none}
 }
+
+
+/* 28 Dec: no borders between sections. Page colour and
+   spacing separate sections now, not lines. Card, image and
+   button borders stay because they belong to objects. */
+.hero,.manifesto,.chapter,.chapter.dark,.faq,.work-showcase,
+.work-index,.founders,.contact,.footer,.footer-reel,.marquee{
+ border-top:0;border-bottom:0;border-block:0}
+.hero-top,.hero-row,.hero-visual-head,.approach-steps,.approach-step,
+.acc,.acc-row,.work-ledger,.work-row,.work-index-list,.work-index-row,
+.work-stage-meta,.work-plate-body,.founders-list,
+.founders-letter .founders-list,.founders-letter .founder,
+.founders-close,.contact-panel,.contact-light .contact-panel,
+.contact-meta,.contact-meta a,.contact-meta p,.footer-closing,
+.footer-meta,.footer-bottom,.case-meta,.case-features{
+ border-top:0;border-bottom:0}
+.hero-rail{border-left:0}
+.approach-step,.work-row,.founders-letter .founder{padding-inline:.4rem}
+.acc-row{margin-bottom:.35rem}
+.work-row{margin-bottom:.5rem}
+.founders-letter .founder{margin-bottom:1rem}
+.contact-light .contact-panel{padding-top:0}
+
+/* Footer redesign 28 Dec: closing statement first, quiet
+   information grid second, giant wordmark as the full stop.
+   No divider lines anywhere in the footer. */
+.footer-studio{padding:clamp(5rem,9vw,8rem) 0 0}
+.footer-closing-line{display:grid;grid-template-columns:minmax(0,1fr) auto;
+ gap:clamp(2rem,6vw,6rem);align-items:end;
+ margin-bottom:clamp(4.5rem,8vw,7rem)}
+.footer-closing-line p{grid-column:1/-1;margin:0;font-family:var(--mono);
+ font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--orange)}
+.footer-closing-line h2{font-size:clamp(3.4rem,8vw,7.5rem);line-height:.94;
+ letter-spacing:-.05em;font-weight:720}
+.footer-closing-line h2 em{font-style:italic;font-weight:300;color:var(--orange)}
+.footer-studio .footer-top{grid-template-columns:1.4fr .8fr .9fr .8fr;
+ gap:clamp(2rem,5vw,5rem);padding-bottom:clamp(3rem,6vw,5rem)}
+.footer-studio .footer-col{gap:.7rem}
+.footer-studio .footer-meta{padding:0 0 clamp(2.4rem,5vw,4rem)}
+.footer-studio .footer-wordmark{font-size:clamp(3.4rem,12.7vw,13.5rem);
+ line-height:.76;transform:translateY(.1em)}
+@media(max-width:900px){
+ .footer-closing-line{grid-template-columns:1fr;align-items:start}
+ .footer-studio .footer-top{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+ .footer-studio{padding-top:4.5rem}
+ .footer-closing-line h2{font-size:clamp(3rem,14vw,4.4rem)}
+ .footer-studio .footer-top{grid-template-columns:1fr 1fr;gap:2.4rem 1.4rem}
+ .footer-studio .footer-wordmark{font-size:12.4vw}
+}

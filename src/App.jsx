@@ -1205,9 +1205,14 @@ function FooterSparks(){
 }
 
 function Footer(){
- return <footer className="footer footer-reel" data-page-bg="#111110">
+ return <footer className="footer footer-reel footer-studio" data-page-bg="#111110">
   <FooterSparks/>
   <div className="wrap">
+   <div className="footer-closing-line">
+    <p>Digital agency · Working worldwide</p>
+    <h2>Complex work,<br/><em>made simple.</em></h2>
+    <FillButton href="#contact" variant="accent">Start a project <Arrow/></FillButton>
+   </div>
    <div className="footer-top">
     <div className="footer-col footer-contact">
      <span>Email</span>
