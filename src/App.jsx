@@ -508,11 +508,10 @@ function TopBar({ready}){
    one short pitch, two clear actions, and a quiet 01-04 service
    index. No product screenshots, tabs or stats competing here;
    work lives in its own section below. */
-/* Hero stage composition 28 Dec: no micro labels. The
-   product image is the stage, set to the right, and the
-   copy with both actions sits in one flat panel overlapping
-   its lower left corner, so text, actions and product read
-   as one composed object instead of a stacked template. */
+/* Hero premium editorial 28 Dec: new copy, no overlap
+   panel and no micro labels. Headline takes the left field,
+   copy and actions sit in a quiet right rail aligned to its
+   base, and the product image follows at a reduced measure. */
 function Hero({ready}){
  const fade=delay=>({
   initial:reduced()?false:{opacity:0,y:18},
@@ -524,25 +523,19 @@ function Hero({ready}){
   animate:ready?{y:'0%'}:{},
   transition:{duration:1,delay,ease:EASE},
  })
- return <section className="hero hero-stage" id="top" data-page-bg="#FAF9F6">
+ return <section className="hero hero-premium" id="top" data-page-bg="#FAF9F6">
   <div className="wrap hero-in">
-   <h1 className="hero-title" aria-label="Complex engineering, made simple to use.">
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.1)}>Complex engineering,</motion.span></span>
-    <span className="hero-line hero-line-set" aria-hidden="true"><motion.span {...line(.22)}>made simple to use.</motion.span></span>
-   </h1>
-   <div className="hero-stage-wrap">
-    <motion.figure className="hero-visual"
-     initial={reduced()?false:{opacity:0,y:64}}
-     animate={ready?{opacity:1,y:0}:{opacity:0,y:64}}
-     transition={reduced()?{duration:0}
-      :{delay:.5,type:'spring',stiffness:105,damping:16,mass:1}}>
-     <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
-    </motion.figure>
-    <motion.div className="hero-panel" {...fade(.68)}>
+   <div className="hero-premium-grid">
+    <h1 className="hero-title" aria-label="Digital products, built to feel effortless.">
+     <span className="hero-line" aria-hidden="true"><motion.span {...line(.1)}>Digital products,</motion.span></span>
+     <span className="hero-line" aria-hidden="true"><motion.span {...line(.2)}>built to feel</motion.span></span>
+     <span className="hero-line" aria-hidden="true"><motion.span {...line(.3)}>effortless.</motion.span></span>
+    </h1>
+    <motion.div className="hero-rail" {...fade(.55)}>
      <p className="hero-sub">
-      We build websites, web apps, mobile apps, online stores and smart
-      business systems. The work behind the screen can be hard. Using it
-      should feel easy.
+      SparkPair designs and builds websites, apps, online stores and
+      business systems. We handle the hard work behind the screen, so
+      your customers get a clear and easy experience.
      </p>
      <div className="hero-cta-row">
       <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
@@ -550,6 +543,13 @@ function Hero({ready}){
      </div>
     </motion.div>
    </div>
+   <motion.figure className="hero-visual"
+    initial={reduced()?false:{opacity:0,y:64}}
+    animate={ready?{opacity:1,y:0}:{opacity:0,y:64}}
+    transition={reduced()?{duration:0}
+     :{delay:.72,type:'spring',stiffness:105,damping:16,mass:1}}>
+    <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
+   </motion.figure>
   </div>
  </section>
 }

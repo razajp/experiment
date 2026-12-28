@@ -1879,3 +1879,30 @@ html .topbar.menu-open .pill-menu:focus-visible .dots b{background:#fff}
  .hero-stage .hero-line-set{margin-left:1rem}
  .hero-panel{margin-left:0;margin-right:0;padding:1.5rem}
 }
+
+/* Hero premium editorial: headline field plus quiet right rail. */
+.hero-premium{padding-top:clamp(9rem,14vh,11rem);
+ padding-bottom:clamp(4.5rem,7vw,6.5rem)}
+.hero-premium-grid{display:grid;
+ grid-template-columns:minmax(0,1.65fr) minmax(19rem,.75fr);
+ gap:clamp(3rem,7vw,8rem);align-items:end}
+.hero-premium .hero-title{margin:0;max-width:none;
+ font-size:clamp(3.8rem,7.4vw,7.4rem);line-height:.98;
+ letter-spacing:-.05em;font-weight:680}
+.hero-rail{padding-bottom:.55rem}
+.hero-premium .hero-sub{margin:0;max-width:28rem;
+ font-size:1.14rem;line-height:1.68}
+.hero-premium .hero-cta-row{justify-content:flex-start;
+ gap:1rem;margin-top:2rem;flex-wrap:wrap}
+.hero-premium .hero-visual{width:min(88%,76rem);
+ margin:clamp(3.5rem,6vw,5.5rem) 0 0}
+@media(max-width:900px){
+ .hero-premium-grid{grid-template-columns:1fr;gap:2.25rem}
+ .hero-rail{padding-bottom:0}
+ .hero-premium .hero-visual{width:100%}
+}
+@media(max-width:560px){
+ .hero-premium{padding-top:7.5rem}
+ .hero-premium .hero-title{font-size:clamp(2.75rem,13.5vw,3.9rem)}
+ .hero-premium .hero-sub{font-size:1.05rem}
+}
