@@ -466,7 +466,7 @@ function Hero({ready}){
   animate:ready?{y:'0%',rotate:0}:{},
   transition:{duration:1.05,delay,ease:EASE},
  })
- return <section className="hero" id="top" onPointerMove={onMove}
+ return <section className="hero" id="top" data-page-bg="#FAF9F6" onPointerMove={onMove}
   onPointerLeave={()=>{mx.set(0);my.set(0)}}>
   <div className="wrap hero-in">
    <motion.p className="hero-eyebrow" {...fade(.05)}>
@@ -513,7 +513,7 @@ function Hero({ready}){
 function Manifesto({ready}){
  const text='A simple product still needs strong work behind it. We handle the data, steps, connections and automation, so your users get one clear and modern experience.'
  const hot=new Set(['simple','experience'])
- return <section className="manifesto">
+ return <section className="manifesto" data-page-bg="#FFFFFF">
   <div className="wrap">
    <p className="sec-tag"><span>00</span><WordsReveal as="em" text="Our approach" ready={ready} delay={.08}/></p>
    <p className="manifesto-text" data-parallax="20" aria-label={text}>
@@ -597,7 +597,7 @@ function ApproachStep({stage,index,ready}){
  </motion.article>
 }
 function Approach({ready}){
- return <section className="chapter approach" id="approach">
+ return <section className="chapter approach" id="approach" data-page-bg="#EEF1EC">
   <div className="wrap">
    <div className="approach-intro">
     <SectionHead no="01" note="How we work" ready={ready}
@@ -615,7 +615,7 @@ function Approach({ready}){
 
 function Services({ready}){
  const [open,setOpen]=useState(2)
- return <section className="chapter dark" id="services">
+ return <section className="chapter dark" id="services" data-page-bg="#111110">
   <div className="wrap">
    <SectionHead no="02" note="Eight services, one team" light ready={ready}
     title={[['Our'],['services',true]]}/>
@@ -700,70 +700,107 @@ function Reveal({ready,delay=0,y=34,x=0,clip=false,className,children,as='div',.
   {children}
  </M>
 }
-function WorkCard({p,pos,ready}){
- const [ref,inView]=useRevealInView(ready)
- const show=reduced()||(ready&&inView)
- const d=(pos%2)*.14
- /* No layout prop: layout projection fought the entrance
-    transform and the cards read as static. Filter changes
-    animate through enter and exit instead. */
- return <motion.a ref={ref}
-  className={'work-card slot-'+(pos%4)+(pos%4===0||pos%4===3?' wide':'')+(pos%2===1?' offset':'')}
-  href={'#work/'+p.slug} aria-label={'Open '+p.name+' case study'}
-  initial={reduced()?false:{opacity:0,y:56}}
-  animate={show?{opacity:1,y:0}:{opacity:0,y:56}}
-  exit={{opacity:0,scale:.96,y:16}}
-  transition={{duration:.9,delay:reduced()?0:d,ease:EASE}}>
-  <span className="work-media">
-   <span className="work-media-inner">
-    <img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"/>
-   </span>
-   <span className="work-code">P.{pad(p.i+1)}</span>
-   <span className="work-view">View case study <Arrow/></span>
-  </span>
-  <motion.span className="work-body"
-   initial={reduced()?false:{opacity:0,y:20}}
-   animate={show?{opacity:1,y:0}:{opacity:0,y:20}}
-   transition={{duration:.75,delay:reduced()?0:d+.18,ease:EASE}}>
-   <span className="work-top"><strong><Roll text={p.name}/></strong><Arrow/></span>
-   <span className="work-meta-row"><span className="work-cat">{p.cat}</span>
-    <span className="work-group">{workGroups[p.slug]}</span></span>
-   <span className="work-desc">{p.desc}</span>
-  </motion.span>
- </motion.a>
-}
 const workGroups={
  'garmentsos-pro':'Operations','textradeos':'Operations','garmentsos':'Operations',
  'embroideryos':'Operations','aquaflow':'Operations','novainvoice':'Management',
  'edusaas':'Management','ad-duha':'Management','equilibrium':'Management',
  'sidcup-family-golf':'Customer facing',
 }
+/* Work, third layout: an index and a stage. The left side is a
+   plain project index, the right side is one big stage that
+   changes as you move through the index. No card grid. */
 function Work({ready}){
  const [filter,setFilter]=useState('All work')
+ const [active,setActive]=useState(projects[0].slug)
  const filters=['All work','Operations','Management','Customer facing']
- const shown=projects.map((p,i)=>({...p,i})).filter(p=>filter==='All work'||workGroups[p.slug]===filter)
- return <section className="chapter work-showcase" id="work">
+ const shown=projects.map((p,i)=>({...p,i}))
+  .filter(p=>filter==='All work'||workGroups[p.slug]===filter)
+ const current=shown.find(p=>p.slug===active)||shown[0]
+ const pick=f=>{
+  setFilter(f)
+  const first=projects.find(p=>f==='All work'||workGroups[p.slug]===f)
+  if(first)setActive(first.slug)
+ }
+ return <section className="chapter work-index" id="work" data-page-bg="#FFFFFF">
   <div className="wrap">
-   <SectionHead no="03" note="Selected work P.01 to P.10" ready={ready}
-    title={[['Selected'],['work',true]]}/>
-   <WordsReveal as="p" className="chapter-lede" ready={ready} delay={.15}
-    text="See some products we have built. Open any project to read the full case study and see the screens."/>
-   <Reveal ready={ready} delay={.2} y={22}>
-   <div className="work-filters" role="group" aria-label="Filter work">
-    {filters.map(f=><button key={f} aria-pressed={filter===f}
-      className={filter===f?'on':''} onClick={()=>setFilter(f)}>
-      {filter===f&&<motion.span className="work-filter-pill" layoutId="work-filter"
-       transition={reduced()?{duration:0}:{type:'spring',stiffness:420,damping:34,mass:.7}}/>}
-      <span>{f}</span>
-      <small>{f==='All work'?projects.length:projects.filter(p=>workGroups[p.slug]===f).length}</small>
-     </button>)}
+   <div className="work-index-head">
+    <SectionHead no="03" note="Selected work P.01 to P.10" ready={ready}
+     title={[['Selected'],['work',true]]}/>
+    <div className="work-index-side">
+     <WordsReveal as="p" className="work-index-lede" ready={ready} delay={.15}
+      text="Move through the index. The stage shows each product. Open it to read the full case study and see the screens."/>
+     <div className="work-filters" role="group" aria-label="Filter work">
+      {filters.map(f=><button key={f} aria-pressed={filter===f}
+        className={filter===f?'on':''} onClick={()=>pick(f)}>
+        {filter===f&&<motion.span className="work-filter-pill" layoutId="work-filter"
+         transition={reduced()?{duration:0}:{type:'spring',stiffness:420,damping:34,mass:.7}}/>}
+        <span>{f}</span>
+        <small>{f==='All work'?projects.length:projects.filter(p=>workGroups[p.slug]===f).length}</small>
+       </button>)}
+     </div>
+    </div>
    </div>
-   </Reveal>
-   <motion.div className="work-grid" layout>
-    <AnimatePresence mode="popLayout">
-    {shown.map((p,pos)=><WorkCard key={p.slug} p={p} pos={pos} ready={ready}/>)}
-    </AnimatePresence>
-   </motion.div>
+   <div className="work-stage-layout">
+    <nav className="work-index-list" aria-label="Projects">
+     {shown.map((p,pos)=>{
+      const on=current&&p.slug===current.slug
+      return <motion.button key={p.slug} type="button"
+       className={'work-index-row'+(on?' on':'')}
+       aria-pressed={on}
+       onMouseEnter={()=>setActive(p.slug)}
+       onFocus={()=>setActive(p.slug)}
+       onClick={()=>setActive(p.slug)}
+       initial={reduced()?false:{opacity:0,x:-26}}
+       whileInView={ready?{opacity:1,x:0}:{}}
+       viewport={{once:true,margin:'-40px'}}
+       transition={{duration:.65,delay:reduced()?0:pos*.045,ease:EASE}}>
+       <span className="work-index-n">P.{pad(p.i+1)}</span>
+       <span className="work-index-name"><Roll text={p.name}/></span>
+       <span className="work-index-cat">{p.cat}</span>
+       <Arrow/>
+      </motion.button>})}
+    </nav>
+    {current&&<div className="work-stage">
+     <AnimatePresence mode="wait" initial={false}>
+      <motion.figure key={current.slug} className="work-stage-figure"
+       initial={reduced()?false:{opacity:0,y:34}}
+       animate={{opacity:1,y:0}}
+       exit={reduced()?{opacity:0}:{opacity:0,y:-22}}
+       transition={{duration:reduced()?0:.45,ease:EASE}}>
+       <span className="work-stage-tag">P.{pad(current.i+1)} · {workGroups[current.slug]}</span>
+       <img src={current.cover} alt={current.name+', '+current.cat} decoding="async"/>
+      </motion.figure>
+     </AnimatePresence>
+     <AnimatePresence mode="wait" initial={false}>
+      <motion.div key={current.slug+'-meta'} className="work-stage-meta"
+       initial={reduced()?false:{opacity:0,y:16}}
+       animate={{opacity:1,y:0}}
+       exit={reduced()?{opacity:0}:{opacity:0,y:-10}}
+       transition={{duration:reduced()?0:.38,ease:EASE}}>
+       <div>
+        <strong>{current.name}</strong>
+        <p>{current.desc}</p>
+       </div>
+       <a className="work-stage-link" href={'#work/'+current.slug}>
+        View case study <Arrow/></a>
+      </motion.div>
+     </AnimatePresence>
+    </div>}
+   </div>
+   {/* Small screens: the same projects as plain stacked plates,
+       each one a direct link, no hover needed. */}
+   <div className="work-plates">
+    {shown.map(p=><a key={p.slug} className="work-plate"
+      href={'#work/'+p.slug} aria-label={'Open '+p.name+' case study'}>
+     <span className="work-plate-tag">P.{pad(p.i+1)} · {workGroups[p.slug]}</span>
+     <img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"/>
+     <span className="work-plate-body">
+      <strong>{p.name}</strong>
+      <span>{p.cat}</span>
+      <small>{p.desc}</small>
+     </span>
+    </a>)}
+   </div>
   </div>
  </section>
 }
@@ -815,7 +852,7 @@ function CaseStudy({p,index,ready}){
   animate:ready?{opacity:1,y:0,x:0}:{opacity:0,y,x},
   transition:{delay:reduced()?0:delay,duration:reduced()?0:.55,ease:EASE},
  })
- return <main className="case">
+ return <main className="case" data-page-bg="#FAF9F6">
   <div className="wrap">
    <motion.a className="case-back" href="#work" {...rise(0,0,-18)}>
     <span className="case-back-arrow" aria-hidden="true">←</span> All work</motion.a>
@@ -1002,7 +1039,7 @@ function Founder({m,i,ready}){
  </motion.article>
 }
 function Studio({ready}){
- return <section className="chapter founders" id="studio">
+ return <section className="chapter founders" id="studio" data-page-bg="#FAF9F6">
   <div className="wrap">
    <div className="founders-intro">
     <SectionHead no="04" note="Meet the founders" ready={ready}
@@ -1031,7 +1068,7 @@ const faqs=[
 ]
 function Faq({ready}){
  const [open,setOpen]=useState(0)
- return <section className="chapter faq" id="faq">
+ return <section className="chapter faq" id="faq" data-page-bg="#E8ECEE">
   <div className="wrap faq-layout">
    <div className="faq-intro">
     <SectionHead no="05" note="Common questions" ready={ready}
@@ -1071,7 +1108,7 @@ function Contact({ready}){
  const href='mailto:hello@sparkpair.dev?subject='+encodeURIComponent('New project: '+need)+
   '&body='+encodeURIComponent('Hello SparkPair,\n\nI need: '+need+'\n'+
    (name?'Name / business: '+name+'\n':'')+(msg?'\n'+msg+'\n':'')+'\nSent from sparkpair.dev')
- return <section className="chapter contact" id="contact">
+ return <section className="chapter contact" id="contact" data-page-bg="#FAF9F6">
   <div className="wrap">
    <div className="contact-panel">
     <div className="contact-copy">
@@ -1212,7 +1249,7 @@ function FooterSparks(){
 }
 
 function Footer(){
- return <footer className="footer footer-reel">
+ return <footer className="footer footer-reel" data-page-bg="#111110">
   <FooterSparks/>
   <div className="wrap">
    <div className="footer-top">
@@ -1330,6 +1367,47 @@ export default function App(){
   if(!loaded)lockPageScroll()
   else unlockPageScroll()
  },[loaded,route])
+ /* Section colour becomes the whole page colour. As a section
+    crosses the middle of the screen, the page background mixes
+    from the last section colour to this one, and mixes back on
+    the way out. One ScrollTrigger, plain rgb mixing, sections
+    themselves stay transparent. Reduced motion switches at the
+    middle with no mixing. The navbar follows the same colour
+    and flips to light text on dark sections. */
+ useEffect(()=>{
+  const els=[...document.querySelectorAll('[data-page-bg]')]
+  if(!els.length)return
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))
+  const stops=els.map(el=>({el,rgb:hex(el.dataset.pageBg)}))
+  const rootEl=document.documentElement
+  const apply=()=>{
+   const mid=scrollY+innerHeight*.5
+   const zone=reduced()?0:innerHeight*.22
+   let rgb=stops[0].rgb
+   for(let i=1;i<stops.length;i++){
+    const top=stops[i].el.getBoundingClientRect().top+scrollY
+    if(mid<top-zone)break
+    if(mid>=top+zone){rgb=stops[i].rgb;continue}
+    const t=zone?(mid-(top-zone))/(zone*2):1
+    const a=stops[i-1].rgb,b=stops[i].rgb
+    rgb=a.map((v,j)=>Math.round(v+(b[j]-v)*t))
+    break
+   }
+   rootEl.style.setProperty('--page-bg',`rgb(${rgb.join(',')})`)
+   const lum=(rgb[0]*.299+rgb[1]*.587+rgb[2]*.114)/255
+   rootEl.classList.toggle('bg-dark',lum<.42)
+  }
+  apply()
+  const st=ScrollTrigger.create({start:0,end:'max',
+   onUpdate:apply,onRefresh:apply})
+  addEventListener('resize',apply)
+  const refresh=setTimeout(()=>{ScrollTrigger.refresh();apply()},700)
+  return ()=>{
+   st.kill();removeEventListener('resize',apply);clearTimeout(refresh)
+   rootEl.style.removeProperty('--page-bg')
+   rootEl.classList.remove('bg-dark')
+  }
+ },[route])
  useEffect(()=>{
   if(!loaded||reduced()||!root.current)return
   let mm,ctx
