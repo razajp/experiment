@@ -459,90 +459,51 @@ function TopBar({ready}){
    one short pitch, two clear actions, and a quiet 01-04 service
    index. No product screenshots, tabs or stats competing here;
    work lives in its own section below. */
-const heroServices=[
- ['01','Websites'],
- ['02','Web & Mobile Apps'],
- ['03','Ecommerce'],
- ['04','AI & Automation'],
-]
-/* Hero calm premium 28 Dec: playground removed on Hasan's
-   word. Editorial split instead, headline left, quiet rail
-   right with copy and CTA, product visual offset below.
-   One subtle interaction only: the visual drifts a few px
-   toward the pointer and settles back. Magnetic buttons
-   stay, they are the site-wide button system. */
+/* Hero clean simple studio 28 Dec: one eyebrow, two headline
+   lines, short subcopy, CTA row, product image. Nothing else
+   competing. One subtle reveal: lines rise, image settles. */
 function Hero({ready}){
- const vx=useMotionValue(0),vy=useMotionValue(0)
- const sx=useSpring(vx,{stiffness:60,damping:18,mass:.6})
- const sy=useSpring(vy,{stiffness:60,damping:18,mass:.6})
- const onMove=e=>{
-  if(reduced()||!matchMedia('(hover:hover)').matches)return
-  const r=e.currentTarget.getBoundingClientRect()
-  vx.set(((e.clientX-r.left)/r.width-.5)*10)
-  vy.set(((e.clientY-r.top)/r.height-.5)*7)
- }
- const onLeave=()=>{vx.set(0);vy.set(0)}
  const fade=delay=>({
-  initial:reduced()?false:{opacity:0,y:18},
+  initial:reduced()?false:{opacity:0,y:16},
   animate:ready?{opacity:1,y:0}:{},
-  transition:{duration:.85,delay,ease:EASE},
+  transition:{duration:.8,delay,ease:EASE},
  })
  const line=delay=>({
   initial:reduced()?false:{y:'108%'},
   animate:ready?{y:'0%'}:{},
-  transition:{duration:1,delay,ease:EASE},
+  transition:{duration:.95,delay,ease:EASE},
  })
- return <section className="hero hero-calm" id="top" data-page-bg="#FAF9F6"
-  onPointerMove={onMove} onPointerLeave={onLeave}>
+ return <section className="hero hero-clean" id="top" data-page-bg="#FAF9F6">
   <div className="wrap hero-in">
-   <div className="hero-top">
-    <motion.p className="hero-eyebrow" {...fade(.02)}>
-     <i/>Digital agency · Working worldwide
-    </motion.p>
-    <motion.p className="hero-available" {...fade(.1)}><i/>Available for new projects</motion.p>
-   </div>
-   <div className="hero-main">
-    <h1 className="hero-title" aria-label="Complex engineering, made simple to use.">
-     <span className="hero-line" aria-hidden="true"><motion.span {...line(.14)}>Complex</motion.span></span>
-     <span className="hero-line" aria-hidden="true"><motion.span {...line(.24)}>engineering,</motion.span></span>
-     <span className="hero-line" aria-hidden="true"><motion.span {...line(.34)}>
-      made <span className="hero-accent">simple</span> to use.
-     </motion.span></span>
-    </h1>
-    <motion.aside className="hero-rail" {...fade(.5)}>
-     <p className="hero-rail-label">What we do</p>
-     <WordsReveal as="p" className="hero-sub" ready={ready} delay={.56}
-      text="We build websites, web apps, mobile apps, online stores and smart business systems. The work behind the screen can be hard. Using it should feel easy."/>
-     <div className="hero-cta">
-      <div className="hero-cta-row">
-       <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
-       <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
-      </div>
-      <p className="hero-cta-note">Founder reply · No sales team</p>
-     </div>
-    </motion.aside>
-   </div>
+   <motion.p className="hero-eyebrow" {...fade(.02)}>
+    <i/>Digital agency · Working worldwide
+   </motion.p>
+   <h1 className="hero-title" aria-label="Complex engineering, made simple to use.">
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.12)}>Complex engineering,</motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.24)}>
+     made <span className="hero-accent">simple</span> to use.
+    </motion.span></span>
+   </h1>
+   <motion.p className="hero-sub" {...fade(.42)}>
+    We build websites, web apps, mobile apps, online stores and smart
+    business systems. The work behind the screen can be hard. Using it
+    should feel easy.
+   </motion.p>
+   <motion.div className="hero-cta" {...fade(.52)}>
+    <div className="hero-cta-row">
+     <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
+     <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
+    </div>
+    <p className="hero-available"><i/>Available for new projects · Founder reply</p>
+   </motion.div>
    <motion.figure className="hero-visual"
     initial={reduced()?false:{opacity:0,y:56}}
     animate={ready?{opacity:1,y:0}:{opacity:0,y:56}}
     transition={reduced()?{duration:0}
-     :{delay:.74,type:'spring',stiffness:110,damping:16,mass:1}}>
-    <figcaption className="hero-visual-head">
-     <span><i/>GarmentsOS PRO</span><span>Live product · Built by SparkPair</span>
-    </figcaption>
-    <motion.div className="hero-visual-frame" style={{x:sx,y:sy}}>
-     <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
-    </motion.div>
-    <figcaption className="hero-visual-foot"><span>One clear screen for orders, stock and accounts</span><span>Orders · Stock · Accounts</span></figcaption>
+     :{delay:.66,type:'spring',stiffness:110,damping:16,mass:1}}>
+    <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
+    <figcaption><span>GarmentsOS PRO · Live product built by SparkPair</span><span>Orders · Stock · Accounts</span></figcaption>
    </motion.figure>
-   <nav className="hero-index" aria-label="Our services">
-    {heroServices.map(([n,t],i)=>
-     <motion.a key={n} href="#services" className="hero-index-row" {...fade(.86+i*.06)}>
-      <span className="hero-index-n">{n}</span>
-      <span className="hero-index-t">{t}</span>
-      <Arrow/>
-     </motion.a>)}
-   </nav>
   </div>
  </section>
 }

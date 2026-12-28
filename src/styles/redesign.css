@@ -1473,3 +1473,25 @@ html,body{transition:none}
 @media(prefers-reduced-motion:reduce){
  .hero-visual-frame{transform:none!important;will-change:auto}
 }
+
+/* Hero clean simple studio 28 Dec: single column, generous
+   spacing, no rail, no index, no drift. */
+.hero-clean{padding-top:clamp(8rem,12vh,9.5rem);padding-bottom:clamp(4rem,6vw,5.5rem)}
+.hero-clean .hero-eyebrow{margin:0}
+.hero-clean .hero-title{margin-top:clamp(2rem,3.5vw,3rem);
+ font-size:clamp(3.2rem,6.2vw,6rem);line-height:1.02;letter-spacing:-.04em}
+.hero-clean .hero-sub{margin-top:clamp(1.8rem,3vw,2.4rem);max-width:36rem}
+.hero-clean .hero-cta{margin-top:clamp(2rem,3vw,2.6rem);
+ justify-items:start;justify-self:start;gap:1.1rem}
+.hero-clean .hero-cta-row{justify-content:flex-start;gap:1.25rem}
+.hero-clean .hero-available{margin:0}
+.hero-clean .hero-visual{width:100%;margin:clamp(3.5rem,5.5vw,5rem) 0 0}
+.hero-clean .hero-visual figcaption{display:flex;justify-content:space-between;
+ gap:1rem;padding-top:1rem;font-family:var(--mono);font-size:.72rem;
+ letter-spacing:.1em;text-transform:uppercase;color:var(--hero-grey)}
+@media(max-width:700px){
+ .hero-clean{padding-top:7rem;padding-bottom:3.4rem}
+ .hero-clean .hero-title{font-size:clamp(2.6rem,11.5vw,3.6rem);margin-top:1.8rem}
+ .hero-clean .hero-visual{margin-top:2.8rem}
+ .hero-clean .hero-visual figcaption span:last-child{display:none}
+}
