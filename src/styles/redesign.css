@@ -1707,3 +1707,40 @@ html,body{transition:none}
 .contact-meta span,.contact-light .contact-meta span,
 .contact-meta .clock{font-family:inherit;font-weight:inherit;color:inherit}
 .contact-meta .clock{font-size:inherit;letter-spacing:inherit}
+
+
+/* Site-wide text rule 28 Dec: every text block uses one
+   font and one colour, with no mixed accent word inside it.
+   This covers headings, paragraphs, labels, buttons, loader,
+   menu, case pages and the footer wordmark. Separate blocks
+   may still sit at different hierarchy levels, but nothing
+   changes font, style, weight or colour mid-block. Brand
+   artwork and button fills are not text mixing. */
+h1 em,h2 em,h3 em,.hero-accent,.ltr-word.ltr-em,
+.contact-title .accent,.contact-title em,
+.contact-light .contact-title .accent,
+.contact-light .contact-title em,
+.footer-closing h2 em,.footer-closing-line h2 em,
+.download h2 em{
+ font-family:inherit;font-style:inherit;font-weight:inherit;
+ color:inherit;letter-spacing:inherit;text-transform:inherit}
+.hero-accent::after{display:none}
+.footer-wordmark span{color:inherit}
+.loader-line-meta span:first-child{color:inherit}
+.loader-count i{font-family:inherit;color:inherit}
+.menu-subnav button span{
+ font-family:inherit;font-size:inherit;font-weight:inherit;
+ letter-spacing:inherit;color:inherit}
+.work-filters small{
+ font-family:inherit;font-size:inherit;font-weight:inherit;
+ letter-spacing:inherit;color:inherit;opacity:1}
+.ticks li::before,.tick-mark{color:inherit}
+.founder-meta{font-family:var(--sans);font-size:.92rem;
+ font-weight:600;letter-spacing:0;color:var(--grey)}
+.founder-meta>span,.founder-meta p,
+.founders-letter .founder-alt .founder-meta p{
+ font-family:inherit;font-size:inherit;font-weight:inherit;
+ letter-spacing:inherit;color:inherit;text-transform:none}
+.footer-meta a{color:inherit;font-weight:inherit}
+.contact-meta span,.contact-light .contact-meta span{
+ font-size:inherit;letter-spacing:inherit;text-transform:none}

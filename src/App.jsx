@@ -206,14 +206,14 @@ function useShow(ready){
 function LetterReveal({parts,ready,delay=0,hover=false}){
  const [ref,show]=useShow(ready)
  const plain=parts.map(([t])=>t).join(' ')
- if(reduced())return <span>{parts.map(([t,em],i)=>
-  <span key={i}>{em?<em>{t}</em>:t}{i<parts.length-1?' ':''}</span>)}</span>
- const words=parts.flatMap(([t,em])=>t.split(' ').filter(Boolean).map(w=>[w,em]))
+ if(reduced())return <span>{parts.map(([t],i)=>
+  <span key={i}>{t}{i<parts.length-1?' ':''}</span>)}</span>
+ const words=parts.flatMap(([t])=>t.split(' ').filter(Boolean))
  let idx=0
  return <span ref={ref} className={'ltr-reveal'+(hover?' roll-hover':'')}
   aria-label={plain}>
-  {words.map(([word,em],wi)=><span key={wi} aria-hidden="true"
-    className={'ltr-word'+(em?' ltr-em':'')}>
+  {words.map((word,wi)=><span key={wi} aria-hidden="true"
+    className="ltr-word">
    {word.split('').map((c,ci)=>{
     const n=idx++
     return <span className="ltr-mask" key={ci}>
@@ -481,7 +481,7 @@ function Hero({ready}){
    <h1 className="hero-title" aria-label="Complex engineering, made simple to use.">
     <span className="hero-line" aria-hidden="true"><motion.span {...line(.12)}>Complex engineering,</motion.span></span>
     <span className="hero-line" aria-hidden="true"><motion.span {...line(.24)}>
-     made <span className="hero-accent">simple</span> to use.
+     made simple to use.
     </motion.span></span>
    </h1>
    <motion.p className="hero-sub" {...fade(.42)}>
@@ -598,7 +598,7 @@ function Approach({ready}){
   <div className="wrap">
    <div className="approach-intro">
     <SectionHead no="01" note="How we work" ready={ready}
-     title={[['From first call'],['to launch.',true]]}/>
+     title={[['From first call'],['to launch.']]}/>
     <WordsReveal as="p" className="approach-lede" ready={ready} delay={.16}
      text="Five clear steps. You always know what is happening, what comes next and who is doing the work."/>
    </div>
@@ -615,7 +615,7 @@ function Services({ready}){
  return <section className="chapter dark" id="services" data-page-bg="#111110">
   <div className="wrap">
    <SectionHead no="02" note="Eight services, one team" light ready={ready}
-    title={[['Our'],['services',true]]}/>
+    title={[['Our'],['services']]}/>
    <WordsReveal as="p" className="chapter-lede light" data-parallax="16" ready={ready} delay={.15}
     text="We plan, design, build, automate and support digital products. Open a service to learn more."/>
    <div className="acc">
@@ -722,7 +722,7 @@ function Work({ready}){
   <div className="wrap">
    <div className="work-index-head">
     <SectionHead no="03" note="Selected work P.01 to P.10" ready={ready}
-     title={[['Selected'],['work',true]]}/>
+     title={[['Selected'],['work']]}/>
     <div className="work-index-side">
      <WordsReveal as="p" className="work-index-lede" ready={ready} delay={.15}
       text="Real products, shown whole. Open any piece to read the case study and see the screens inside."/>
@@ -998,7 +998,7 @@ function Studio({ready}){
   <div className="wrap">
    <div className="founders-intro">
     <SectionHead no="04" note="Meet the founders" ready={ready}
-     title={[['Meet the'],['founders.',true]]}/>
+     title={[['Meet the'],['founders.']]}/>
     <WordsReveal as="p" className="founders-lede" ready={ready} delay={.16}
      text="No sales team. No handoffs. You talk to the two founders, and the same two people plan, design and build your product."/>
    </div>
@@ -1027,7 +1027,7 @@ function Faq({ready}){
   <div className="wrap faq-layout">
    <div className="faq-intro">
     <SectionHead no="05" note="Common questions" ready={ready}
-     title={[['Questions,'],['answered.',true]]}/>
+     title={[['Questions,'],['answered.']]}/>
     <WordsReveal as="p" className="faq-lede" ready={ready} delay={.16}
      text="Short answers, in simple words. If your question is not here, send us a message and a founder will reply."/>
    </div>
@@ -1070,7 +1070,7 @@ function Contact({ready}){
      <p className="sec-tag"><span>06</span>
       <WordsReveal as="span" text="Start your project" ready={ready} delay={.08}/></p>
      <h2 className="contact-title">
-      <LetterReveal parts={[['Tell us what'],['to build.',true]]}
+      <LetterReveal parts={[['Tell us what'],['to build.']]}
        ready={ready} delay={.05} hover/>
      </h2>
      <WordsReveal as="p" className="contact-lede" ready={ready} delay={.16}
@@ -1209,7 +1209,7 @@ function Footer(){
   <div className="wrap">
    <div className="footer-closing-line">
     <p>Digital agency · Working worldwide</p>
-    <h2>Complex work,<br/><em>made simple.</em></h2>
+    <h2>Complex work,<br/>made simple.</h2>
     <FillButton href="#contact" variant="accent">Start a project <Arrow/></FillButton>
    </div>
    <div className="footer-top">
@@ -1245,7 +1245,7 @@ function Footer(){
     <a href="#top">Back to top <Arrow/></a>
    </div>
   </div>
-  <div className="footer-wordmark" aria-hidden="true">SPARK<span>PAIR</span></div>
+  <div className="footer-wordmark" aria-hidden="true">SPARKPAIR</div>
  </footer>
 }
 
