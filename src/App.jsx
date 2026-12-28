@@ -508,50 +508,48 @@ function TopBar({ready}){
    one short pitch, two clear actions, and a quiet 01-04 service
    index. No product screenshots, tabs or stats competing here;
    work lives in its own section below. */
-/* Hero clean simple studio 28 Dec: one eyebrow, two headline
-   lines, short subcopy, CTA row, product image. Nothing else
-   competing. One subtle reveal: lines rise, image settles. */
+/* Hero studio composition 28 Dec: no micro labels. The
+   headline occupies the full measure with its second line
+   set in from the left; copy and actions sit in opposite
+   columns beneath it, and the product image is offset to
+   the right so the section reads as a composed spread,
+   not the standard eyebrow/title/copy/image stack. */
 function Hero({ready}){
  const fade=delay=>({
-  initial:reduced()?false:{opacity:0,y:16},
+  initial:reduced()?false:{opacity:0,y:18},
   animate:ready?{opacity:1,y:0}:{},
-  transition:{duration:.8,delay,ease:EASE},
+  transition:{duration:.85,delay,ease:EASE},
  })
  const line=delay=>({
   initial:reduced()?false:{y:'108%'},
   animate:ready?{y:'0%'}:{},
-  transition:{duration:.95,delay,ease:EASE},
+  transition:{duration:1,delay,ease:EASE},
  })
- return <section className="hero hero-clean" id="top" data-page-bg="#FAF9F6">
+ return <section className="hero hero-studio" id="top" data-page-bg="#FAF9F6">
   <div className="wrap hero-in">
-   <motion.p className="hero-eyebrow" {...fade(.02)}>
-    <i/>Digital agency · Working worldwide
-   </motion.p>
    <h1 className="hero-title" aria-label="Complex engineering, made simple to use.">
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.12)}>Complex engineering,</motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.24)}>
-     made simple to use.
-    </motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.1)}>Complex engineering,</motion.span></span>
+    <span className="hero-line hero-line-set" aria-hidden="true"><motion.span {...line(.22)}>made simple to use.</motion.span></span>
    </h1>
-   <motion.p className="hero-sub" {...fade(.42)}>
-    We build websites, web apps, mobile apps, online stores and smart
-    business systems. The work behind the screen can be hard. Using it
-    should feel easy.
-   </motion.p>
-   <motion.div className="hero-cta" {...fade(.52)}>
-    <div className="hero-cta-row">
-     <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
-     <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
-    </div>
-    <p className="hero-available"><i/>Available for new projects · Founder reply</p>
-   </motion.div>
+   <div className="hero-spread">
+    <motion.div className="hero-actions" {...fade(.45)}>
+     <div className="hero-cta-row">
+      <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
+      <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
+     </div>
+    </motion.div>
+    <motion.p className="hero-sub" {...fade(.55)}>
+     We build websites, web apps, mobile apps, online stores and smart
+     business systems. The work behind the screen can be hard. Using it
+     should feel easy.
+    </motion.p>
+   </div>
    <motion.figure className="hero-visual"
-    initial={reduced()?false:{opacity:0,y:56}}
-    animate={ready?{opacity:1,y:0}:{opacity:0,y:56}}
+    initial={reduced()?false:{opacity:0,y:64}}
+    animate={ready?{opacity:1,y:0}:{opacity:0,y:64}}
     transition={reduced()?{duration:0}
-     :{delay:.66,type:'spring',stiffness:110,damping:16,mass:1}}>
+     :{delay:.68,type:'spring',stiffness:105,damping:16,mass:1}}>
     <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
-    <figcaption><span>GarmentsOS PRO · Live product built by SparkPair</span><span>Orders · Stock · Accounts</span></figcaption>
    </motion.figure>
   </div>
  </section>

@@ -1797,3 +1797,55 @@ html .topbar.menu-open .pill-menu:focus-visible .dots b{background:#fff}
 .menu-in{padding-top:5.625rem}
 @media(max-width:900px){.menu-in{padding-top:5.5rem}}
 @media(max-width:680px){.menu-in{padding-top:5.25rem}}
+
+/* No micro text rule 28 Dec: small mono labels, kickers,
+   counts and decorative captions read as AI slop, so they
+   are removed site-wide. Labels that carry real meaning
+   (form fields, footer columns, contact rows, categories)
+   stay, set larger in the main font. Loader percent keeps
+   its orange accent, which Hasan liked. */
+.hero-eyebrow,.hero-available,.sec-tag,.loader-line-meta,
+.menu-label,.menu-subnav button span,.work-filters small,
+.case-kicker,.case-code,.case-screen-count,.work-code,
+.work-group,.work-index-n,.work-piece-n,.work-row-n,
+.approach-status,.footer-closing p,.footer-closing-line p,
+.hero-visual figcaption,.hero-visual-head,.hero-visual-foot,
+.dl-tag{display:none!important}
+.loader-count i{color:var(--orange)}
+.stat span,.acc-tags,.work-cat,.work-index-cat,.work-piece-cat,
+.work-row-cat,.approach-n,.approach-outcome>span,.faq-n,
+.case-meta dt,.starter-label,.starter-field>span,
+.footer-col>span,.contact-meta span,.founder-meta>span{
+ font-family:var(--sans);font-size:.95rem;letter-spacing:0;
+ text-transform:none;font-weight:600}
+.clock,.menu-subnav button,.menu-links .menu-back{
+ font-family:var(--sans);font-size:1rem;letter-spacing:0}
+
+/* Hero studio spread: offset second line, actions left and
+   copy right beneath the headline, image set to the right
+   at reduced measure. Deliberately not the generic stack. */
+.hero-studio{padding-top:clamp(9rem,14vh,11rem);
+ padding-bottom:clamp(4.5rem,7vw,6.5rem)}
+.hero-studio .hero-title{margin:0;max-width:none;
+ font-size:clamp(3.6rem,8.4vw,8.2rem);line-height:.98;
+ letter-spacing:-.048em;font-weight:680}
+.hero-studio .hero-line-set{margin-left:clamp(3rem,17vw,17rem)}
+.hero-spread{display:grid;grid-template-columns:1fr 1fr;
+ gap:clamp(2rem,6vw,7rem);align-items:start;
+ margin-top:clamp(3rem,5vw,4.5rem)}
+.hero-studio .hero-cta-row{justify-content:flex-start;gap:1.25rem}
+.hero-studio .hero-sub{margin:0;max-width:31rem;justify-self:end;
+ font-size:1.16rem;line-height:1.65}
+.hero-studio .hero-visual{width:min(84%,72rem);margin-left:auto;
+ margin-top:clamp(3.5rem,6vw,5.5rem)}
+@media(max-width:900px){
+ .hero-studio .hero-line-set{margin-left:clamp(1.5rem,9vw,4rem)}
+ .hero-spread{grid-template-columns:1fr;gap:2rem}
+ .hero-studio .hero-sub{justify-self:start}
+ .hero-studio .hero-visual{width:100%}
+}
+@media(max-width:560px){
+ .hero-studio{padding-top:7.5rem}
+ .hero-studio .hero-title{font-size:clamp(2.7rem,13vw,3.8rem)}
+ .hero-studio .hero-line-set{margin-left:1.25rem}
+}
