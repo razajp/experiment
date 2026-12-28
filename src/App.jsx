@@ -373,8 +373,10 @@ function TopBar({ready}){
  const [hidden,setHidden]=useState(false)
  const [open,setOpen]=useState(false)
  const [closing,setClosing]=useState(false)
+ const [hoverReset,setHoverReset]=useState(false)
  const wasOpenRef=useRef(false)
  const menuBtnRef=useRef(null)
+ const menuBtnHoveredRef=useRef(false)
  const [menuOrigin,setMenuOrigin]=useState(
   {x:'calc(100% - 5.5rem)',y:'2.375rem'})
  const toggleMenu=e=>{
@@ -388,11 +390,20 @@ function TopBar({ready}){
     still-hovered Close pill fill ink against the black panel,
     so the button vanished until the panel finished closing. */
  useEffect(()=>{
-  if(open){wasOpenRef.current=true;setClosing(false);return}
+  if(open){wasOpenRef.current=true;setClosing(false);setHoverReset(false);return}
   if(!wasOpenRef.current)return
   wasOpenRef.current=false
   setClosing(true)
-  const t=setTimeout(()=>setClosing(false),reduced()?200:720)
+  const t=setTimeout(()=>{
+   setClosing(false)
+   /* The cursor is usually still sitting on the pill when the
+      panel finishes closing and the label flips back to Menu.
+      Without this, that same hover instantly becomes the normal
+      ink Menu fill, so the button flashes black and looks stuck
+      hovered. Reset the hover once, smoothly, and only let it
+      hover again after the pointer leaves and comes back. */
+   if(menuBtnHoveredRef.current)setHoverReset(true)
+  },reduced()?200:720)
   return ()=>clearTimeout(t)
  },[open])
  const menuShown=open||closing
@@ -452,7 +463,10 @@ function TopBar({ready}){
     <a className="pill pill-dark liquid" href="#contact" {...liquidProps} onClick={()=>setOpen(false)}>
      <span className="btn-label"><Roll text="Start a project"/><i className="dot"/></span>
     </a>
-    <button ref={menuBtnRef} className={'pill pill-menu liquid'+(menuShown?' open':'')} {...liquidProps} aria-expanded={open}
+    <button ref={menuBtnRef} className={'pill pill-menu liquid'+(menuShown?' open':'')+(hoverReset?' hover-reset':'')} {...liquidProps}
+     onPointerEnter={()=>{menuBtnHoveredRef.current=true}}
+     onPointerLeave={()=>{menuBtnHoveredRef.current=false;setHoverReset(false)}}
+     aria-expanded={open}
      aria-label={open?'Close menu':'Open menu'} onClick={toggleMenu}>
      <Roll key={menuShown?'close':'menu'} text={menuShown?'Close':'Menu'}/><i className="dots"><b/><b/></i>
     </button>

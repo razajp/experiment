@@ -1738,8 +1738,8 @@ h1 em,h2 em,h3 em,.hero-accent,.ltr-word.ltr-em,
 .topbar{z-index:190}
 .topbar .brand img{transition:filter .18s var(--ease)}
 .topbar-nav{transition:opacity .25s var(--ease),visibility 0s}
-.topbar .pill{transition:color .25s cubic-bezier(.4,0,.2,1),
- box-shadow .25s,background-color .18s var(--ease),transform .2s}
+.topbar .pill{transition:color .45s cubic-bezier(.4,0,.2,1),
+ box-shadow .45s,background-color .45s var(--ease),transform .2s}
 html .topbar.menu-open{background:transparent;color:var(--bg);opacity:1}
 .topbar.menu-open::after{opacity:0}
 .topbar.menu-open .brand{opacity:1}
@@ -1767,6 +1767,28 @@ html .topbar.menu-open .pill-menu:focus-visible{color:#fff;
 html .topbar.menu-open .pill-menu .dots b{background:var(--ink);opacity:1}
 html .topbar.menu-open .pill-menu:hover .dots b,
 html .topbar.menu-open .pill-menu:focus-visible .dots b{background:#fff}
+/* After Close finishes, the pointer is normally still on the
+   pill and the label is Menu again. That leftover hover used to
+   flip straight into the normal ink fill, a black flash that
+   looked stuck. Reset it once: fill drains, colours settle back
+   to the resting Menu pill, and hover only returns after the
+   pointer leaves and re-enters. Keyboard focus still fills. */
+html .topbar:not(.menu-open) .pill-menu.hover-reset:hover{
+ color:var(--ink);background:transparent;
+ box-shadow:inset 0 0 0 1px rgba(17,17,16,.28)}
+html .topbar:not(.menu-open) .pill-menu.hover-reset:hover::before{
+ transform:translate(-50%,-50%) scale(0);
+ transition:transform .45s cubic-bezier(.4,0,.2,1),
+  background-color .45s cubic-bezier(.4,0,.2,1)}
+html .topbar:not(.menu-open) .pill-menu.hover-reset:hover .dots b{
+ background:var(--ink);transition:transform .45s var(--ease),
+  border-radius .3s,background-color .45s,width .3s}
+html.bg-dark .topbar:not(.menu-open) .pill-menu.hover-reset:hover{
+ color:var(--bg);box-shadow:inset 0 0 0 1px rgba(250,249,246,.35)}
+html.bg-dark .topbar:not(.menu-open) .pill-menu.hover-reset:hover .dots b{
+ background:var(--bg)}
+html .topbar:not(.menu-open) button.pill-menu.hover-reset:hover .roll-c>span{
+ transform:none}
 /* Panel content starts below the navbar row that now floats
    over it: navbar top gap + pill height + the old breathing
    gap, minus the shell padding the panel sits inside. */
