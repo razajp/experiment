@@ -2011,3 +2011,38 @@ html .topbar.menu-open .pill-menu:focus-visible .dots b{background:#fff}
  .hero-calm .hero-cta-row{margin-top:1.5rem;gap:.75rem}
  .hero-calm .hero-visual{margin-top:2.25rem}
 }
+
+/* Hero size hard cap 28 Dec: screenshot still showed the old
+   8.2vw measure, so this final high-specificity rule wins over
+   every earlier hero pass. The headline can never exceed
+   4.2rem, its column is wide enough for the three explicit
+   lines, and copy plus both actions sit in the first viewport. */
+.hero.hero-premium.hero-calm{padding-top:clamp(7rem,10vh,8.5rem)}
+.hero.hero-premium.hero-calm .hero-premium-grid{
+ grid-template-columns:minmax(0,1.65fr) minmax(22rem,.85fr);
+ gap:clamp(2.5rem,5vw,5rem);align-items:center}
+.hero.hero-premium.hero-calm .hero-title{
+ font-size:clamp(2.9rem,3.6vw,4.2rem);line-height:1.04;
+ letter-spacing:-.04em;max-width:46rem}
+.hero.hero-premium.hero-calm .hero-line{display:block;overflow:hidden}
+.hero.hero-premium.hero-calm .hero-line>span{
+ display:block;white-space:nowrap}
+.hero.hero-premium.hero-calm .hero-line:last-child{margin-left:0}
+.hero.hero-premium.hero-calm .hero-sub{
+ max-width:27rem;font-size:1.05rem;line-height:1.62}
+.hero.hero-premium.hero-calm .hero-cta-row{
+ margin-top:1.6rem;justify-content:flex-start;gap:.9rem}
+.hero.hero-premium.hero-calm .hero-visual{
+ margin-top:clamp(2.5rem,4vw,3.5rem)}
+@media(max-width:900px){
+ .hero.hero-premium.hero-calm{padding-top:7rem}
+ .hero.hero-premium.hero-calm .hero-premium-grid{
+  grid-template-columns:1fr;gap:1.75rem}
+ .hero.hero-premium.hero-calm .hero-title{
+  font-size:clamp(2.65rem,8vw,3.7rem)}
+}
+@media(max-width:560px){
+ .hero.hero-premium.hero-calm{padding-top:6.5rem}
+ .hero.hero-premium.hero-calm .hero-title{
+  font-size:clamp(2.25rem,10.5vw,3rem);line-height:1.06}
+}
