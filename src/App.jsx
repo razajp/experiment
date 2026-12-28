@@ -2,7 +2,7 @@ import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
-import {motion,AnimatePresence,useMotionValue,useSpring,useInView,animate} from 'framer-motion'
+import {motion,AnimatePresence,useMotionValue,useSpring,useTransform,useInView,animate} from 'framer-motion'
 import {services,projects,team} from './data.js'
 import {FillButton,Arrow,reduced,liquidProps} from './components/widgets.jsx'
 
@@ -513,6 +513,16 @@ function TopBar({ready}){
    copy and actions sit in a quiet right rail aligned to its
    base, and the product image follows at a reduced measure. */
 function Hero({ready}){
+ const tiltX=useMotionValue(0),tiltY=useMotionValue(0)
+ const rotateX=useSpring(useTransform(tiltY,[-.5,.5],[2.2,-2.2]),{stiffness:120,damping:18,mass:.6})
+ const rotateY=useSpring(useTransform(tiltX,[-.5,.5],[-2.6,2.6]),{stiffness:120,damping:18,mass:.6})
+ const onTilt=e=>{
+  if(reduced()||e.pointerType!=='mouse')return
+  const r=e.currentTarget.getBoundingClientRect()
+  tiltX.set((e.clientX-r.left)/r.width-.5)
+  tiltY.set((e.clientY-r.top)/r.height-.5)
+ }
+ const offTilt=()=>{tiltX.set(0);tiltY.set(0)}
  const fade=delay=>({
   initial:reduced()?false:{opacity:0,y:18},
   animate:ready?{opacity:1,y:0}:{},
@@ -523,7 +533,7 @@ function Hero({ready}){
   animate:ready?{y:'0%'}:{},
   transition:{duration:1,delay,ease:EASE},
  })
- return <section className="hero hero-premium hero-ink" id="top" data-page-bg="#111110">
+ return <section className="hero hero-premium hero-calm" id="top" data-page-bg="#FAF9F6">
   <div className="wrap hero-in">
    <div className="hero-premium-grid">
     <h1 className="hero-title" aria-label="We build digital products people enjoy using.">
@@ -548,7 +558,10 @@ function Hero({ready}){
     animate={ready?{opacity:1,y:0}:{opacity:0,y:64}}
     transition={reduced()?{duration:0}
      :{delay:.72,type:'spring',stiffness:105,damping:16,mass:1}}>
-    <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
+    <motion.div className="hero-tilt" onPointerMove={onTilt} onPointerLeave={offTilt}
+     style={{rotateX,rotateY,transformPerspective:1400}}>
+     <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
+    </motion.div>
    </motion.figure>
   </div>
  </section>
