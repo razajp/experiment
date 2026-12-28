@@ -273,7 +273,6 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  font-weight:600;justify-self:end;width:min(20rem,100%)}
 .menu-tag{font-size:1.25rem;font-weight:650;letter-spacing:-.02em;line-height:1.3;
  margin-bottom:1rem}
-.menu-tag em{font-style:normal;color:var(--orange)}
 .menu-meta a:hover{color:var(--orange)}
 .menu-meta span{color:rgba(250,249,246,.55)}
 
@@ -341,7 +340,6 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .sec-tag{display:flex;align-items:baseline;gap:1.2rem;font-family:var(--mono);
  font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--grey)}
 .sec-tag span{color:var(--orange);font-size:.85rem;letter-spacing:.1em}
-.sec-tag em{font-style:normal}
 .sec-tag.light{color:rgba(250,249,246,.55)}
 .sec-head h2{font-size:clamp(2.7rem,6vw,5.4rem);margin-top:1.1rem;
  overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
@@ -354,7 +352,6 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .manifesto-text{margin-top:2rem;font-size:clamp(1.7rem,3.6vw,3.1rem);font-weight:600;
  letter-spacing:-.025em;line-height:1.22;max-width:62rem}
 .m-word{opacity:.13}
-.m-word.hot{color:var(--orange);font-family:var(--sans);font-style:italic;font-weight:300}
 @media(prefers-reduced-motion:reduce){
  .loader-veil{display:none}.m-word{opacity:1}}
 
@@ -596,7 +593,6 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
 .footer-brand img{height:2.5rem;width:auto}
 .footer-brand p{font-size:1.35rem;font-weight:650;letter-spacing:-.02em;
  line-height:1.3;max-width:22rem;margin-top:1.6rem}
-.footer-brand p em{font-style:italic;font-weight:300;color:var(--orange)}
 .footer-brand>span{display:block;color:var(--grey);margin-top:.8rem}
 .footer-col{display:grid;align-content:start;gap:.75rem}
 .footer-col>span{font-family:var(--mono);font-size:.66rem;letter-spacing:.22em;
@@ -1700,3 +1696,14 @@ html,body{transition:none}
  .footer-studio .footer-top{grid-template-columns:1fr 1fr;gap:2.4rem 1.4rem}
  .footer-studio .footer-wordmark{font-size:12.4vw}
 }
+
+/* Paragraph rule 28 Dec: one paragraph, one font, one
+   colour, no mixing inside it. Manifesto hot words and the
+   menu tag accent are gone; section tags and contact rows
+   no longer split into an orange/mono label plus a second
+   font and colour for the value. Headings keep their
+   italic accent, paragraphs do not. */
+.sec-tag span{color:inherit;font-size:inherit;letter-spacing:inherit}
+.contact-meta span,.contact-light .contact-meta span,
+.contact-meta .clock{font-family:inherit;font-weight:inherit;color:inherit}
+.contact-meta .clock{font-size:inherit;letter-spacing:inherit}

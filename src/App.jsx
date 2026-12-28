@@ -367,7 +367,7 @@ function Menu({open,setOpen,origin,onOrigin}){
     </motion.nav>}
    </AnimatePresence>
    <motion.aside className="menu-meta" initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{delay:reduced()?0:.62,duration:.55,ease:EASE}}>
-    <p className="menu-tag">Hard work behind the screen, <em>easy for users.</em></p>
+    <p className="menu-tag">Hard work behind the screen, easy for users.</p>
     <a href="mailto:hello@sparkpair.dev">hello@sparkpair.dev</a>
     <a href="tel:+923165825495">+92 316 5825495</a>
     <span>Working worldwide</span>
@@ -510,13 +510,12 @@ function Hero({ready}){
 
 function Manifesto({ready}){
  const text='A simple product still needs strong work behind it. We handle the data, steps, connections and automation, so your users get one clear and modern experience.'
- const hot=new Set(['simple','experience'])
  return <section className="manifesto" data-page-bg="#FFFFFF">
   <div className="wrap">
-   <p className="sec-tag"><span>00</span><WordsReveal as="em" text="Our approach" ready={ready} delay={.08}/></p>
+   <p className="sec-tag"><span>00</span><WordsReveal as="span" text="Our approach" ready={ready} delay={.08}/></p>
    <p className="manifesto-text" data-parallax="20" aria-label={text}>
     {text.split(' ').map((w,i)=><span key={i} aria-hidden="true"
-      className={'m-word'+(hot.has(w.replace(/[^a-z]/gi,''))?' hot':'')}>{w} </span>)}
+      className="m-word">{w} </span>)}
    </p>
    <Stats ready={ready}/>
   </div>
@@ -549,7 +548,7 @@ function Marquee({ready}){
 function SectionHead({no,title,note,light,ready}){
  return <div className={'sec-head'+(light?' light':'')}>
   <p className="sec-tag"><span>{no}</span>
-   {note&&<WordsReveal as="em" text={note} ready={ready} delay={.08}/>}</p>
+   {note&&<WordsReveal as="span" text={note} ready={ready} delay={.08}/>}</p>
   <h2><LetterReveal parts={title} ready={ready} delay={.05} hover/></h2>
  </div>
 }
@@ -1069,7 +1068,7 @@ function Contact({ready}){
    <div className="contact-panel">
     <div className="contact-copy">
      <p className="sec-tag"><span>06</span>
-      <WordsReveal as="em" text="Start your project" ready={ready} delay={.08}/></p>
+      <WordsReveal as="span" text="Start your project" ready={ready} delay={.08}/></p>
      <h2 className="contact-title">
       <LetterReveal parts={[['Tell us what'],['to build.',true]]}
        ready={ready} delay={.05} hover/>
