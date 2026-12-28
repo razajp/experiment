@@ -372,6 +372,8 @@ function TopBar({ready}){
  const [scrolled,setScrolled]=useState(false)
  const [hidden,setHidden]=useState(false)
  const [open,setOpen]=useState(false)
+ const [closing,setClosing]=useState(false)
+ const wasOpenRef=useRef(false)
  const menuBtnRef=useRef(null)
  const [menuOrigin,setMenuOrigin]=useState(
   {x:'calc(100% - 5.5rem)',y:'2.375rem'})
@@ -380,6 +382,20 @@ function TopBar({ready}){
   if(o)setMenuOrigin(o)
   setOpen(!open)
  }
+ /* The black panel needs .72s to shrink away after Close is
+    clicked. Keep the navbar in its paper-on-black menu state
+    for that whole exit; dropping it at click time made the
+    still-hovered Close pill fill ink against the black panel,
+    so the button vanished until the panel finished closing. */
+ useEffect(()=>{
+  if(open){wasOpenRef.current=true;setClosing(false);return}
+  if(!wasOpenRef.current)return
+  wasOpenRef.current=false
+  setClosing(true)
+  const t=setTimeout(()=>setClosing(false),reduced()?200:720)
+  return ()=>clearTimeout(t)
+ },[open])
+ const menuShown=open||closing
  const [active,setActive]=useState('')
  useEffect(()=>{
   /* Hide on a small scroll down, show on a small scroll up.
@@ -401,7 +417,7 @@ function TopBar({ready}){
   update();addEventListener('scroll',f,{passive:true})
   return ()=>{removeEventListener('scroll',f);cancelAnimationFrame(raf)}
  },[])
- useEffect(()=>{if(open)setHidden(false)},[open])
+ useEffect(()=>{if(menuShown)setHidden(false)},[menuShown])
  useEffect(()=>{
   const ids=['services','work','studio','contact']
   const io=new IntersectionObserver(es=>{
@@ -416,11 +432,11 @@ function TopBar({ready}){
   if(window.__sparkLenis){open?window.__sparkLenis.stop():window.__sparkLenis.start()}
  },[open])
  return <>
-  <motion.header className={'topbar'+(scrolled&&!open?' scrolled':'')+(open?' menu-open':'')+(hidden&&!open?' nav-hidden':'')}
-   aria-hidden={hidden&&!open||undefined}
+  <motion.header className={'topbar'+(scrolled&&!menuShown?' scrolled':'')+(menuShown?' menu-open':'')+(closing?' menu-closing':'')+(hidden&&!menuShown?' nav-hidden':'')}
+   aria-hidden={hidden&&!menuShown||undefined}
    initial={reduced()?false:{y:-28,opacity:0}}
-   animate={ready?{y:hidden&&!open?'-130%':0,opacity:hidden&&!open?0:1}:{}}
-   transition={hidden&&!open
+   animate={ready?{y:hidden&&!menuShown?'-130%':0,opacity:hidden&&!menuShown?0:1}:{}}
+   transition={hidden&&!menuShown
     ?{duration:reduced()?0:.42,ease:EASE}
     :{delay:ready&&scrollY<90?.05:0,duration:reduced()?0:.48,ease:EASE}}>
    <a href="#top" className="brand" aria-label="SparkPair home" onClick={()=>setOpen(false)}>
@@ -436,9 +452,9 @@ function TopBar({ready}){
     <a className="pill pill-dark liquid" href="#contact" {...liquidProps} onClick={()=>setOpen(false)}>
      <span className="btn-label"><Roll text="Start a project"/><i className="dot"/></span>
     </a>
-    <button ref={menuBtnRef} className={'pill pill-menu liquid'+(open?' open':'')} {...liquidProps} aria-expanded={open}
+    <button ref={menuBtnRef} className={'pill pill-menu liquid'+(menuShown?' open':'')} {...liquidProps} aria-expanded={open}
      aria-label={open?'Close menu':'Open menu'} onClick={toggleMenu}>
-     <Roll key={open?'close':'menu'} text={open?'Close':'Menu'}/><i className="dots"><b/><b/></i>
+     <Roll key={menuShown?'close':'menu'} text={menuShown?'Close':'Menu'}/><i className="dots"><b/><b/></i>
     </button>
    </div>
   </motion.header>
