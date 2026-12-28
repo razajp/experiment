@@ -379,6 +379,7 @@ function Menu({open,setOpen,origin,onOrigin}){
 }
 function TopBar({ready}){
  const [scrolled,setScrolled]=useState(false)
+ const [hidden,setHidden]=useState(false)
  const [open,setOpen]=useState(false)
  const [menuOrigin,setMenuOrigin]=useState(
   {x:'calc(100% - 5.5rem)',y:'2.375rem'})
@@ -389,10 +390,26 @@ function TopBar({ready}){
  }
  const [active,setActive]=useState('')
  useEffect(()=>{
-  const f=()=>setScrolled(scrollY>40)
-  f();addEventListener('scroll',f,{passive:true})
-  return ()=>removeEventListener('scroll',f)
+  /* Hide on a small scroll down, show on a small scroll up.
+     Direction is accumulated over a few px so trackpad jitter
+     never flickers it, and the top of the page always shows it. */
+  let last=scrollY,acc=0,raf=0
+  const update=()=>{
+   raf=0
+   const y=Math.max(0,scrollY),d=y-last
+   last=y
+   setScrolled(y>40)
+   if(y<90){acc=0;setHidden(false);return}
+   if(Math.sign(d)!==Math.sign(acc))acc=0
+   acc+=d
+   if(acc>14){setHidden(true);acc=0}
+   else if(acc<-10){setHidden(false);acc=0}
+  }
+  const f=()=>{if(!raf)raf=requestAnimationFrame(update)}
+  update();addEventListener('scroll',f,{passive:true})
+  return ()=>{removeEventListener('scroll',f);cancelAnimationFrame(raf)}
  },[])
+ useEffect(()=>{if(open)setHidden(false)},[open])
  useEffect(()=>{
   const ids=['services','work','studio','contact']
   const io=new IntersectionObserver(es=>{
@@ -407,10 +424,13 @@ function TopBar({ready}){
   if(window.__sparkLenis){open?window.__sparkLenis.stop():window.__sparkLenis.start()}
  },[open])
  return <>
-  <motion.header className={'topbar'+(scrolled&&!open?' scrolled':'')+(open?' menu-open':'')}
+  <motion.header className={'topbar'+(scrolled&&!open?' scrolled':'')+(open?' menu-open':'')+(hidden&&!open?' nav-hidden':'')}
+   aria-hidden={hidden&&!open||undefined}
    initial={reduced()?false:{y:-28,opacity:0}}
-   animate={ready?{y:0,opacity:1}:{}}
-   transition={{delay:.05,duration:.8,ease:EASE}}>
+   animate={ready?{y:hidden&&!open?'-130%':0,opacity:hidden&&!open?0:1}:{}}
+   transition={hidden&&!open
+    ?{duration:reduced()?0:.42,ease:EASE}
+    :{delay:ready&&scrollY<90?.05:0,duration:reduced()?0:.48,ease:EASE}}>
    <a href="#top" className="brand" aria-label="SparkPair home" onClick={()=>setOpen(false)}>
     <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair logo"/>
    </a>
@@ -1377,14 +1397,21 @@ export default function App(){
   const els=[...document.querySelectorAll('[data-page-bg]')]
   if(!els.length)return
   const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))
-  const stops=els.map(el=>({el,rgb:hex(el.dataset.pageBg)}))
+  const stops=els.map(el=>({el,rgb:hex(el.dataset.pageBg),top:0}))
   const rootEl=document.documentElement
+  let raf=0,lastKey=''
+  const measure=()=>{stops.forEach(st=>{
+   st.top=st.el.getBoundingClientRect().top+scrollY})}
   const apply=()=>{
-   const mid=scrollY+innerHeight*.5
-   const zone=reduced()?0:innerHeight*.22
+   raf=0
+   /* Short mixing zone, cached section tops and one rAF per
+      scroll burst: the colour answers the scroll at once
+      instead of trailing behind it in a long slow blend. */
+   const mid=scrollY+innerHeight*.55
+   const zone=reduced()?0:innerHeight*.085
    let rgb=stops[0].rgb
    for(let i=1;i<stops.length;i++){
-    const top=stops[i].el.getBoundingClientRect().top+scrollY
+    const top=stops[i].top
     if(mid<top-zone)break
     if(mid>=top+zone){rgb=stops[i].rgb;continue}
     const t=zone?(mid-(top-zone))/(zone*2):1
@@ -1392,17 +1419,26 @@ export default function App(){
     rgb=a.map((v,j)=>Math.round(v+(b[j]-v)*t))
     break
    }
-   rootEl.style.setProperty('--page-bg',`rgb(${rgb.join(',')})`)
+   const key=rgb.join(',')
+   if(key===lastKey)return
+   lastKey=key
+   rootEl.style.setProperty('--page-bg',`rgb(${key})`)
    const lum=(rgb[0]*.299+rgb[1]*.587+rgb[2]*.114)/255
    rootEl.classList.toggle('bg-dark',lum<.42)
   }
-  apply()
-  const st=ScrollTrigger.create({start:0,end:'max',
-   onUpdate:apply,onRefresh:apply})
-  addEventListener('resize',apply)
-  const refresh=setTimeout(()=>{ScrollTrigger.refresh();apply()},700)
+  const queue=()=>{if(!raf)raf=requestAnimationFrame(apply)}
+  const remeasure=()=>{measure();queue()}
+  measure();apply()
+  addEventListener('scroll',queue,{passive:true})
+  addEventListener('resize',remeasure)
+  const ro='ResizeObserver' in window
+   ?new ResizeObserver(remeasure):null
+  if(ro)els.forEach(el=>ro.observe(el))
+  const refresh=setTimeout(remeasure,700)
   return ()=>{
-   st.kill();removeEventListener('resize',apply);clearTimeout(refresh)
+   removeEventListener('scroll',queue)
+   removeEventListener('resize',remeasure)
+   ro?.disconnect();cancelAnimationFrame(raf);clearTimeout(refresh)
    rootEl.style.removeProperty('--page-bg')
    rootEl.classList.remove('bg-dark')
   }

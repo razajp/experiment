@@ -1243,3 +1243,53 @@ html.bg-dark .topbar.menu-open .pill-menu{background:var(--ink);color:var(--bg)}
    keep their size and stay non-magnetic so positions never move. */
 .btn{height:3.5rem;padding:0 2rem;font-size:1rem;font-weight:700;box-shadow:none}
 @media(max-width:700px){.btn{height:3.25rem;padding:0 1.5rem}}
+
+/* Screenshot fixes 28 Dec: button label alignment, visible
+   ghost button, FAQ row grid, navbar hide state, instant
+   page-colour response. */
+/* The old founders-close link style (underline, orange hover)
+   was landing on the new pill button and dragging its label
+   look down. The pill keeps its own system, label centred. */
+.btn-label{line-height:1;align-items:center}
+.btn .roll{margin-block:0}
+.btn svg{flex:none;display:block}
+.founders-close .btn{text-decoration:none;color:#fff;flex:none}
+.founders-close .btn:hover,.founders-close .btn:focus-visible{
+ color:#fff;text-decoration:none}
+/* Ghost button was invisible: the later .btn{box-shadow:none}
+   wiped its inset hairline. Real border plus white fill now,
+   clearly readable on paper, fills ink on hover. */
+.btn-ghost{background:#fff;border:1.5px solid rgba(17,17,16,.55);
+ box-shadow:none;color:var(--ink)}
+.btn-ghost:hover,.btn-ghost:focus-visible{border-color:var(--ink);
+ color:var(--bg);box-shadow:none}
+/* FAQ head had no grid at all, so number and plus fell to the
+   button's centred inline flow. One clean row: number left,
+   question next, plus in a circle at the right edge. */
+.faq-head{display:grid;width:100%;text-align:left;align-items:center;
+ grid-template-columns:3.2rem minmax(0,1fr) 2.9rem;gap:1.2rem;
+ padding:1.5rem 1.6rem;cursor:pointer}
+.faq-n{font-family:var(--mono);font-size:.8rem;font-weight:500;
+ letter-spacing:.14em;color:var(--orange);text-align:left}
+.faq-head h3{font-size:clamp(1.08rem,1.6vw,1.3rem);font-weight:700;
+ letter-spacing:-.02em;line-height:1.3;text-align:left}
+.faq-plus{display:grid;place-items:center;justify-self:end;
+ width:2.9rem;height:2.9rem;border-radius:50%;flex:none;
+ border:1px solid var(--line);background:var(--bg);
+ font-size:1.35rem;font-weight:400;line-height:1;
+ transition:transform .45s var(--ease),background .3s,color .3s,border-color .3s}
+.faq-item.on .faq-plus{transform:rotate(45deg)}
+.faq-body p{padding:0 1.6rem 1.7rem calc(1.6rem + 3.2rem + 1.2rem)}
+@media(max-width:680px){
+ .faq-head{grid-template-columns:2.4rem minmax(0,1fr) 2.6rem;
+  gap:.8rem;padding:1.25rem 1.2rem}
+ .faq-plus{width:2.6rem;height:2.6rem}
+ .faq-body p{padding:0 1.2rem 1.5rem calc(1.2rem + 2.4rem + .8rem)}
+}
+/* Navbar hide/show is transform only (Framer), clicks pass
+   through while hidden, and its background follows the page
+   colour instantly instead of trailing it. */
+.topbar{transition:color .25s var(--ease);will-change:transform}
+.topbar.nav-hidden{pointer-events:none}
+.topbar.scrolled{background:var(--page-bg,var(--bg))}
+html,body{transition:none}
