@@ -482,31 +482,34 @@ function Hero({ready}){
   transition:{duration:.9,delay,ease:EASE},
  })
  const line=delay=>({
-  initial:reduced()?false:{y:'114%',rotate:1.6},
-  animate:ready?{y:'0%',rotate:0}:{},
+  initial:reduced()?false:{y:'112%',rotate:1.2,skewY:2},
+  animate:ready?{y:'0%',rotate:0,skewY:0}:{},
   transition:{duration:1.05,delay,ease:EASE},
  })
  return <section className="hero" id="top" data-page-bg="#FAF9F6" onPointerMove={onMove}
   onPointerLeave={()=>{mx.set(0);my.set(0)}}>
   <div className="wrap hero-in">
-   <motion.p className="hero-eyebrow" {...fade(.05)}>
-    <i/>Digital agency · Working worldwide
-   </motion.p>
+   <div className="hero-top">
+    <motion.p className="hero-eyebrow" {...fade(.02)}>
+     <i/>Digital agency
+    </motion.p>
+    <motion.p className="hero-available" {...fade(.1)}><i/>Available for new projects</motion.p>
+   </div>
    <motion.h1 className="hero-title" style={{x:hx,y:hy}}
     aria-label="Complex engineering, made simple to use.">
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.16)}>Complex engineering,</motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.28)}>made <span className="hero-accent">simple</span></motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.4)}>to use.</motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.14)}>Complex</motion.span></span>
+    <span className="hero-line hero-line-indent" aria-hidden="true"><motion.span {...line(.26)}>engineering, made</motion.span></span>
+    <span className="hero-line hero-line-end" aria-hidden="true"><motion.span {...line(.38)}><span className="hero-accent">simple</span> to use.</motion.span></span>
    </motion.h1>
    <div className="hero-row">
-    <WordsReveal as="p" className="hero-sub" ready={ready} delay={.55}
-     text="SparkPair is a digital agency. We build websites, web apps, mobile apps, online stores and smart business systems. The work behind the screen can be hard. Using it should feel easy."/>
-    <motion.div className="hero-cta" {...fade(.68)}>
+    <WordsReveal as="p" className="hero-sub" ready={ready} delay={.52}
+     text="We build websites, web apps, mobile apps, online stores and smart business systems. The work behind the screen can be hard. Using it should feel easy."/>
+    <motion.div className="hero-cta" {...fade(.64)}>
      <div className="hero-cta-row">
       <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
       <FillButton href="#services" variant="ghost" magnetic>Explore services</FillButton>
      </div>
-     <p className="hero-available"><i/>Available for new projects</p>
+     <p className="hero-cta-note">Working worldwide · Founder reply</p>
     </motion.div>
    </div>
    <motion.figure className="hero-visual"
