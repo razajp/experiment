@@ -258,11 +258,16 @@ function menuOriginFrom(el){
  return {x:(r.left+r.width/2-pad)+'px',
   y:(r.top+r.height/2-pad)+'px'}
 }
-function Menu({open,setOpen,origin,onOrigin}){
+/* No duplicate top row inside the panel: the navbar itself
+   sits above the menu (z-index) and its own logo, Start pill
+   and Menu/Close pill stay exactly where they always are.
+   Opening only restyles those same elements for the black
+   panel, so nothing jumps and there is one logo, one pair of
+   buttons. The ellipse origin is that same navbar pill. */
+function Menu({open,setOpen,origin,onOrigin,menuBtnRef}){
  const [view,setView]=useState('main')
- const closeRef=useRef(null)
  const closeMenu=el=>{
-  const o=menuOriginFrom(el||closeRef.current)
+  const o=menuOriginFrom(el||menuBtnRef?.current)
   if(o)onOrigin(o)
   setOpen(false)
  }
@@ -277,7 +282,7 @@ function Menu({open,setOpen,origin,onOrigin}){
     into the button wherever it now sits. */
  useEffect(()=>{
   if(!open)return
-  const f=()=>{const o=menuOriginFrom(closeRef.current);if(o)onOrigin(o)}
+  const f=()=>{const o=menuOriginFrom(menuBtnRef?.current);if(o)onOrigin(o)}
   addEventListener('resize',f)
   return ()=>removeEventListener('resize',f)
  },[open])
@@ -327,20 +332,6 @@ function Menu({open,setOpen,origin,onOrigin}){
     :{clipPath:'ellipse(0% 0% at var(--menu-origin-x) var(--menu-origin-y))'}}
    transition={{duration:menuDur,ease:menuEase}}
    onClick={e=>e.stopPropagation()}>
-  <div className="menu-top">
-   <button className="brand menu-brand" aria-label="SparkPair home" onClick={()=>go('#top')}>
-    <img src={`${import.meta.env.BASE_URL}images/spark-pair6.png`} alt="SparkPair logo"/>
-   </button>
-   <div className="menu-top-actions">
-    <button className="pill btn-light liquid" {...liquidProps} onClick={()=>go('#contact')}>
-     <span className="btn-label"><Roll text="Start a project"/><i className="dot"/></span>
-    </button>
-    <button ref={closeRef} className="pill pill-menu open liquid" {...liquidProps}
-     aria-label="Close menu" onClick={e=>closeMenu(e.currentTarget)}>
-     <Roll text="Close"/><i className="dots"><b/><b/></i>
-    </button>
-   </div>
-  </div>
   <div className="menu-in">
    <motion.p className="menu-label" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:reduced()?0:.38,duration:.4,ease:EASE}}>{view==='main'?'Navigation':view==='services'?'Services 01 to 08':'Work P.01 to P.10'}</motion.p>
    <AnimatePresence mode="wait">
@@ -381,6 +372,7 @@ function TopBar({ready}){
  const [scrolled,setScrolled]=useState(false)
  const [hidden,setHidden]=useState(false)
  const [open,setOpen]=useState(false)
+ const menuBtnRef=useRef(null)
  const [menuOrigin,setMenuOrigin]=useState(
   {x:'calc(100% - 5.5rem)',y:'2.375rem'})
  const toggleMenu=e=>{
@@ -444,13 +436,13 @@ function TopBar({ready}){
     <a className="pill pill-dark liquid" href="#contact" {...liquidProps} onClick={()=>setOpen(false)}>
      <span className="btn-label"><Roll text="Start a project"/><i className="dot"/></span>
     </a>
-    <button className={'pill pill-menu liquid'+(open?' open':'')} {...liquidProps} aria-expanded={open}
+    <button ref={menuBtnRef} className={'pill pill-menu liquid'+(open?' open':'')} {...liquidProps} aria-expanded={open}
      aria-label={open?'Close menu':'Open menu'} onClick={toggleMenu}>
      <Roll key={open?'close':'menu'} text={open?'Close':'Menu'}/><i className="dots"><b/><b/></i>
     </button>
    </div>
   </motion.header>
-  <Menu open={open} setOpen={setOpen}
+  <Menu open={open} setOpen={setOpen} menuBtnRef={menuBtnRef}
    origin={menuOrigin} onOrigin={setMenuOrigin}/>
  </>
 }

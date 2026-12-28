@@ -212,23 +212,6 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
  border-radius:1.75rem;box-shadow:0 2rem 5rem rgba(17,17,16,.35);
  transform-origin:var(--menu-origin-x,100%) var(--menu-origin-y,0);
  display:flex;flex-direction:column}
-/* modal top row keeps the navbar x positions, with a clear
-   gap below the black box top edge so the logo and buttons
-   never look stuck to it */
-.menu-top{margin-inline:calc(var(--gutter) - .875rem);
- display:flex;align-items:center;justify-content:space-between;
- gap:1rem;height:2.75rem;margin-top:1rem;padding:0}
-.menu-brand img{filter:invert(1) hue-rotate(180deg)}
-.menu-top-actions{display:flex;align-items:center;gap:.5rem}
-.menu-top .btn-light .dot{width:7px;height:7px;border-radius:50%;
- background:var(--orange);flex:none;transition:background .3s}
-.menu-top .btn-light:hover .dot{background:#fff}
-.menu-top .pill-menu{background:var(--bg);color:var(--ink);
- box-shadow:inset 0 0 0 1px var(--bg);--fill:var(--orange)}
-.menu-top .pill-menu:hover,.menu-top .pill-menu:focus-visible{color:#fff;
- box-shadow:inset 0 0 0 1px var(--orange)}
-.menu-top .pill-menu .dots b{background:var(--ink)}
-.menu-top .pill-menu:hover .dots b{background:#fff}
 /* Menu content uses the navbar grid, not the full black box:
    links start on the logo edge, meta ends on the buttons edge. */
 .menu-in{margin-inline:calc(var(--gutter) - .875rem);flex:1;padding:1.875rem 0 2.5rem;
@@ -630,7 +613,6 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .approach-outcome{padding-top:.2rem}
  .menu-shell{padding:.75rem}
  .menu{border-radius:1.5rem}
- .menu-top{margin-inline:calc(var(--gutter) - .75rem);margin-top:.875rem}
  .menu-in{grid-template-columns:1fr;grid-template-areas:"label" "links" "meta";
   margin-inline:calc(var(--gutter) - .75rem);
   padding:1.625rem 0 1.5rem;row-gap:1.75rem}
@@ -655,7 +637,6 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  .topbar{padding:1.625rem var(--gutter);gap:1rem}
  .brand img{height:2.25rem}
  .pill-dark{display:none}
- .menu-top .btn-light{display:none}
  .acc-head{grid-template-columns:2.4rem 1fr auto;gap:.9rem}
  .acc-body>*{margin-left:.6rem}
  .founders-list{margin-top:2.6rem}
@@ -1744,3 +1725,48 @@ h1 em,h2 em,h3 em,.hero-accent,.ltr-word.ltr-em,
 .footer-meta a{color:inherit;font-weight:inherit}
 .contact-meta span,.contact-light .contact-meta span{
  font-size:inherit;letter-spacing:inherit;text-transform:none}
+
+
+/* Menu uses the navbar itself 28 Dec: no duplicate logo or
+   buttons inside the panel. The navbar sits above the menu
+   shell, so its logo, Start pill and Menu/Close pill never
+   move; opening only restyles those same elements for the
+   black panel. Colour changes are delayed a touch so the
+   ellipse reaches the logo before it inverts, and revert
+   sooner on close as the panel shrinks back to the pill.
+   Centre nav links fade out, grid positions stay put. */
+.topbar{z-index:190}
+.topbar .brand img{transition:filter .35s var(--ease) .18s}
+.topbar-nav{transition:opacity .25s var(--ease),visibility 0s}
+.topbar .pill{transition:color .5s cubic-bezier(.4,0,.2,1),
+ box-shadow .5s,background-color .35s var(--ease) .18s,transform .2s}
+html .topbar.menu-open{background:transparent;color:var(--bg)}
+.topbar.menu-open::after{opacity:0}
+.topbar.menu-open .brand img{filter:invert(1) hue-rotate(180deg);
+ transition-delay:.3s}
+.topbar.menu-open .topbar-nav{opacity:0;visibility:hidden;
+ pointer-events:none;transition:opacity .25s var(--ease),visibility 0s .25s}
+html .topbar.menu-open .pill{transition:color .35s var(--ease) .3s,
+ box-shadow .35s var(--ease) .3s,background-color .35s var(--ease) .3s,
+ transform .2s}
+html .topbar.menu-open .pill:hover,
+html .topbar.menu-open .pill:focus-visible{transition-delay:0s}
+html .topbar.menu-open .pill-dark{background:var(--bg);color:var(--ink);
+ --fill:var(--orange)}
+html .topbar.menu-open .pill-dark:hover,
+html .topbar.menu-open .pill-dark:focus-visible{color:#fff}
+html .topbar.menu-open .pill-dark .dot{background:var(--orange)}
+html .topbar.menu-open .pill-dark:hover .dot{background:#fff}
+html .topbar.menu-open .pill-menu{background:var(--bg);color:var(--ink);
+ box-shadow:inset 0 0 0 1px var(--bg);--fill:var(--orange)}
+html .topbar.menu-open .pill-menu:hover,
+html .topbar.menu-open .pill-menu:focus-visible{color:#fff;
+ box-shadow:inset 0 0 0 1px var(--orange)}
+html .topbar.menu-open .pill-menu .dots b{background:var(--ink)}
+html .topbar.menu-open .pill-menu:hover .dots b{background:#fff}
+/* Panel content starts below the navbar row that now floats
+   over it: navbar top gap + pill height + the old breathing
+   gap, minus the shell padding the panel sits inside. */
+.menu-in{padding-top:5.625rem}
+@media(max-width:900px){.menu-in{padding-top:5.5rem}}
+@media(max-width:680px){.menu-in{padding-top:5.25rem}}
