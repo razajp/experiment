@@ -465,105 +465,150 @@ const heroServices=[
  ['03','Ecommerce'],
  ['04','AI & Automation'],
 ]
-/* Subtle GLSL light field behind the hero text only.
-   Not a disc, not a blob: a very low opacity warm wash with
-   fine grain and faint contour lines that drift toward the
-   pointer. Lazy: starts on idle after first paint, pauses
-   offscreen, DPR capped, off with reduced motion, and the
-   alpha fades out inside the shader so there is no hard edge. */
-function HeroShader(){
+/* Hero playground 28 Dec: playful but contained. A dot field
+   warps away from the pointer, headline words lean away and
+   spring back, service chips float and dodge the cursor, and
+   clicking empty hero space pops a small spark burst. All of
+   it lives inside the hero only, no cursor follower or trail
+   follows the user down the page. Reduced motion: static. */
+function HeroPlay(){
  const ref=useRef(null)
  useEffect(()=>{
   if(reduced())return
   const canvas=ref.current;if(!canvas)return
-  let gl,raf=0,running=false,dead=false
-  const mouse={x:.72,y:.62,tx:.72,ty:.62}
-  const start=()=>{
-   if(dead||running)return
-   try{gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false})}catch{gl=null}
-   if(!gl)return
-   const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
-   const prog=gl.createProgram()
-   gl.attachShader(prog,sh(gl.VERTEX_SHADER,
-    'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'))
-   gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`
-    precision highp float;varying vec2 v;
-    uniform vec2 uRes,uMouse;uniform float uTime;
-    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-     return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
-                mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-    void main(){
-     vec2 uv=v;float asp=uRes.x/uRes.y;
-     vec2 p=vec2(uv.x*asp,uv.y);
-     vec2 m=vec2(uMouse.x*asp,uMouse.y);
-     float d=length(p-m);
-     float t=uTime*.05;
-     float field=noise(p*1.6+vec2(t,-t*.7))*.6
-                +noise(p*3.4-vec2(t*.6,t))*.4;
-     float glow=exp(-d*d*2.4);
-     float lines=smoothstep(.48,.5,abs(fract(field*7.+d*.8)-.5));
-     float grain=hash(uv*uRes+fract(uTime)*371.)-.5;
-     vec3 warm=vec3(.91,.28,.12);
-     vec3 ink=vec3(.07,.07,.06);
-     vec3 col=mix(ink,warm,glow*.85);
-     float edge=smoothstep(0.,.16,uv.y)*smoothstep(1.,.55,uv.y)
-               *smoothstep(0.,.06,uv.x)*smoothstep(1.,.94,uv.x);
-     float a=edge*(glow*.10+field*.035+(1.-lines)*.018+grain*.012);
-     gl_FragColor=vec4(col,max(a,0.));
-    }`))
-   gl.linkProgram(prog)
-   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return
-   gl.useProgram(prog)
-   const buf=gl.createBuffer()
-   gl.bindBuffer(gl.ARRAY_BUFFER,buf)
-   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW)
-   const loc=gl.getAttribLocation(prog,'p')
-   gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0)
-   const uRes=gl.getUniformLocation(prog,'uRes')
-   const uMouse=gl.getUniformLocation(prog,'uMouse')
-   const uTime=gl.getUniformLocation(prog,'uTime')
-   const resize=()=>{
-    const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.25)
-    canvas.width=Math.max(2,Math.round(r.width*dpr*.6))
-    canvas.height=Math.max(2,Math.round(r.height*dpr*.6))
-    gl.viewport(0,0,canvas.width,canvas.height)
+  const ctx=canvas.getContext('2d');if(!ctx)return
+  const hero=canvas.parentElement
+  let raf=0,running=false,dead=false,W=0,H=0
+  const mouse={x:-9999,y:-9999,tx:-9999,ty:-9999}
+  let sparks=[],rings=[]
+  const resize=()=>{
+   const r=canvas.getBoundingClientRect()
+   const dpr=Math.min(devicePixelRatio||1,1.5)
+   W=r.width;H=r.height
+   canvas.width=Math.max(2,Math.round(W*dpr))
+   canvas.height=Math.max(2,Math.round(H*dpr))
+   ctx.setTransform(dpr,0,0,dpr,0,0)
+  }
+  const frame=()=>{
+   if(dead||!running)return
+   mouse.x+=(mouse.tx-mouse.x)*.14
+   mouse.y+=(mouse.ty-mouse.y)*.14
+   ctx.clearRect(0,0,W,H)
+   const gap=34,R=150
+   for(let x=gap/2;x<W;x+=gap)for(let y=gap/2;y<H;y+=gap){
+    const dx=x-mouse.x,dy=y-mouse.y
+    const d=Math.hypot(dx,dy)
+    let px=x,py=y,r=1.4,hot=0
+    if(d<R&&d>0.01){
+     const f=(1-d/R)
+     px=x+dx/d*f*f*26;py=y+dy/d*f*f*26
+     r=1.4+f*2.6;hot=f
+    }
+    ctx.beginPath();ctx.arc(px,py,r,0,6.283)
+    ctx.fillStyle=hot>.25
+     ?`rgba(232,72,31,${.14+hot*.55})`
+     :'rgba(17,17,16,.13)'
+    ctx.fill()
    }
-   resize();addEventListener('resize',resize)
-   canvas._cleanup=()=>removeEventListener('resize',resize)
-   running=true
-   const t0=performance.now()
-   const frame=now=>{
-    if(dead)return
-    mouse.x+=(mouse.tx-mouse.x)*.045
-    mouse.y+=(mouse.ty-mouse.y)*.045
-    gl.uniform2f(uRes,canvas.width,canvas.height)
-    gl.uniform2f(uMouse,mouse.x,mouse.y)
-    gl.uniform1f(uTime,(now-t0)/1000)
-    gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
-    raf=requestAnimationFrame(frame)
+   rings=rings.filter(rg=>rg.a>.01)
+   for(const rg of rings){
+    rg.r+=5.5;rg.a*=.9
+    ctx.beginPath();ctx.arc(rg.x,rg.y,rg.r,0,6.283)
+    ctx.strokeStyle=`rgba(232,72,31,${rg.a})`;ctx.lineWidth=1.6;ctx.stroke()
+   }
+   sparks=sparks.filter(sp=>sp.life>0)
+   for(const sp of sparks){
+    sp.x+=sp.vx;sp.y+=sp.vy;sp.vy+=.14;sp.vx*=.985;sp.life-=.022
+    ctx.beginPath();ctx.arc(sp.x,sp.y,sp.r*sp.life,0,6.283)
+    ctx.fillStyle=sp.c;ctx.globalAlpha=Math.max(sp.life,0);ctx.fill()
+    ctx.globalAlpha=1
    }
    raf=requestAnimationFrame(frame)
   }
-  const stop=()=>{cancelAnimationFrame(raf);running=false;canvas._cleanup?.()}
-  const onMove=e=>{
+  const start=()=>{if(running||dead)return;resize();running=true;raf=requestAnimationFrame(frame)}
+  const stop=()=>{running=false;cancelAnimationFrame(raf)}
+  const pos=e=>{
    const r=canvas.getBoundingClientRect()
-   mouse.tx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))
-   mouse.ty=1-Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))
+   return{x:e.clientX-r.left,y:e.clientY-r.top}
   }
-  const hero=canvas.parentElement
+  const onMove=e=>{const p=pos(e);mouse.tx=p.x;mouse.ty=p.y}
+  const onLeave=()=>{mouse.tx=-9999;mouse.ty=-9999}
+  const onDown=e=>{
+   if(e.target.closest('a,button'))return
+   const p=pos(e)
+   rings.push({x:p.x,y:p.y,r:6,a:.55})
+   for(let i=0;i<22;i++){
+    const a=Math.random()*6.283,v=1.6+Math.random()*3.6
+    sparks.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.2,
+     r:1.6+Math.random()*2.2,life:1,
+     c:Math.random()<.7?'#E8481F':'#111110'})
+   }
+  }
   hero.addEventListener('pointermove',onMove,{passive:true})
+  hero.addEventListener('pointerleave',onLeave)
+  hero.addEventListener('pointerdown',onDown)
+  addEventListener('resize',resize)
   const io=new IntersectionObserver(([e])=>{
-   if(e.isIntersecting){if(!running)start()}else if(running)stop()
+   if(e.isIntersecting)start();else stop()
   },{threshold:.02})
   io.observe(canvas)
-  return ()=>{dead=true;stop();io.disconnect();
-   hero.removeEventListener('pointermove',onMove)}
+  return ()=>{dead=true;stop();io.disconnect()
+   hero.removeEventListener('pointermove',onMove)
+   hero.removeEventListener('pointerleave',onLeave)
+   hero.removeEventListener('pointerdown',onDown)
+   removeEventListener('resize',resize)}
  },[])
- return <canvas ref={ref} className="hero-shader" aria-hidden="true"/>
+ return <canvas ref={ref} className="hero-play" aria-hidden="true"/>
 }
 
+const heroChips=[
+ ['Websites','#services','chip-a'],
+ ['Web apps','#services','chip-b'],
+ ['Mobile apps','#services','chip-c'],
+ ['Ecommerce','#services','chip-d'],
+ ['AI automation','#services','chip-e'],
+]
+
 function Hero({ready}){
+ const rootRef=useRef(null)
+ /* Words and chips lean away from the pointer, spring back.
+    Direct style writes in one rAF, transform only. */
+ useEffect(()=>{
+  if(reduced()||!matchMedia('(hover:hover)').matches)return
+  const root=rootRef.current;if(!root)return
+  const items=[...root.querySelectorAll('.hero-word,.hero-float-chip')]
+   .map(el=>({el,x:0,y:0,r:0,chip:el.classList.contains('hero-float-chip')}))
+  let raf=0,mx=-9999,my=-9999,active=false
+  const tick=()=>{
+   let moving=false
+   for(const it of items){
+    const b=it.el.getBoundingClientRect()
+    const cx=b.left+b.width/2,cy=b.top+b.height/2
+    const dx=cx-mx,dy=cy-my,d=Math.hypot(dx,dy)
+    const R=it.chip?190:170
+    let tx=0,ty=0,tr=0
+    if(d<R&&d>0.01){
+     const f=(1-d/R),push=it.chip?30:13
+     tx=dx/d*f*f*push;ty=dy/d*f*f*push
+     tr=(dx>0?1:-1)*f*(it.chip?7:3.2)
+    }
+    it.x+=(tx-it.x)*.12;it.y+=(ty-it.y)*.12;it.r+=(tr-it.r)*.12
+    if(Math.abs(it.x-tx)>.05||Math.abs(it.y-ty)>.05)moving=true
+    it.el.style.transform=
+     `translate(${it.x.toFixed(2)}px,${it.y.toFixed(2)}px) rotate(${it.r.toFixed(2)}deg)`
+   }
+   if(moving||active)raf=requestAnimationFrame(tick)
+   else raf=0
+  }
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)}
+  const onMove=e=>{mx=e.clientX;my=e.clientY;active=true;kick()}
+  const onLeave=()=>{mx=-9999;my=-9999;active=false;kick()}
+  root.addEventListener('pointermove',onMove,{passive:true})
+  root.addEventListener('pointerleave',onLeave)
+  return ()=>{cancelAnimationFrame(raf)
+   root.removeEventListener('pointermove',onMove)
+   root.removeEventListener('pointerleave',onLeave)}
+ },[ready])
  const fade=delay=>({
   initial:reduced()?false:{opacity:0,y:18},
   animate:ready?{opacity:1,y:0}:{},
@@ -574,8 +619,10 @@ function Hero({ready}){
   animate:ready?{y:'0%'}:{},
   transition:{duration:1,delay,ease:EASE},
  })
- return <section className="hero" id="top" data-page-bg="#FAF9F6">
-  <HeroShader/>
+ const W=({children,accent})=>(
+  <span className={'hero-word'+(accent?' hero-accent':'')}>{children}</span>)
+ return <section ref={rootRef} className="hero hero-playground" id="top" data-page-bg="#FAF9F6">
+  <HeroPlay/>
   <div className="wrap hero-in">
    <div className="hero-top">
     <motion.p className="hero-eyebrow" {...fade(.02)}>
@@ -583,10 +630,27 @@ function Hero({ready}){
     </motion.p>
     <motion.p className="hero-available" {...fade(.1)}><i/>Available for new projects</motion.p>
    </div>
-   <h1 className="hero-title" aria-label="Complex engineering, made simple to use.">
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.14)}>Complex engineering,</motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.26)}>made <span className="hero-chip"><img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} alt=""/></span> <span className="hero-accent">simple</span> to use.</motion.span></span>
-   </h1>
+   <div className="hero-stage">
+    {heroChips.map(([t,href,cls],i)=>(
+     <motion.a key={t} href={href} aria-hidden="true" tabIndex={-1}
+      className={'hero-float-chip '+cls}
+      initial={reduced()?false:{opacity:0,scale:.7}}
+      animate={ready?{opacity:1,scale:1}:{}}
+      transition={{delay:.7+i*.09,type:'spring',stiffness:260,damping:17}}>
+      {t}
+     </motion.a>))}
+    <h1 className="hero-title" aria-label="Complex engineering, made simple to use.">
+     <span className="hero-line" aria-hidden="true"><motion.span {...line(.14)}>
+      <W>Complex</W> <W>engineering,</W>
+     </motion.span></span>
+     <span className="hero-line" aria-hidden="true"><motion.span {...line(.26)}>
+      <W>made</W> <span className="hero-chip"><img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} alt=""/></span> <W accent>simple</W> <W>to</W> <W>use.</W>
+     </motion.span></span>
+    </h1>
+    <motion.p className="hero-hint" {...fade(.95)}>
+     Move your cursor around. Click anywhere up here.
+    </motion.p>
+   </div>
    <div className="hero-row">
     <WordsReveal as="p" className="hero-sub" ready={ready} delay={.46}
      text="We build websites, web apps, mobile apps, online stores and smart business systems. The work behind the screen can be hard. Using it should feel easy."/>
