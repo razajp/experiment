@@ -462,77 +462,7 @@ function TopBar({ready}){
 /* Hero clean simple studio 28 Dec: one eyebrow, two headline
    lines, short subcopy, CTA row, product image. Nothing else
    competing. One subtle reveal: lines rise, image settles. */
-
-/* Lusion-style cursor, original code: moving the pointer leaves
-   a soft fluid wake, blobs stretch with speed and melt away.
-   Fine pointers only, reduced motion gets nothing. */
-function CursorFluid(){
- const ref=useRef(null)
- useEffect(()=>{
-  if(reduced()||!matchMedia('(hover:hover) and (pointer:fine)').matches)return
-  const cv=ref.current,ctx=cv.getContext('2d')
-  let w,h,raf,pts=[],target=null,vel=0
-  const size=()=>{const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0)}
-  size();addEventListener('resize',size)
-  const move=e=>{target={x:e.clientX,y:e.clientY};if(!pts.length)pts=Array.from({length:26},()=>({...target,vx:0,vy:0}))}
-  addEventListener('pointermove',move,{passive:true})
-  const tick=()=>{
-   ctx.clearRect(0,0,w,h)
-   if(pts.length&&target){
-    let px=target.x,py=target.y
-    pts.forEach((pt,i)=>{
-     const k=i===0?.42:.34
-     pt.vx+=(px-pt.x)*k;pt.vy+=(py-pt.y)*k;pt.vx*=.58;pt.vy*=.58
-     pt.x+=pt.vx;pt.y+=pt.vy;px=pt.x;py=pt.y
-    })
-    vel=Math.hypot(pts[0].vx,pts[0].vy)
-    ctx.lineCap='round';ctx.lineJoin='round'
-    for(let pass=0;pass<3;pass++){
-     for(let i=1;i<pts.length;i++){
-      const t=1-i/pts.length
-      ctx.beginPath();ctx.moveTo(pts[i-1].x,pts[i-1].y)
-      const mx=(pts[i-1].x+pts[i].x)/2,my=(pts[i-1].y+pts[i].y)/2
-      ctx.quadraticCurveTo(pts[i-1].x,pts[i-1].y,mx,my)
-      ctx.lineWidth=(pass===0?15:pass===1?8:3)*t*(0.75+Math.min(1,vel/28))
-      ctx.strokeStyle=pass===2?`rgba(250,249,246,${.34*t})`:`rgba(232,72,31,${(pass===0?.16:.72)*t})`
-      ctx.stroke()
-     }
-    }
-   }
-   raf=requestAnimationFrame(tick)
-  }
-  raf=requestAnimationFrame(tick)
-  return ()=>{cancelAnimationFrame(raf);removeEventListener('resize',size);removeEventListener('pointermove',move)}
- },[])
- return <canvas ref={ref} className="cursor-fluid" aria-hidden="true"/>
-}
-
 function Hero({ready}){
- const reelRef=useRef(null)
- const [shot,setShot]=useState(0)
- const reelProjects=projects.slice(0,5)
- useEffect(()=>{if(!ready||reduced())return;const id=setInterval(()=>setShot(v=>(v+1)%reelProjects.length),2800);return ()=>clearInterval(id)},[ready])
- useEffect(()=>{
-  if(!ready||reduced()||!reelRef.current)return
-  const ctx=gsap.context(()=>{
-   /* Lusion showreel move, original code: the panel starts as
-      a small card and grows to full width as you scroll into
-      it, PLAY / REEL words sliding in from both sides. */
-   gsap.fromTo('.reel-frame',{scale:.72,y:64,rotationX:14,rotationY:-7,skewY:2,transformPerspective:1100},
-    {scale:1,y:0,rotationX:0,rotationY:0,skewY:0,ease:'none',
-     scrollTrigger:{trigger:reelRef.current,start:'top 98%',
-      end:'top 38%',scrub:.6}})
-   gsap.fromTo('.reel-word-l',{xPercent:-46,opacity:.25},
-    {xPercent:0,opacity:1,ease:'none',
-     scrollTrigger:{trigger:reelRef.current,start:'top 98%',
-      end:'top 42%',scrub:.6}})
-   gsap.fromTo('.reel-word-r',{xPercent:46,opacity:.25},
-    {xPercent:0,opacity:1,ease:'none',
-     scrollTrigger:{trigger:reelRef.current,start:'top 98%',
-      end:'top 42%',scrub:.6}})
-  },reelRef)
-  return ()=>ctx.revert()
- },[ready])
  const fade=delay=>({
   initial:reduced()?false:{opacity:0,y:16},
   animate:ready?{opacity:1,y:0}:{},
@@ -566,34 +496,13 @@ function Hero({ready}){
     </div>
     <p className="hero-available"><i/>Available for new projects · Founder reply</p>
    </motion.div>
-   <motion.figure className="hero-visual reel" ref={reelRef}
-    onPointerMove={e=>{if(reduced())return;const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;e.currentTarget.style.setProperty('--rx',(-y*5)+'deg');e.currentTarget.style.setProperty('--ry',(x*7)+'deg')}}
-    onPointerLeave={e=>{e.currentTarget.style.setProperty('--rx','0deg');e.currentTarget.style.setProperty('--ry','0deg')}}
+   <motion.figure className="hero-visual"
     initial={reduced()?false:{opacity:0,y:56}}
     animate={ready?{opacity:1,y:0}:{opacity:0,y:56}}
     transition={reduced()?{duration:0}
      :{delay:.66,type:'spring',stiffness:110,damping:16,mass:1}}>
-    <div className="reel-crosses" aria-hidden="true">
-     {Array.from({length:14},(_,i)=><i key={i} style={{'--d':i}}>+</i>)}
-    </div>
-    <div className="reel-frame">
-     <div className="reel-images">{reelProjects.map((pr,i)=><img key={pr.slug} className={i===shot?'on':''} src={pr.cover} alt={i===shot?pr.name+' made by SparkPair':''} loading={i?'lazy':'eager'}/>)}</div>
-     <div className="reel-strip reel-strip-t" aria-hidden="true"><div>
-      {Array.from({length:6},(_,i)=><span key={i}>Play reel <b>▸</b></span>)}
-     </div></div>
-     <div className="reel-strip reel-strip-b" aria-hidden="true"><div>
-      {Array.from({length:6},(_,i)=><span key={i}>Play reel <b>▸</b></span>)}
-     </div></div>
-     <span className="reel-word reel-word-l" aria-hidden="true">PLAY</span>
-     <span className="reel-word reel-word-r" aria-hidden="true">REEL</span>
-     <a className="reel-play" href="#work" aria-label="Play reel, see our work">
-      <span aria-hidden="true">▸</span>
-     </a>
-    </div>
-    <div className="reel-crosses reel-crosses-b" aria-hidden="true">
-     {Array.from({length:14},(_,i)=><i key={i} style={{'--d':i}}>+</i>)}
-    </div>
-    <figcaption><span>{reelProjects[shot].name} · Live product built by SparkPair</span><span>{pad(shot+1)} / {pad(reelProjects.length)}</span></figcaption>
+    <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
+    <figcaption><span>GarmentsOS PRO · Live product built by SparkPair</span><span>Orders · Stock · Accounts</span></figcaption>
    </motion.figure>
   </div>
  </section>
@@ -637,11 +546,10 @@ function Marquee({ready}){
   {row.map((w,i)=><span key={i}>{w}<i/></span>)}
  </div></div>
 }
-function SvgLine(){return <svg className="svg-line" viewBox="0 0 120 12" aria-hidden="true"><path d="M2 8 C28 2 48 11 72 6 S108 3 118 7"/><circle cx="118" cy="7" r="2.5"/></svg>}
 function SectionHead({no,title,note,light,ready}){
  return <div className={'sec-head'+(light?' light':'')}>
   <p className="sec-tag"><span>{no}</span>
-   {note&&<WordsReveal as="em" text={note} ready={ready} delay={.08}/>}<SvgLine/></p>
+   {note&&<WordsReveal as="em" text={note} ready={ready} delay={.08}/>}</p>
   <h2><LetterReveal parts={title} ready={ready} delay={.05} hover/></h2>
  </div>
 }
@@ -1578,7 +1486,6 @@ export default function App(){
     projects[(route.index+1)%projects.length].cover]
   :[logo,...projects.map(p=>p.cover),...team.map(m=>m.photo)]
  return <div ref={root} className="app">
-  <CursorFluid/>
   <Loader key={pageTurn} assets={pageAssets}
    minTime={pageTurn===0?1150:650}
    onDone={()=>setLoaded(true)}/>
