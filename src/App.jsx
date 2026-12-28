@@ -462,7 +462,79 @@ function TopBar({ready}){
 /* Hero clean simple studio 28 Dec: one eyebrow, two headline
    lines, short subcopy, CTA row, product image. Nothing else
    competing. One subtle reveal: lines rise, image settles. */
+
+/* Lusion-style cursor, original code: moving the pointer leaves
+   a soft fluid wake, blobs stretch with speed and melt away.
+   Fine pointers only, reduced motion gets nothing. */
+function CursorFluid(){
+ const ref=useRef(null)
+ useEffect(()=>{
+  if(reduced()||!matchMedia('(hover:hover) and (pointer:fine)').matches)return
+  const cv=ref.current,ctx=cv.getContext('2d')
+  let w,h,raf,last=null,parts=[]
+  const size=()=>{w=cv.width=innerWidth;h=cv.height=innerHeight}
+  size();addEventListener('resize',size)
+  const move=e=>{
+   const x=e.clientX,y=e.clientY
+   if(last){
+    const dx=x-last.x,dy=y-last.y,dist=Math.hypot(dx,dy)
+    const steps=Math.min(6,Math.max(1,Math.round(dist/14)))
+    for(let i=1;i<=steps;i++){
+     parts.push({x:last.x+dx*i/steps,y:last.y+dy*i/steps,
+      vx:dx*.06,vy:dy*.06,r:7+Math.min(16,dist*.16),life:1,
+      ink:parts.length%5===0})
+    }
+    if(parts.length>110)parts.splice(0,parts.length-110)
+   }
+   last={x,y}
+  }
+  addEventListener('pointermove',move,{passive:true})
+  const tick=()=>{
+   ctx.clearRect(0,0,w,h)
+   parts=parts.filter(pt=>pt.life>0)
+   for(const pt of parts){
+    pt.x+=pt.vx;pt.y+=pt.vy;pt.vx*=.92;pt.vy*=.92
+    pt.life-=.028;pt.r*=1.012
+    const a=Math.max(0,pt.life)*.15
+    ctx.save();ctx.translate(pt.x,pt.y)
+    ctx.rotate(Math.atan2(pt.vy,pt.vx))
+    ctx.scale(1+Math.min(1.6,Math.hypot(pt.vx,pt.vy)*.12),1)
+    ctx.beginPath();ctx.arc(0,0,pt.r,0,7)
+    ctx.fillStyle=pt.ink?`rgba(17,17,16,${a*.8})`:`rgba(232,72,31,${a})`
+    ctx.fill();ctx.restore()
+   }
+   raf=requestAnimationFrame(tick)
+  }
+  raf=requestAnimationFrame(tick)
+  return ()=>{cancelAnimationFrame(raf);removeEventListener('resize',size);
+   removeEventListener('pointermove',move)}
+ },[])
+ return <canvas ref={ref} className="cursor-fluid" aria-hidden="true"/>
+}
+
 function Hero({ready}){
+ const reelRef=useRef(null)
+ useEffect(()=>{
+  if(!ready||reduced()||!reelRef.current)return
+  const ctx=gsap.context(()=>{
+   /* Lusion showreel move, original code: the panel starts as
+      a small card and grows to full width as you scroll into
+      it, PLAY / REEL words sliding in from both sides. */
+   gsap.fromTo('.reel-frame',{scale:.66,y:56},
+    {scale:1,y:0,ease:'none',
+     scrollTrigger:{trigger:reelRef.current,start:'top 98%',
+      end:'top 38%',scrub:.6}})
+   gsap.fromTo('.reel-word-l',{xPercent:-46,opacity:.25},
+    {xPercent:0,opacity:1,ease:'none',
+     scrollTrigger:{trigger:reelRef.current,start:'top 98%',
+      end:'top 42%',scrub:.6}})
+   gsap.fromTo('.reel-word-r',{xPercent:46,opacity:.25},
+    {xPercent:0,opacity:1,ease:'none',
+     scrollTrigger:{trigger:reelRef.current,start:'top 98%',
+      end:'top 42%',scrub:.6}})
+  },reelRef)
+  return ()=>ctx.revert()
+ },[ready])
  const fade=delay=>({
   initial:reduced()?false:{opacity:0,y:16},
   animate:ready?{opacity:1,y:0}:{},
@@ -496,12 +568,31 @@ function Hero({ready}){
     </div>
     <p className="hero-available"><i/>Available for new projects · Founder reply</p>
    </motion.div>
-   <motion.figure className="hero-visual"
+   <motion.figure className="hero-visual reel" ref={reelRef}
     initial={reduced()?false:{opacity:0,y:56}}
     animate={ready?{opacity:1,y:0}:{opacity:0,y:56}}
     transition={reduced()?{duration:0}
      :{delay:.66,type:'spring',stiffness:110,damping:16,mass:1}}>
-    <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
+    <div className="reel-crosses" aria-hidden="true">
+     {Array.from({length:14},(_,i)=><i key={i} style={{'--d':i}}>+</i>)}
+    </div>
+    <div className="reel-frame">
+     <img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} width="3840" height="2160" alt="GarmentsOS PRO dashboard made by SparkPair"/>
+     <div className="reel-strip reel-strip-t" aria-hidden="true"><div>
+      {Array.from({length:6},(_,i)=><span key={i}>Play reel <b>▸</b></span>)}
+     </div></div>
+     <div className="reel-strip reel-strip-b" aria-hidden="true"><div>
+      {Array.from({length:6},(_,i)=><span key={i}>Play reel <b>▸</b></span>)}
+     </div></div>
+     <span className="reel-word reel-word-l" aria-hidden="true">PLAY</span>
+     <span className="reel-word reel-word-r" aria-hidden="true">REEL</span>
+     <a className="reel-play" href="#work" aria-label="Play reel, see our work">
+      <span aria-hidden="true">▸</span>
+     </a>
+    </div>
+    <div className="reel-crosses reel-crosses-b" aria-hidden="true">
+     {Array.from({length:14},(_,i)=><i key={i} style={{'--d':i}}>+</i>)}
+    </div>
     <figcaption><span>GarmentsOS PRO · Live product built by SparkPair</span><span>Orders · Stock · Accounts</span></figcaption>
    </motion.figure>
   </div>
@@ -1486,6 +1577,7 @@ export default function App(){
     projects[(route.index+1)%projects.length].cover]
   :[logo,...projects.map(p=>p.cover),...team.map(m=>m.photo)]
  return <div ref={root} className="app">
+  <CursorFluid/>
   <Loader key={pageTurn} assets={pageAssets}
    minTime={pageTurn===0?1150:650}
    onDone={()=>setLoaded(true)}/>
