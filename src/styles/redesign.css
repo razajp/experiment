@@ -1411,3 +1411,31 @@ html,body{transition:none}
  .hero-visual-head span:last-child,.hero-visual-foot span:last-child{display:none}
  .hero-visual{margin-top:2.2rem}
 }
+
+/* Hero breathing room 28 Dec: same balanced layout, gaps used
+   properly so meta, headline, copy, CTA, image and index each
+   get their own air. Headline a touch smaller so CTA stays in
+   the first view despite the extra space. */
+.hero{padding-top:clamp(7.6rem,11.5vh,9rem);padding-bottom:clamp(4rem,6vw,5.5rem)}
+.hero-title{margin-top:clamp(2.8rem,4.5vw,4rem);
+ font-size:clamp(3.2rem,6.4vw,6.2rem);line-height:1.02}
+.hero-row{margin-top:clamp(2.6rem,4vw,3.6rem);
+ column-gap:clamp(3rem,7vw,7rem)}
+.hero-sub{line-height:1.7}
+.hero-cta{gap:1.1rem}
+.hero-cta-row{gap:1.25rem}
+.hero-visual{margin-top:clamp(3.8rem,6vw,5.5rem)}
+.hero-visual-head{padding:1rem .15rem}
+.hero-visual-foot{padding-top:1.1rem}
+.hero-index{margin-top:clamp(2.8rem,4.5vw,4rem)}
+.hero-index-row{padding:1.35rem 0}
+@media(max-width:900px){
+ .hero-row{gap:2.2rem}
+}
+@media(max-width:700px){
+ .hero{padding-top:6.8rem;padding-bottom:3.4rem}
+ .hero-title{margin-top:2.4rem}
+ .hero-row{margin-top:2.2rem;gap:2rem}
+ .hero-visual{margin-top:3rem}
+ .hero-index{margin-top:2.6rem}
+}
