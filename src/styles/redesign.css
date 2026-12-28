@@ -1439,3 +1439,26 @@ html,body{transition:none}
  .hero-visual{margin-top:3rem}
  .hero-index{margin-top:2.6rem}
 }
+
+/* Hero WebGL pass 28 Dec: subtle GLSL light field behind the
+   text, inline product chip in the headline. Layout stays the
+   balanced grid Hasan approved, spacing untouched. */
+.hero-shader{position:absolute;inset:0 0 auto 0;width:100%;
+ height:min(58rem,92vh);pointer-events:none;z-index:0}
+.hero-in{position:relative;z-index:1}
+.hero-chip{display:inline-block;width:1.55em;height:.68em;
+ border-radius:999px;overflow:hidden;vertical-align:-.06em;
+ border:1px solid rgba(17,17,16,.22);margin:0 .04em;
+ transition:width .55s cubic-bezier(.22,1,.36,1)}
+.hero-chip img{display:block;width:100%;height:100%;
+ object-fit:cover;object-position:top left}
+.hero-title:hover .hero-chip{width:2.1em}
+@media(max-width:700px){
+ .hero-shader{height:82vh}
+ .hero-chip{width:1.35em}
+ .hero-title:hover .hero-chip{width:1.35em}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-shader{display:none}
+ .hero-chip{transition:none}
+}

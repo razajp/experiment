@@ -465,6 +465,104 @@ const heroServices=[
  ['03','Ecommerce'],
  ['04','AI & Automation'],
 ]
+/* Subtle GLSL light field behind the hero text only.
+   Not a disc, not a blob: a very low opacity warm wash with
+   fine grain and faint contour lines that drift toward the
+   pointer. Lazy: starts on idle after first paint, pauses
+   offscreen, DPR capped, off with reduced motion, and the
+   alpha fades out inside the shader so there is no hard edge. */
+function HeroShader(){
+ const ref=useRef(null)
+ useEffect(()=>{
+  if(reduced())return
+  const canvas=ref.current;if(!canvas)return
+  let gl,raf=0,running=false,dead=false
+  const mouse={x:.72,y:.62,tx:.72,ty:.62}
+  const start=()=>{
+   if(dead||running)return
+   try{gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false})}catch{gl=null}
+   if(!gl)return
+   const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
+   const prog=gl.createProgram()
+   gl.attachShader(prog,sh(gl.VERTEX_SHADER,
+    'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'))
+   gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`
+    precision highp float;varying vec2 v;
+    uniform vec2 uRes,uMouse;uniform float uTime;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+     return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+                mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+    void main(){
+     vec2 uv=v;float asp=uRes.x/uRes.y;
+     vec2 p=vec2(uv.x*asp,uv.y);
+     vec2 m=vec2(uMouse.x*asp,uMouse.y);
+     float d=length(p-m);
+     float t=uTime*.05;
+     float field=noise(p*1.6+vec2(t,-t*.7))*.6
+                +noise(p*3.4-vec2(t*.6,t))*.4;
+     float glow=exp(-d*d*2.4);
+     float lines=smoothstep(.48,.5,abs(fract(field*7.+d*.8)-.5));
+     float grain=hash(uv*uRes+fract(uTime)*371.)-.5;
+     vec3 warm=vec3(.91,.28,.12);
+     vec3 ink=vec3(.07,.07,.06);
+     vec3 col=mix(ink,warm,glow*.85);
+     float edge=smoothstep(0.,.16,uv.y)*smoothstep(1.,.55,uv.y)
+               *smoothstep(0.,.06,uv.x)*smoothstep(1.,.94,uv.x);
+     float a=edge*(glow*.10+field*.035+(1.-lines)*.018+grain*.012);
+     gl_FragColor=vec4(col,max(a,0.));
+    }`))
+   gl.linkProgram(prog)
+   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return
+   gl.useProgram(prog)
+   const buf=gl.createBuffer()
+   gl.bindBuffer(gl.ARRAY_BUFFER,buf)
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW)
+   const loc=gl.getAttribLocation(prog,'p')
+   gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0)
+   const uRes=gl.getUniformLocation(prog,'uRes')
+   const uMouse=gl.getUniformLocation(prog,'uMouse')
+   const uTime=gl.getUniformLocation(prog,'uTime')
+   const resize=()=>{
+    const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.25)
+    canvas.width=Math.max(2,Math.round(r.width*dpr*.6))
+    canvas.height=Math.max(2,Math.round(r.height*dpr*.6))
+    gl.viewport(0,0,canvas.width,canvas.height)
+   }
+   resize();addEventListener('resize',resize)
+   canvas._cleanup=()=>removeEventListener('resize',resize)
+   running=true
+   const t0=performance.now()
+   const frame=now=>{
+    if(dead)return
+    mouse.x+=(mouse.tx-mouse.x)*.045
+    mouse.y+=(mouse.ty-mouse.y)*.045
+    gl.uniform2f(uRes,canvas.width,canvas.height)
+    gl.uniform2f(uMouse,mouse.x,mouse.y)
+    gl.uniform1f(uTime,(now-t0)/1000)
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
+    raf=requestAnimationFrame(frame)
+   }
+   raf=requestAnimationFrame(frame)
+  }
+  const stop=()=>{cancelAnimationFrame(raf);running=false;canvas._cleanup?.()}
+  const onMove=e=>{
+   const r=canvas.getBoundingClientRect()
+   mouse.tx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))
+   mouse.ty=1-Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))
+  }
+  const hero=canvas.parentElement
+  hero.addEventListener('pointermove',onMove,{passive:true})
+  const io=new IntersectionObserver(([e])=>{
+   if(e.isIntersecting){if(!running)start()}else if(running)stop()
+  },{threshold:.02})
+  io.observe(canvas)
+  return ()=>{dead=true;stop();io.disconnect();
+   hero.removeEventListener('pointermove',onMove)}
+ },[])
+ return <canvas ref={ref} className="hero-shader" aria-hidden="true"/>
+}
+
 function Hero({ready}){
  const fade=delay=>({
   initial:reduced()?false:{opacity:0,y:18},
@@ -477,6 +575,7 @@ function Hero({ready}){
   transition:{duration:1,delay,ease:EASE},
  })
  return <section className="hero" id="top" data-page-bg="#FAF9F6">
+  <HeroShader/>
   <div className="wrap hero-in">
    <div className="hero-top">
     <motion.p className="hero-eyebrow" {...fade(.02)}>
@@ -486,7 +585,7 @@ function Hero({ready}){
    </div>
    <h1 className="hero-title" aria-label="Complex engineering, made simple to use.">
     <span className="hero-line" aria-hidden="true"><motion.span {...line(.14)}>Complex engineering,</motion.span></span>
-    <span className="hero-line" aria-hidden="true"><motion.span {...line(.26)}>made <span className="hero-accent">simple</span> to use.</motion.span></span>
+    <span className="hero-line" aria-hidden="true"><motion.span {...line(.26)}>made <span className="hero-chip"><img src={`${import.meta.env.BASE_URL}images/garmentsos-pro/garmentsos-pro.webp`} alt=""/></span> <span className="hero-accent">simple</span> to use.</motion.span></span>
    </h1>
    <div className="hero-row">
     <WordsReveal as="p" className="hero-sub" ready={ready} delay={.46}
