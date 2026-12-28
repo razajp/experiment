@@ -249,25 +249,27 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
  text-transform:uppercase;color:var(--orange)}
 .menu-sub{font-family:var(--mono);font-size:.85rem;color:var(--orange);letter-spacing:.1em}
 .roll{display:inline-flex;overflow:hidden;--roll-h:1.22em;margin-block:-.07em}
-.roll-c{display:inline-flex;flex-direction:column;height:var(--roll-h);overflow:hidden}
-.roll-c>span{line-height:var(--roll-h);
+.roll-c{display:inline-flex;flex-direction:column;height:var(--roll-h);overflow:hidden;flex:none}
+.roll-c>span{line-height:var(--roll-h);flex:none;
  transition:transform .44s var(--ease);transition-delay:var(--d)}
 button:hover .roll-c>span,a:hover .roll-c>span,
 a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  transform:translateY(calc(-1*var(--roll-h)))}
 /* button text roll, same action as menu links, sized for buttons */
 .btn .roll,.pill .roll{--roll-h:1.3em}
-/* Menu/Close label roll: each column track holds alternating
-   Menu/Close rows and rolls up one row per toggle, same speed
-   and stagger as the hover roll. The snap class removes the
-   transition for the invisible modulo reset after settling. */
+/* Menu/Close label roll: each column track holds the leaving
+   and arriving label and rolls up one row per toggle, same
+   speed and stagger as the hover roll. Rows and letters are
+   flex:none so they can never shrink inside the one-row mask
+   and clip the label away. Settled state has no transform,
+   so the label always rests fully visible in the mask. */
 .menu-roll{display:inline-flex;overflow:hidden;--roll-h:1.3em;
  margin-block:-.07em}
 .menu-roll-c{display:inline-flex;height:var(--roll-h);overflow:hidden}
-.menu-roll-track{display:flex;flex-direction:column;
- transform:translateY(calc(-1*var(--phase,0)*var(--roll-h)));
+.menu-roll-track{display:flex;flex-direction:column;flex:none}
+.menu-roll.run .menu-roll-track{
+ transform:translateY(calc(-1*var(--roll-h)));
  transition:transform .44s var(--ease);transition-delay:var(--d)}
-.menu-roll.snap .menu-roll-track{transition:none}
 @media(prefers-reduced-motion:reduce){
  .menu-roll-track{transition:none}}
 .menu-meta{grid-area:meta;display:grid;align-content:end;gap:.5rem;

@@ -196,34 +196,37 @@ function Roll({text}){
 }
 /* Menu/Close label: clicking Close rolls straight to Menu with
    the same per-letter upward roll as the hover text, never an
-   instant swap. Each column carries alternating Menu/Close
-   rows, so every toggle rolls up one row; after it settles the
-   phase snaps back modulo two with no transition, ready for
-   the next toggle. The inner duplicate row keeps the normal
-   hover roll working in both states. */
+   instant swap. Each column carries exactly two rows, the
+   label leaving and the label arriving, and rolls up one row.
+   Once settled it resets to the arrived label on both rows
+   with no transition, identical visually, ready for the next
+   toggle. Two rows only, so the track can never run past its
+   rows and leave the pill blank. The inner duplicate keeps
+   the normal hover roll working in both states. */
 function MenuRoll({open}){
- const labels=['Menu','Close','Menu','Close','Menu','Close']
- const [phase,setPhase]=useState(open?1:0)
- const [snap,setSnap]=useState(false)
+ const label=open?'Close':'Menu'
+ const [pair,setPair]=useState({from:label,to:label,run:false})
+ const prev=useRef(label)
  const first=useRef(true)
  useEffect(()=>{
-  if(first.current){first.current=false;return}
-  setSnap(false)
-  setPhase(p=>p+1)
-  const t=setTimeout(()=>{
-   setSnap(true)
-   setPhase(p=>p%2)
-   requestAnimationFrame(()=>requestAnimationFrame(()=>setSnap(false)))
-  },700)
-  return ()=>clearTimeout(t)
- },[open])
- return <span className={'menu-roll'+(snap?' snap':'')}
-  style={{'--phase':phase}} aria-hidden="true">
+  if(first.current){first.current=false;prev.current=label;return}
+  const from=prev.current
+  prev.current=label
+  setPair({from,to:label,run:false})
+  let raf2
+  const raf1=requestAnimationFrame(()=>{raf2=requestAnimationFrame(()=>
+   setPair(p=>({...p,run:true})))})
+  const t=setTimeout(()=>setPair({from:label,to:label,run:false}),700)
+  return ()=>{cancelAnimationFrame(raf1);cancelAnimationFrame(raf2);
+   clearTimeout(t)}
+ },[label])
+ return <span className={'menu-roll'+(pair.run?' run':'')}
+  aria-hidden="true">
   {Array.from({length:5},(_,i)=>
    <span className="menu-roll-c" key={i} style={{'--d':(i*16)+'ms'}}>
     <span className="menu-roll-track">
-     {labels.map((label,row)=>{
-      const c=label[i]||'\u00a0'
+     {[pair.from,pair.to].map((word,row)=>{
+      const c=word[i]||'\u00a0'
       return <span className="roll-c" key={row}>
        <span>{c}</span><span>{c}</span>
       </span>})}
