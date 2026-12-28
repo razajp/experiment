@@ -781,8 +781,7 @@ function Work({ready}){
         <strong>{current.name}</strong>
         <p>{current.desc}</p>
        </div>
-       <a className="work-stage-link" href={'#work/'+current.slug}>
-        View case study <Arrow/></a>
+       <FillButton href={'#work/'+current.slug} variant="dark">View case study <Arrow/></FillButton>
       </motion.div>
      </AnimatePresence>
     </div>}
@@ -1053,7 +1052,7 @@ function Studio({ready}){
    <Reveal ready={ready} y={24} className="founders-close">
     <WordsReveal as="p" ready={ready}
      text="Want to meet us before you decide? Send a short message and a founder will reply."/>
-    <a href="#contact">Start a project <Arrow/></a>
+    <FillButton href="#contact" variant="accent">Start a project <Arrow/></FillButton>
    </Reveal>
   </div>
  </section>

@@ -20,7 +20,7 @@ export function RollText({text}){
   <span className="roll-c" key={i} style={{'--d':(i*14)+'ms'}}>
    <span>{c===' '?' ':c}</span><span>{c===' '?' ':c}</span>
   </span>)}</span>}
-export function FillButton({children,href,variant='dark',magnetic=false}){
+export function FillButton({children,href,variant='dark',magnetic=true}){
  const ref=useRef(null),labelRef=useRef(null)
  const parts=React.Children.toArray(children)
  const label=parts.filter(p=>typeof p==='string').join('').trim()
