@@ -77,9 +77,14 @@ h1 em,h2 em{font-family:var(--sans);font-style:italic;font-weight:300;
 .pill-dark:hover,.pill-dark:focus-visible{color:#fff}
 .btn-ghost,.pill-menu{background:transparent;color:var(--ink);
  box-shadow:inset 0 0 0 1px rgba(17,17,16,.28);--fill:var(--ink)}
-.btn-ghost:hover,.btn-ghost:focus-visible,
-.pill-menu:hover,.pill-menu:focus-visible{color:var(--bg);
+/* Menu pill hover is orange, never the black ink fill: after
+   Close is clicked the black panel is still shrinking behind
+   the still-hovered pill, and a black fill vanished into it. */
+.pill-menu{--fill:var(--orange)}
+.btn-ghost:hover,.btn-ghost:focus-visible{color:var(--bg);
  box-shadow:inset 0 0 0 1px var(--ink)}
+.pill-menu:hover,.pill-menu:focus-visible{color:#fff;
+ box-shadow:inset 0 0 0 1px var(--orange)}
 /* hero primary only: orange at rest so the main action is
    clear at first look, fills ink on hover */
 .btn-accent{background:var(--orange);color:#fff;--fill:var(--ink)}
@@ -252,6 +257,19 @@ a:focus-visible .roll-c>span,button:focus-visible .roll-c>span{
  transform:translateY(calc(-1*var(--roll-h)))}
 /* button text roll, same action as menu links, sized for buttons */
 .btn .roll,.pill .roll{--roll-h:1.3em}
+/* Menu/Close label roll: each column track holds alternating
+   Menu/Close rows and rolls up one row per toggle, same speed
+   and stagger as the hover roll. The snap class removes the
+   transition for the invisible modulo reset after settling. */
+.menu-roll{display:inline-flex;overflow:hidden;--roll-h:1.3em;
+ margin-block:-.07em}
+.menu-roll-c{display:inline-flex;height:var(--roll-h);overflow:hidden}
+.menu-roll-track{display:flex;flex-direction:column;
+ transform:translateY(calc(-1*var(--phase,0)*var(--roll-h)));
+ transition:transform .44s var(--ease);transition-delay:var(--d)}
+.menu-roll.snap .menu-roll-track{transition:none}
+@media(prefers-reduced-motion:reduce){
+ .menu-roll-track{transition:none}}
 .menu-meta{grid-area:meta;display:grid;align-content:end;gap:.5rem;
  font-weight:600;justify-self:end;width:min(20rem,100%)}
 .menu-tag{font-size:1.25rem;font-weight:650;letter-spacing:-.02em;line-height:1.3;
@@ -1767,28 +1785,10 @@ html .topbar.menu-open .pill-menu:focus-visible{color:#fff;
 html .topbar.menu-open .pill-menu .dots b{background:var(--ink);opacity:1}
 html .topbar.menu-open .pill-menu:hover .dots b,
 html .topbar.menu-open .pill-menu:focus-visible .dots b{background:#fff}
-/* After Close finishes, the pointer is normally still on the
-   pill and the label is Menu again. That leftover hover used to
-   flip straight into the normal ink fill, a black flash that
-   looked stuck. Reset it once: fill drains, colours settle back
-   to the resting Menu pill, and hover only returns after the
-   pointer leaves and re-enters. Keyboard focus still fills. */
-html .topbar:not(.menu-open) .pill-menu.hover-reset:hover{
- color:var(--ink);background:transparent;
- box-shadow:inset 0 0 0 1px rgba(17,17,16,.28)}
-html .topbar:not(.menu-open) .pill-menu.hover-reset:hover::before{
- transform:translate(-50%,-50%) scale(0);
- transition:transform .45s cubic-bezier(.4,0,.2,1),
-  background-color .45s cubic-bezier(.4,0,.2,1)}
-html .topbar:not(.menu-open) .pill-menu.hover-reset:hover .dots b{
- background:var(--ink);transition:transform .45s var(--ease),
-  border-radius .3s,background-color .45s,width .3s}
-html.bg-dark .topbar:not(.menu-open) .pill-menu.hover-reset:hover{
- color:var(--bg);box-shadow:inset 0 0 0 1px rgba(250,249,246,.35)}
-html.bg-dark .topbar:not(.menu-open) .pill-menu.hover-reset:hover .dots b{
- background:var(--bg)}
-html .topbar:not(.menu-open) button.pill-menu.hover-reset:hover .roll-c>span{
- transform:none}
+/* No hover suppression after Close: the pill keeps its normal
+   hover, which is orange now, so the still-hovered Menu pill
+   reads clearly against the shrinking black panel and after
+   it. The label itself rolls Close to Menu at click time. */
 /* Panel content starts below the navbar row that now floats
    over it: navbar top gap + pill height + the old breathing
    gap, minus the shell padding the panel sits inside. */
