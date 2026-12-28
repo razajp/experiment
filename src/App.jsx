@@ -1082,7 +1082,7 @@ const faqs=[
  ['What does SparkPair build?','We build websites, web apps, mobile apps, online stores, business systems and AI automation. We also design clear screens that are easy to use.'],
  ['Can you make a complex system easy to use?','Yes. That is our main work. We handle the hard parts behind the screen, such as data, user roles, reports and tool connections. Your team gets clear steps and simple screens.'],
  ['Do you work with clients in other countries?','Yes. We work with clients around the world. We use clear online meetings, weekly updates and simple words, so you always know what is happening.'],
- ['Can you improve our current website or software?','Yes. We can review your current product, fix slow or confusing parts, add new features and connect it with other tools.'],
+ ['Can you improve our current product?','Yes. We can review your current website or software, fix slow or confusing parts, add new features and connect it with other tools.'],
  ['Do you help after launch?','Yes. We provide support, speed and SEO help, analytics and new features after launch, so your product keeps getting better.'],
 ]
 function Faq({ready}){
@@ -1098,11 +1098,11 @@ function Faq({ready}){
    <div className="faq-list">
     {faqs.map(([q,a],i)=>{
      const on=open===i
-     return <div key={q} className={'faq-item'+(on?' on':'')}>
-      <button className="faq-head" aria-expanded={on}
+     return <div key={q} className={'faq-item'+(on?' on':'')}
        onClick={()=>setOpen(on?-1:i)}>
+      <button className="faq-head" aria-expanded={on}>
        <span className="faq-n">{pad(i+1)}</span>
-       <h3><Roll text={q}/></h3>
+       <h3>{q}</h3>
        <span className="faq-plus" aria-hidden="true">+</span>
       </button>
       <AnimatePresence initial={false}>
