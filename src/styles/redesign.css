@@ -1849,3 +1849,33 @@ html .topbar.menu-open .pill-menu:focus-visible .dots b{background:#fff}
  .hero-studio .hero-title{font-size:clamp(2.7rem,13vw,3.8rem)}
  .hero-studio .hero-line-set{margin-left:1.25rem}
 }
+
+/* Hero stage: product image right, copy panel overlapping
+   its lower left. Different from the previous spread. */
+.hero-stage{padding-top:clamp(8.5rem,13vh,10.5rem);
+ padding-bottom:clamp(5rem,8vw,7.5rem)}
+.hero-stage .hero-title{margin:0;max-width:none;
+ font-size:clamp(3.6rem,8vw,7.6rem);line-height:.99;
+ letter-spacing:-.048em;font-weight:680}
+.hero-stage .hero-line-set{margin-left:clamp(2rem,10vw,10rem)}
+.hero-stage-wrap{position:relative;margin-top:clamp(3rem,5vw,4.5rem)}
+.hero-stage .hero-visual{width:min(80%,70rem);margin:0 0 0 auto}
+.hero-panel{position:absolute;left:0;bottom:clamp(1.5rem,4vw,3.5rem);
+ width:min(31rem,42%);background:#FFFFFF;border-radius:1.25rem;
+ padding:clamp(1.75rem,3vw,2.5rem);
+ box-shadow:0 24px 70px rgba(17,17,16,.12)}
+.hero-stage .hero-sub{margin:0;font-size:1.14rem;line-height:1.65}
+.hero-panel .hero-cta-row{justify-content:flex-start;gap:1rem;
+ margin-top:1.75rem;flex-wrap:wrap}
+@media(max-width:900px){
+ .hero-stage .hero-line-set{margin-left:clamp(1rem,6vw,3rem)}
+ .hero-stage .hero-visual{width:100%}
+ .hero-panel{position:static;width:auto;margin-top:-2.5rem;
+  margin-left:1rem;margin-right:1rem}
+}
+@media(max-width:560px){
+ .hero-stage{padding-top:7.5rem}
+ .hero-stage .hero-title{font-size:clamp(2.7rem,13vw,3.8rem)}
+ .hero-stage .hero-line-set{margin-left:1rem}
+ .hero-panel{margin-left:0;margin-right:0;padding:1.5rem}
+}
