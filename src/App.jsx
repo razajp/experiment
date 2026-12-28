@@ -726,7 +726,7 @@ function Work({ready}){
      title={[['Selected'],['work',true]]}/>
     <div className="work-index-side">
      <WordsReveal as="p" className="work-index-lede" ready={ready} delay={.15}
-      text="Move through the index. The stage shows each product. Open it to read the full case study and see the screens."/>
+      text="Real products, shown whole. Open any piece to read the case study and see the screens inside."/>
      <div className="work-filters" role="group" aria-label="Filter work">
       {filters.map(f=><button key={f} aria-pressed={filter===f}
         className={filter===f?'on':''} onClick={()=>pick(f)}>
@@ -738,65 +738,24 @@ function Work({ready}){
      </div>
     </div>
    </div>
-   <div className="work-stage-layout">
-    <nav className="work-index-list" aria-label="Projects">
-     {shown.map((p,pos)=>{
-      const on=current&&p.slug===current.slug
-      return <motion.button key={p.slug} type="button"
-       className={'work-index-row'+(on?' on':'')}
-       aria-pressed={on}
-       onMouseEnter={()=>setActive(p.slug)}
-       onFocus={()=>setActive(p.slug)}
-       onClick={()=>setActive(p.slug)}
-       initial={reduced()?false:{opacity:0,x:-26}}
-       whileInView={ready?{opacity:1,x:0}:{}}
-       viewport={{once:true,margin:'-40px'}}
-       transition={{duration:.65,delay:reduced()?0:pos*.045,ease:EASE}}>
-       <span className="work-index-n">P.{pad(p.i+1)}</span>
-       <span className="work-index-name"><Roll text={p.name}/></span>
-       <span className="work-index-cat">{p.cat}</span>
-       <Arrow/>
-      </motion.button>})}
-    </nav>
-    {current&&<div className="work-stage">
-     <AnimatePresence mode="wait" initial={false}>
-      <motion.figure key={current.slug} className="work-stage-figure"
-       initial={reduced()?false:{opacity:0,y:34}}
-       animate={{opacity:1,y:0}}
-       exit={reduced()?{opacity:0}:{opacity:0,y:-22}}
-       transition={{duration:reduced()?0:.45,ease:EASE}}>
-       <span className="work-stage-tag">P.{pad(current.i+1)} · {workGroups[current.slug]}</span>
-       <img src={current.cover} alt={current.name+', '+current.cat} decoding="async"/>
-      </motion.figure>
-     </AnimatePresence>
-     <AnimatePresence mode="wait" initial={false}>
-      <motion.div key={current.slug+'-meta'} className="work-stage-meta"
-       initial={reduced()?false:{opacity:0,y:16}}
-       animate={{opacity:1,y:0}}
-       exit={reduced()?{opacity:0}:{opacity:0,y:-10}}
-       transition={{duration:reduced()?0:.38,ease:EASE}}>
-       <div>
-        <strong>{current.name}</strong>
-        <p>{current.desc}</p>
-       </div>
-       <FillButton href={'#work/'+current.slug} variant="dark">View case study <Arrow/></FillButton>
-      </motion.div>
-     </AnimatePresence>
-    </div>}
-   </div>
-   {/* Small screens: the same projects as plain stacked plates,
-       each one a direct link, no hover needed. */}
-   <div className="work-plates">
-    {shown.map(p=><a key={p.slug} className="work-plate"
-      href={'#work/'+p.slug} aria-label={'Open '+p.name+' case study'}>
-     <span className="work-plate-tag">P.{pad(p.i+1)} · {workGroups[p.slug]}</span>
-     <img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"/>
-     <span className="work-plate-body">
-      <strong>{p.name}</strong>
-      <span>{p.cat}</span>
-      <small>{p.desc}</small>
-     </span>
-    </a>)}
+   <div className="work-gallery">
+    {shown.map((p,pos)=><Reveal key={p.slug} ready={ready} y={44}
+      delay={(pos%2)*.08} className={'work-piece piece-'+(pos%3)}>
+     <a className="work-piece-media" href={'#work/'+p.slug}
+      aria-label={'Open '+p.name+' case study'}>
+      <img src={p.cover} alt={p.name+', '+p.cat} loading="lazy" decoding="async"/>
+      <span className="work-piece-open">Open case <Arrow/></span>
+     </a>
+     <div className="work-piece-meta">
+      <span className="work-piece-n">P.{pad(p.i+1)}</span>
+      <div>
+       <h3><a href={'#work/'+p.slug}><Roll text={p.name}/></a></h3>
+       <p className="work-piece-cat">{p.cat} · {workGroups[p.slug]}</p>
+       <p className="work-piece-desc">{p.desc}</p>
+      </div>
+      <FillButton href={'#work/'+p.slug} variant="dark">View case <Arrow/></FillButton>
+     </div>
+    </Reveal>)}
    </div>
   </div>
  </section>
@@ -1105,7 +1064,7 @@ function Contact({ready}){
  const href='mailto:hello@sparkpair.dev?subject='+encodeURIComponent('New project: '+need)+
   '&body='+encodeURIComponent('Hello SparkPair,\n\nI need: '+need+'\n'+
    (name?'Name / business: '+name+'\n':'')+(msg?'\n'+msg+'\n':'')+'\nSent from sparkpair.dev')
- return <section className="chapter contact" id="contact" data-page-bg="#FAF9F6">
+ return <section className="chapter contact" id="contact" data-page-bg="#E8481F">
   <div className="wrap">
    <div className="contact-panel">
     <div className="contact-copy">
