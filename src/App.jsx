@@ -523,19 +523,19 @@ function Hero({ready}){
   animate:ready?{y:'0%'}:{},
   transition:{duration:1,delay,ease:EASE},
  })
- return <section className="hero hero-premium" id="top" data-page-bg="#FAF9F6">
+ return <section className="hero hero-premium hero-ink" id="top" data-page-bg="#111110">
   <div className="wrap hero-in">
    <div className="hero-premium-grid">
-    <h1 className="hero-title" aria-label="Digital products, built to feel effortless.">
-     <span className="hero-line" aria-hidden="true"><motion.span {...line(.1)}>Digital products,</motion.span></span>
-     <span className="hero-line" aria-hidden="true"><motion.span {...line(.2)}>built to feel</motion.span></span>
-     <span className="hero-line" aria-hidden="true"><motion.span {...line(.3)}>effortless.</motion.span></span>
+    <h1 className="hero-title" aria-label="We build digital products people enjoy using.">
+     <span className="hero-line" aria-hidden="true"><motion.span {...line(.1)}>We build digital</motion.span></span>
+     <span className="hero-line" aria-hidden="true"><motion.span {...line(.2)}>products people</motion.span></span>
+     <span className="hero-line" aria-hidden="true"><motion.span {...line(.3)}>enjoy using.</motion.span></span>
     </h1>
     <motion.div className="hero-rail" {...fade(.55)}>
      <p className="hero-sub">
-      SparkPair designs and builds websites, apps, online stores and
-      business systems. We handle the hard work behind the screen, so
-      your customers get a clear and easy experience.
+      Websites, apps, online stores and business systems, designed
+      with care and built properly. Complex work stays behind the
+      screen. Your customers simply get things done.
      </p>
      <div className="hero-cta-row">
       <FillButton href="#contact" variant="accent" magnetic>Start a project <Arrow/></FillButton>
