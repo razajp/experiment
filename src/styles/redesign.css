@@ -1975,3 +1975,39 @@ html .topbar.menu-open .pill-menu:focus-visible .dots b{background:#fff}
  .hero-calm .hero-sub{font-size:1.06rem}
 }
 @media(prefers-reduced-motion:reduce){.hero-tilt{transform:none!important}}
+
+/* Hero balance 28 Dec: the previous 8.2vw headline wrapped
+   every explicit line again, making six crowded lines and
+   pushing the actions below the fold. Keep the calm paper
+   composition and image tilt, but set the type at a measure
+   the column can actually hold: three lines, copy and both
+   actions in the first viewport, image directly below. */
+.hero-calm{padding-top:clamp(7.5rem,11vh,9rem);
+ padding-bottom:clamp(3.5rem,5vw,5rem)}
+.hero-calm .hero-premium-grid{
+ grid-template-columns:minmax(0,1.45fr) minmax(20rem,.95fr);
+ gap:clamp(2.5rem,5vw,5.5rem);align-items:center}
+.hero-calm .hero-title{font-size:clamp(3.4rem,5.4vw,5.9rem);
+ line-height:1.02;letter-spacing:-.045em}
+.hero-calm .hero-line>span{white-space:nowrap}
+.hero-calm .hero-line:last-child{margin-left:clamp(1.5rem,4vw,4rem)}
+.hero-calm .hero-sub{max-width:29rem;font-size:1.08rem;line-height:1.65}
+.hero-calm .hero-cta-row{margin-top:1.75rem}
+.hero-calm .hero-visual{width:100%;max-width:78rem;
+ margin:clamp(2.75rem,4vw,3.75rem) 0 0}
+@media(max-width:900px){
+ .hero-calm{padding-top:7.25rem}
+ .hero-calm .hero-premium-grid{grid-template-columns:1fr;gap:2rem}
+ .hero-calm .hero-title{font-size:clamp(3rem,9vw,4.5rem)}
+ .hero-calm .hero-line:last-child{margin-left:clamp(1rem,5vw,2.5rem)}
+ .hero-rail{max-width:34rem}
+ .hero-calm .hero-visual{margin-top:2.75rem}
+}
+@media(max-width:560px){
+ .hero-calm{padding-top:6.75rem;padding-bottom:3rem}
+ .hero-calm .hero-title{font-size:clamp(2.35rem,11vw,3.1rem);line-height:1.05}
+ .hero-calm .hero-line:last-child{margin-left:1rem}
+ .hero-calm .hero-sub{font-size:1rem;line-height:1.6}
+ .hero-calm .hero-cta-row{margin-top:1.5rem;gap:.75rem}
+ .hero-calm .hero-visual{margin-top:2.25rem}
+}
